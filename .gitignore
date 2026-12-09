@@ -16,3 +16,4 @@ __pycache__/
 # Generated large dataset files
 data/*.jsonl
 data/*.npy
+data/*.faiss
