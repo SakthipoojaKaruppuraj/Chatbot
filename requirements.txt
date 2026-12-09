@@ -1,0 +1,12 @@
+
+# Hugging Face dataset access
+datasets
+huggingface_hub
+
+# Data processing
+pandas
+numpy
+pyarrow
+
+# Environment configuration
+python-dotenv
