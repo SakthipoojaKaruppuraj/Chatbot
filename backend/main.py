@@ -8,7 +8,13 @@ from backend.retrieval_systems import (
     ContextBuilder
 )
 
+from backend.retrieval_systems.query_rewriter import (
+    ConversationalQueryRewriter
+)
+
+from backend.memory import ConversationMemory
 from backend.llm import generate_chatbot_response
+
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,16 +33,25 @@ class ProductChatbot:
 
         print("\nInitializing Product Chatbot...")
 
-        # Check previously generated files
         self.check_required_files()
 
-        # Initialize retrieval components only once
+        # Initialize retrieval components
         print("\nLoading retrieval components...")
 
         self.query_processor = QueryProcessor()
         self.semantic_searcher = SemanticSearcher()
         self.metadata_retriever = MetadataRetriever()
         self.context_builder = ContextBuilder()
+
+        # Initialize query analyzer
+        print("\nInitializing conversational query analyzer...")
+
+        self.query_rewriter = ConversationalQueryRewriter()
+
+        # Initialize memory
+        print("\nInitializing conversation memory...")
+
+        self.memory = ConversationMemory(max_turns=5)
 
         print("\nProduct Chatbot initialized successfully!")
 
@@ -73,10 +88,10 @@ class ProductChatbot:
     def retrieve(self, user_query, top_k=5):
 
         if not isinstance(user_query, str) or not user_query.strip():
-            raise ValueError("User query cannot be empty.")
+            raise ValueError("Query cannot be empty.")
 
         print("\n" + "=" * 60)
-        print("USER QUERY")
+        print("QUERY SENT FOR RETRIEVAL")
         print("=" * 60)
 
         print(user_query)
@@ -124,55 +139,142 @@ class ProductChatbot:
             "context": context
         }
 
-    def generate_answer(self, user_query, product_context):
+    def chat(self, user_query, top_k=5):
 
-        # Step 5: LLM Response Generation
-        print("\nStep 5: Gemini Response Generation")
+        if not isinstance(user_query, str) or not user_query.strip():
+            raise ValueError("User query cannot be empty.")
+
+        # Step 1: Retrieve conversation history
+        print("\nStep 5: Retrieving Conversation History")
+
+        conversation_history = self.memory.get_formatted_history()
+
+        # Step 2: Analyze the latest query
+        print("\nStep 6: Conversational Query Analysis")
+
+        query_analysis = self.query_rewriter.analyze_query(
+            user_query=user_query,
+            conversation_history=conversation_history
+        )
+
+        intent = query_analysis["intent"]
+        rewritten_query = query_analysis["search_query"]
+
+        print("\nOriginal Query:")
+        print(user_query)
+
+        print("\nDetected Intent:")
+        print(intent)
+
+        print("\nRewritten Query:")
+        print(rewritten_query)
+
+        # Step 3: Decide whether to reuse products or search again
+        if intent == "FOLLOW_UP":
+
+            previous_products = self.memory.get_latest_products()
+
+        else:
+            previous_products = []
+
+        if previous_products:
+
+            print("\nStep 7: Reusing Previously Retrieved Products")
+
+            products = previous_products
+
+            search_results = []
+
+            context = self.context_builder.build_context(
+                products
+            )
+
+            print("Previous product records reused successfully!")
+
+        else:
+
+            print("\nStep 7: Performing Product Retrieval")
+
+            result = self.retrieve(
+                user_query=rewritten_query,
+                top_k=top_k
+            )
+
+            products = result["products"]
+            search_results = result["search_results"]
+            context = result["context"]
+
+        # Step 4: Generate response using Gemini
+        print("\nStep 8: Gemini Response Generation")
 
         answer = generate_chatbot_response(
             user_query=user_query,
-            product_context=product_context
+            product_context=context,
+            conversation_history=conversation_history
         )
 
-        return answer
+        # Step 5: Update conversation memory
+        print("\nStep 9: Updating Conversation Memory")
 
-    def chat(self, user_query, top_k=5):
-
-        # Run the complete retrieval workflow
-        result = self.retrieve(
-            user_query=user_query,
-            top_k=top_k
+        self.memory.add_turn(
+            user_message=user_query,
+            assistant_response=answer,
+            products=products
         )
 
-        # Generate the final response using Gemini
-        answer = self.generate_answer(
-            user_query=result["query"],
-            product_context=result["context"]
+        result = {
+            "original_query": user_query,
+            "rewritten_query": rewritten_query,
+            "intent": intent,
+            "search_results": search_results,
+            "products": products,
+            "context": context,
+            "answer": answer,
+            "conversation_history": conversation_history
+        }
+
+        print(
+            f"\nStored conversation turns: "
+            f"{self.memory.get_memory_size()}"
         )
 
-        result["answer"] = answer
+        print(
+            f"Products retained in memory: {len(products)}"
+        )
 
         return result
+
+    def clear_conversation(self):
+
+        self.memory.clear_memory()
+
+        print("\nConversation memory cleared!")
 
 
 def main():
 
-    # Initialize chatbot once
     chatbot = ProductChatbot()
 
-    # Accept user queries
     print("\nProduct Intelligence Chatbot is ready!")
-    print("Type 'exit' to stop.\n")
+    print("Type 'exit' to stop.")
+    print("Type 'clear' to clear conversation memory.\n")
 
     while True:
 
         user_query = input("You: ").strip()
 
         if user_query.lower() in ["exit", "quit"]:
+
             print("\nChatbot stopped.")
             break
 
+        if user_query.lower() == "clear":
+
+            chatbot.clear_conversation()
+            continue
+
         if not user_query:
+
             print("Please enter a valid question.\n")
             continue
 
