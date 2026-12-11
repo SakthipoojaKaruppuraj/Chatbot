@@ -12,6 +12,10 @@ from backend.retrieval_systems.query_rewriter import (
     ConversationalQueryRewriter
 )
 
+from backend.retrieval_systems.structured_retriever import (
+    StructuredRetriever
+)
+
 from backend.memory import ConversationMemory
 from backend.llm import generate_chatbot_response
 
@@ -42,6 +46,10 @@ class ProductChatbot:
         self.semantic_searcher = SemanticSearcher()
         self.metadata_retriever = MetadataRetriever()
         self.context_builder = ContextBuilder()
+
+        # Initialize structured retriever
+        print("\nLoading structured product dataset...")
+        self.structured_retriever = StructuredRetriever()
 
         # Initialize query analyzer
         print("\nInitializing conversational query analyzer...")
@@ -141,7 +149,7 @@ class ProductChatbot:
 
     def chat(self, user_query, top_k=5, memory=None):
 
-        session_memory = memory if memory is not None else session_memory
+        session_memory = memory if memory is not None else self.memory
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("User query cannot be empty.")
@@ -160,6 +168,10 @@ class ProductChatbot:
         )
 
         intent = query_analysis["intent"]
+        intent_type = query_analysis.get(
+            "intent_type",
+            "PRODUCT_SEARCH"
+            )
         rewritten_query = query_analysis["search_query"]
 
         print("\nOriginal Query:")
@@ -168,43 +180,101 @@ class ProductChatbot:
         print("\nDetected Intent:")
         print(intent)
 
+        print("\nDetailed Intent:")
+        print(intent_type)
+
         print("\nRewritten Query:")
         print(rewritten_query)
+        
+        # Step 3: Select the appropriate retrieval strategy
 
-        # Step 3: Decide whether to reuse products or search again
-        if intent == "FOLLOW_UP":
+        search_results = []
+        products = []
+        structured_data = None
 
-            previous_products = session_memory.get_latest_products()
+        if intent_type == "CATEGORY_LIST":
+
+            print("\nStep 7: Retrieving Product Categories")
+
+            structured_data = (
+                self.structured_retriever.get_category_summary()
+            )
+
+            context = (
+                f"Available product categories: "
+                f"{structured_data['total_categories']}\n\n"
+            )
+
+            for item in structured_data["categories"]:
+                context += (
+                    f"- {item['category']}: "
+                    f"{item['product_count']} products\n"
+                )
+
+            print("Category information retrieved successfully!")
+
+        elif intent_type == "CATALOG_REQUEST":
+
+            print("\nStep 7: Retrieving Product Catalogue")
+
+            structured_data = (
+                self.structured_retriever.get_product_catalog(
+                    limit=20,
+                    offset=0
+                )
+            )
+
+            context = (
+                f"Product catalogue\n"
+                f"Total distinct products: "
+                f"{structured_data['total_products']}\n"
+                f"Showing first {len(structured_data['products'])} "
+                f"products:\n\n"
+            )
+
+            for index, product in enumerate(
+                structured_data["products"], start=1
+            ):
+                context += (
+                    f"{index}. {product['title']} "
+                    f"({product['main_category']})\n"
+                )
+
+            print("Product catalogue retrieved successfully!")
 
         else:
+
             previous_products = []
 
-        if previous_products:
+            if intent == "FOLLOW_UP":
+                previous_products = (
+                    session_memory.get_latest_products()
+                )
 
-            print("\nStep 7: Reusing Previously Retrieved Products")
+            if previous_products:
 
-            products = previous_products
+                print("\nStep 7: Reusing Previously Retrieved Products")
 
-            search_results = []
+                products = previous_products
 
-            context = self.context_builder.build_context(
-                products
-            )
+                context = self.context_builder.build_context(
+                    products
+                )
 
-            print("Previous product records reused successfully!")
+                print("Previous product records reused successfully!")
 
-        else:
+            else:
 
-            print("\nStep 7: Performing Product Retrieval")
+                print("\nStep 7: Performing FAISS Product Retrieval")
 
-            result = self.retrieve(
-                user_query=rewritten_query,
-                top_k=top_k
-            )
+                result = self.retrieve(
+                    user_query=rewritten_query,
+                    top_k=top_k
+                )
 
-            products = result["products"]
-            search_results = result["search_results"]
-            context = result["context"]
+                products = result["products"]
+                search_results = result["search_results"]
+                context = result["context"]
 
         # Step 4: Generate response using Gemini
         print("\nStep 8: Gemini Response Generation")
@@ -228,8 +298,10 @@ class ProductChatbot:
             "original_query": user_query,
             "rewritten_query": rewritten_query,
             "intent": intent,
+            "intent_type": intent_type,
             "search_results": search_results,
             "products": products,
+            "structured_data": structured_data,
             "context": context,
             "answer": answer,
             "conversation_history": conversation_history

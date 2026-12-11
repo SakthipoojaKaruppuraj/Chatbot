@@ -2,10 +2,10 @@
 import os
 from dotenv import load_dotenv
 from google import genai
+from pathlib import Path
 
-# Load environment variables
-load_dotenv()
-
+ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
+load_dotenv(ENV_PATH)
 # Retrieve Gemini API key
 API_KEY = os.getenv("API")
 
