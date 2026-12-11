@@ -1,7 +1,5 @@
 
 from pathlib import Path
-import faiss
-import torch
 
 from backend.retrieval_systems import (
     QueryProcessor,
@@ -9,6 +7,8 @@ from backend.retrieval_systems import (
     MetadataRetriever,
     ContextBuilder
 )
+
+from backend.llm.response_generator import generate_chatbot_response
 
 
 # Project paths
@@ -27,7 +27,7 @@ class ProductChatbot:
     def __init__(self):
 
         print("\nInitializing Product Chatbot...")
-        
+
         # Check previously generated files
         self.check_required_files()
 
@@ -125,6 +125,36 @@ class ProductChatbot:
             "context": context
         }
 
+    def generate_answer(self, user_query, product_context):
+
+        # Step 5: LLM Response Generation
+        print("\nStep 5: Gemini Response Generation")
+
+        answer = generate_chatbot_response(
+            user_query=user_query,
+            product_context=product_context
+        )
+
+        return answer
+
+    def chat(self, user_query, top_k=5):
+
+        # Run the complete retrieval workflow
+        result = self.retrieve(
+            user_query=user_query,
+            top_k=top_k
+        )
+
+        # Generate the final response using Gemini
+        answer = self.generate_answer(
+            user_query=result["query"],
+            product_context=result["context"]
+        )
+
+        result["answer"] = answer
+
+        return result
+
 
 def main():
 
@@ -149,16 +179,16 @@ def main():
 
         try:
 
-            result = chatbot.retrieve(
+            result = chatbot.chat(
                 user_query=user_query,
                 top_k=5
             )
 
             print("\n" + "=" * 60)
-            print("PREPARED LLM CONTEXT")
+            print("CHATBOT RESPONSE")
             print("=" * 60)
 
-            print(result["context"])
+            print(result["answer"])
 
         except Exception as error:
 
