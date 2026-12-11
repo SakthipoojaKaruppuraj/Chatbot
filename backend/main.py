@@ -139,7 +139,9 @@ class ProductChatbot:
             "context": context
         }
 
-    def chat(self, user_query, top_k=5):
+    def chat(self, user_query, top_k=5, memory=None):
+
+        session_memory = memory if memory is not None else session_memory
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("User query cannot be empty.")
@@ -147,7 +149,7 @@ class ProductChatbot:
         # Step 1: Retrieve conversation history
         print("\nStep 5: Retrieving Conversation History")
 
-        conversation_history = self.memory.get_formatted_history()
+        conversation_history = session_memory.get_formatted_history()
 
         # Step 2: Analyze the latest query
         print("\nStep 6: Conversational Query Analysis")
@@ -172,7 +174,7 @@ class ProductChatbot:
         # Step 3: Decide whether to reuse products or search again
         if intent == "FOLLOW_UP":
 
-            previous_products = self.memory.get_latest_products()
+            previous_products = session_memory.get_latest_products()
 
         else:
             previous_products = []
@@ -216,7 +218,7 @@ class ProductChatbot:
         # Step 5: Update conversation memory
         print("\nStep 9: Updating Conversation Memory")
 
-        self.memory.add_turn(
+        session_memory.add_turn(
             user_message=user_query,
             assistant_response=answer,
             products=products
@@ -235,7 +237,7 @@ class ProductChatbot:
 
         print(
             f"\nStored conversation turns: "
-            f"{self.memory.get_memory_size()}"
+            f"{session_memory.get_memory_size()}"
         )
 
         print(
