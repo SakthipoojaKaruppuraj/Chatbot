@@ -96,6 +96,7 @@ class StructuredRetriever:
     def filter_products(
         self,
         category=None,
+        keyword = None,
         brand=None,
         min_rating=None,
         max_rating=None,
@@ -105,6 +106,36 @@ class StructuredRetriever:
     ):
 
         filtered_df = self.df.copy()
+
+        if keyword:
+            filtered_df = filtered_df[
+                filtered_df["title"].str.contains(
+                    keyword, case=False, na=False, regex=False
+                )
+            ]
+
+            # Remove irrelevant accessories for speaker searches
+        if "speaker" in keyword.lower():
+
+            excluded_terms = [
+                "mount",
+                "holder",
+                "strap",
+                "accessory",
+                "flash drive",
+                "otg disk",
+                "usb drive",
+                "usb disk",
+                "adapter",
+                "bracket"
+            ]
+
+            for term in excluded_terms:
+                filtered_df = filtered_df[
+                    ~filtered_df["title"].str.contains(
+                        term, case=False, na=False, regex=False
+                    )
+                ]
 
         # Category filter
         if category:

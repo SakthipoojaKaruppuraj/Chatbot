@@ -19,6 +19,8 @@ from backend.retrieval_systems.structured_retriever import (
 from backend.memory import ConversationMemory
 from backend.llm import generate_chatbot_response
 
+from backend.retrieval_systems.filter_extractor import FilterExtractor
+
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -50,6 +52,8 @@ class ProductChatbot:
         # Initialize structured retriever
         print("\nLoading structured product dataset...")
         self.structured_retriever = StructuredRetriever()
+
+        self.filter_extractor = FilterExtractor()
 
         # Initialize query analyzer
         print("\nInitializing conversational query analyzer...")
@@ -241,6 +245,58 @@ class ProductChatbot:
                 )
 
             print("Product catalogue retrieved successfully!")
+
+        elif intent_type == "FILTER_SEARCH":
+
+            print("\nStep 7: Performing Structured Product Filtering")
+
+            # Extract filters from the original user query
+            filters = self.filter_extractor.extract_filters(
+                user_query
+            )
+
+            print("\nExtracted Filters:")
+            print(filters)
+
+            # Retrieve matching products
+            structured_data = self.structured_retriever.filter_products(
+                **filters,
+                limit=top_k
+            )
+
+            products = structured_data["products"]
+
+            # Prepare context for Gemini
+            if products:
+
+                context = "Products matching the requested filters:\n\n"
+
+                for index, product in enumerate(products, start=1):
+
+                    context += (
+                        f"{index}. {product['title']}\n"
+                        f"Category: {product['main_category']}\n"
+                        f"Rating: {product['average_rating']}\n"
+                        f"Price: {product['price']}\n"
+                        f"Brand/Store: {product['store']}\n\n"
+                    )
+
+                context += (
+                    f"Total matching products: "
+                    f"{structured_data['total_matches']}\n"
+                )
+
+            else:
+
+                context = (
+                    "No products were found matching the requested filters. "
+                    "Inform the user that no matching products were found."
+                )
+
+            print(
+                f"Structured filtering completed. "
+                f"Matches: {structured_data['total_matches']}"
+            )
 
         else:
 
