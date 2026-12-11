@@ -1,0 +1,128 @@
+.welcome-section {
+  flex: 1;
+  width: 100%;
+  max-width: 1050px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 30px 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.welcome-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e5f6f3;
+  color: #0d9488;
+  border-radius: 20px;
+  font-size: 36px;
+}
+
+.welcome-section h1 {
+  margin: 0;
+  color: #173b3a;
+  font-size: 38px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.welcome-section h1 span {
+  color: #0d9488;
+}
+
+.welcome-description {
+  max-width: 600px;
+  margin: 16px auto 42px;
+  color: #7d8d8b;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.suggestion-grid {
+  width: 100%;
+  max-width: 850px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.suggestion-card {
+  padding: 25px 22px;
+  min-height: 175px;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #e6eeee;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.suggestion-card:hover {
+  border-color: #72c9bf;
+  background: #f5fbfa;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(13, 148, 136, 0.08);
+}
+
+.suggestion-icon {
+  font-size: 27px;
+}
+
+.suggestion-card h3 {
+  margin: 17px 0 9px;
+  color: #244442;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.suggestion-card p {
+  margin: 0;
+  color: #849392;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .welcome-section {
+    padding: 25px 20px;
+  }
+
+  .suggestion-grid {
+    gap: 12px;
+  }
+
+  .suggestion-card {
+    padding: 19px 15px;
+  }
+}
+
+@media (max-width: 700px) {
+  .welcome-section {
+    overflow-y: auto;
+  }
+
+  .welcome-section h1 {
+    font-size: 30px;
+  }
+
+  .welcome-description {
+    margin-bottom: 28px;
+  }
+
+  .suggestion-grid {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+  }
+
+  .suggestion-card {
+    min-height: 130px;
+  }
+}

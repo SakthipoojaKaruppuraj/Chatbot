@@ -1,0 +1,53 @@
+.chat-input-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 20px;
+  background: #ffffff;
+  border: 1px solid #dce9e7;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(30, 80, 75, 0.05);
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input-container:focus-within {
+  border-color: #55b9ae;
+}
+
+.chat-input-container input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #344e4c;
+  font-size: 13px;
+}
+
+.chat-input-container input::placeholder {
+  color: #a0adaa;
+}
+
+.send-button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: #0d9488;
+  color: #ffffff;
+  font-size: 19px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.send-button:hover:not(:disabled) {
+  background: #087c73;
+}
+
+.send-button:disabled {
+  background: #b8d9d5;
+  cursor: not-allowed;
+}
