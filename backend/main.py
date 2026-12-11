@@ -8,8 +8,7 @@ from backend.retrieval_systems import (
     ContextBuilder
 )
 
-from backend.llm.response_generator import generate_chatbot_response
-
+from backend.llm import generate_chatbot_response
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
