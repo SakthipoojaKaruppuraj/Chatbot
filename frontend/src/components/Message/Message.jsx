@@ -1,11 +1,31 @@
-import React from "react";
+
+import React, { useState } from "react";
+import ReactMarkdown from "react-markdown";
 import "./Message.css";
 
 function Message({ message }) {
   const isUser = message.role === "user";
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        String(message.content ?? "")
+      );
+
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch (error) {
+      console.error("Unable to copy message:", error);
+    }
+  };
 
   return (
-    <div className={`message-row ${isUser ? "user-message" : "assistant-message"}`}>
+    <div
+      className={`message-row ${
+        isUser ? "user-message" : "assistant-message"
+      }`}
+    >
       {!isUser && (
         <div className="message-avatar assistant-avatar">
           S
@@ -18,7 +38,25 @@ function Message({ message }) {
         </div>
 
         <div className="message-bubble">
-          {message.content}
+          {isUser ? (
+            message.content
+          ) : (
+            <ReactMarkdown>
+              {String(message.content ?? "")}
+            </ReactMarkdown>
+          )}
+        </div>
+
+        <div className="message-actions">
+          <button
+            className={`copy-button ${copied ? "copied" : ""}`}
+            onClick={handleCopy}
+            title={copied ? "Copied!" : "Copy message"}
+            aria-label="Copy message"
+            type="button"
+          >
+            {copied ? "✓" : "📋"}
+          </button>
         </div>
       </div>
 

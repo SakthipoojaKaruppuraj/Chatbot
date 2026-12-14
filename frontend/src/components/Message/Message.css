@@ -1,3 +1,4 @@
+
 .message-row {
   display: flex;
   align-items: flex-start;
@@ -74,8 +75,142 @@
   border-top-right-radius: 4px;
 }
 
+/* Copy button */
+
+.message-actions {
+  display: flex;
+  width: 100%;
+}
+
+.user-message .message-actions {
+  justify-content: flex-end;
+}
+
+.assistant-message .message-actions {
+  justify-content: flex-start;
+}
+
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #82918f;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s ease;
+}
+
+.message-row:hover .copy-button,
+.copy-button:focus-visible {
+  opacity: 1;
+}
+
+.copy-button:hover {
+  background: #e5f3f1;
+  color: #0d9488;
+}
+
+.copy-button.copied {
+  opacity: 1;
+  color: #0d9488;
+}
+
 @media (max-width: 600px) {
   .message-content {
     max-width: 85%;
   }
+
+  .copy-button {
+    opacity: 1;
+  }
+}
+
+.copy-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #82918f;
+  font-size: 15px;
+  cursor: pointer;
+  opacity: 0;
+  transition: 0.2s ease;
+}
+
+.message-row:hover .copy-button {
+  opacity: 1;
+}
+
+.copy-button:hover {
+  background: #e5f3f1;
+  color: #0d9488;
+}
+
+.copy-button.copied {
+  opacity: 1;
+  color: #0d9488;
+}
+
+@media (max-width: 600px) {
+  .copy-button {
+    opacity: 1;
+  }
+}
+
+
+
+/* Compact Markdown response formatting */
+.message-bubble p {
+  margin: 0 0 5px;
+}
+
+.message-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+.message-bubble strong {
+  font-weight: 700;
+  color: #244b47;
+}
+
+.message-bubble ul,
+.message-bubble ol {
+  padding-left: 20px;
+  margin: 4px 0 6px;
+}
+
+.message-bubble li {
+  margin-bottom: 3px;
+  padding-left: 2px;
+}
+
+.message-bubble h1,
+.message-bubble h2,
+.message-bubble h3 {
+  margin: 7px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.message-bubble code {
+  background: #e3eeec;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.message-bubble blockquote {
+  margin: 6px 0;
+  padding-left: 10px;
+  border-left: 3px solid #0d9488;
+  color: #647a77;
 }
