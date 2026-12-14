@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import pandas as pd
+import re
 
 
 class StructuredRetriever:
@@ -216,17 +217,29 @@ class StructuredRetriever:
                 )
             ]
 
-        # Brand filter
+        # Brand filter: check both product title and store
         if brand:
+            brand_pattern = re.escape(brand)
+
+            brand_in_title = filtered_df["title"].str.contains(
+                brand_pattern,
+                case=False,
+                na=False,
+                regex=True
+            )
+
+            brand_in_store = filtered_df["store"].str.contains(
+                brand_pattern,
+                case=False,
+                na=False,
+                regex=True
+            )
+
             filtered_df = filtered_df[
-                filtered_df["store"].str.contains(
-                    brand,
-                    case=False,
-                    na=False
-                )
+                brand_in_title | brand_in_store
             ]
 
-                # Rating filters
+        # Rating filters
         ratings = pd.to_numeric(
             filtered_df["average_rating"],
             errors="coerce"
@@ -272,8 +285,17 @@ class StructuredRetriever:
                 "title",
                 "main_category",
                 "average_rating",
+                "rating_number",
                 "price",
-                "store"
+                "store",
+                "categories",
+                "total_interactions",
+                "unique_users",
+                "average_rating_given",
+                "rating_variability",
+                "active_years",
+                "first_interaction",
+                "latest_interaction"
             ]
         ].head(limit)
 

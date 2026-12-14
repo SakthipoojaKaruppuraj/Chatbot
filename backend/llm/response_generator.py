@@ -1,31 +1,57 @@
 
 from backend.llm.llm_client import generate_response
 from backend.llm.prompt_template import build_prompt
+from backend.llm.comparison_engine import ProductComparisonEngine
+
+
+comparison_engine = ProductComparisonEngine()
 
 
 def generate_chatbot_response(
     user_query,
     product_context,
-    conversation_history=None
+    conversation_history=None,
+    products=None
 ):
     """
     Generate a chatbot response using Gemini,
-    retrieved product information, and conversation history.
+    retrieved product information, comparison metrics,
+    and conversation history.
     """
 
     try:
 
-        # Step 1: Build prompt with conversation history
+        # Step 1: Calculate comparison metrics when products are available
+        comparison_data = ""
+
+        if products:
+            comparison_results = comparison_engine.compare_products(
+                products
+            )
+
+            print("\nPython Comparison Results:")
+            print(comparison_results)
+
+            comparison_data = (
+                "\n\nOBJECTIVE PRODUCT COMPARISON RESULTS:\n"
+                f"{comparison_results}\n"
+            )
+
+        # Step 2: Build prompt with product comparison results
+        enhanced_context = (
+            product_context + comparison_data
+        )
+
         prompt = build_prompt(
             user_query=user_query,
-            product_context=product_context,
+            product_context=enhanced_context,
             conversation_history=conversation_history
         )
 
-        # Step 2: Send complete prompt to Gemini
+        # Step 3: Generate response using Gemini
         response = generate_response(prompt)
 
-        # Step 3: Validate generated response
+        # Step 4: Validate response
         if not response:
             return "Sorry, I couldn't generate a response. Please try again."
 
@@ -40,18 +66,26 @@ def generate_chatbot_response(
 
 if __name__ == "__main__":
 
-    test_query = "Which one is cheaper?"
+    test_query = "Compare these laptops."
+
+    test_products = [
+        {
+            "title": "Laptop A",
+            "price": "500",
+            "average_rating": "4.5",
+            "rating_number": "100"
+        },
+        {
+            "title": "Laptop B",
+            "price": "400",
+            "average_rating": "4.2",
+            "rating_number": "200"
+        }
+    ]
 
     test_context = """
-    Product Name: OontZ Angle 3 Plus
-    Average Rating: 4.5
-    Number of Ratings: 8319
-    Price: 29.99
-    """
-
-    test_history = """
-    User: Suggest some Bluetooth speakers.
-    Assistant: I found OontZ Angle 3 Plus.
+    Product Name: Laptop A
+    Product Name: Laptop B
     """
 
     print("\nGenerating chatbot response...\n")
@@ -59,7 +93,7 @@ if __name__ == "__main__":
     result = generate_chatbot_response(
         user_query=test_query,
         product_context=test_context,
-        conversation_history=test_history
+        products=test_products
     )
 
     print("\nChatbot Response:\n")

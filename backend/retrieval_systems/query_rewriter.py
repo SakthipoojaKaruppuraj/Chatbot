@@ -25,299 +25,142 @@ class ConversationalQueryRewriter:
         "CONFIRMATION"
     }
 
+    FILTER_FIELDS = {
+        "category",
+        "keyword",
+        "brand",
+        "min_rating",
+        "max_rating",
+        "min_rating_inclusive",
+        "max_rating_inclusive",
+        "min_price",
+        "max_price"
+    }
+
     def analyze_query(self, user_query, conversation_history):
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("User query cannot be empty.")
 
         query = user_query.strip()
-        normalized_query = query.lower()
-
-        has_history = (
-            bool(conversation_history)
-            and conversation_history != "No previous conversation."
-        )
-
-        # Step 1: Detect explicit corrections and new searches.
-        correction_patterns = [
-            r"\bno,?\s+i meant\b",
-            r"\bi meant\b",
-            r"\binstead\b",
-            r"\bdifferent category\b",
-            r"\banother category\b",
-            r"\bswitch to\b",
-            r"\bshow me something else\b",
-            r"\bnew search\b"
-        ]
-
-        for pattern in correction_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="PRODUCT_SEARCH",
-                    search_query=query
-                )
-
-        # Step 2: Detect category discovery requests.
-        category_patterns = [
-            r"\bwhat categories\b",
-            r"\bwhich categories\b",
-            r"\bproduct categories\b",
-            r"\bwhat types of products\b",
-            r"\bwhat kinds of products\b",
-            r"\bproduct types\b",
-            r"\bwhat do you sell\b",
-            r"\bwhat type of products\b"
-        ]
-
-        for pattern in category_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="CATEGORY_LIST",
-                    search_query=query
-                )
-
-        # Step 3: Detect complete catalogue requests.
-        catalog_patterns = [
-            r"\ball products\b",
-            r"\bevery product\b",
-            r"\bentire product list\b",
-            r"\bcomplete product list\b",
-            r"\blist of products\b",
-            r"\blist all products\b",
-            r"\bproduct names\b",
-            r"\bproducts in your store\b",
-            r"\bproducts do you have\b",
-            r"\bshow me all products\b"
-        ]
-
-        for pattern in catalog_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="CATALOG_REQUEST",
-                    search_query=query
-                )
-
-        # Step 4: Detect product comparisons.
-        comparison_patterns = [
-            r"\bcompare\b",
-            r"\bcomparison\b",
-            r"\bdifference between\b",
-            r"\bwhich is better\b",
-            r"\bwhich one is better\b"
-        ]
-
-        for pattern in comparison_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="PRODUCT_COMPARISON",
-                    search_query=query
-                )
-
-        # Step 5: Detect filtering and constraints.
-        category_filter_patterns = [
-            r"\bproducts?\s+in\s+[\w&\s]+",
-            r"\bproducts?\s+from\s+[\w&\s]+",
-            r"\b(?:show|find|search|list|suggest|recommend)\s+[\w&\s]+\s+products?\b",
-            r"\bin\s+(?:all electronics|computers|camera\s*&\s*photo|cell phones\s*&\s*accessories|home audio\s*&\s*theater|industrial\s*&\s*scientific|car electronics|tools\s*&\s*home improvement|office products|amazon devices|amazon home|amazon fashion|sports\s*&\s*outdoors|automotive)\b",
-        ]
-
-        for pattern in category_filter_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="FILTER_SEARCH",
-                    search_query=query
-                )
-
-        filter_patterns = [
-            r"\bunder\s+\$?\d+",
-            r"\bbelow\s+\$?\d+",
-            r"\bless than\s+\$?\d+",
-            r"\bmore than\s+\$?\d+",
-            r"\babove\s+\$?\d+",
-            r"\bover\s+\$?\d+",
-            r"\bbetween\s+\$?\d+",
-            r"\bwithin my budget\b",
-            r"\bwith rating\b",
-            r"\brated above\b",
-            r"\bminimum rating\b",
-            r"\bmaximum price\b"
-        ]
-
-        for pattern in filter_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="FILTER_SEARCH",
-                    search_query=query
-                )
-
-        # Step 6: Detect explicit product detail requests.
-        details_patterns = [
-            r"\btell me more\b",
-            r"\bmore details\b",
-            r"\bproduct details\b",
-            r"\bspecifications\b",
-            r"\bspecs\b",
-            r"\bfeatures\b",
-            r"\bbattery life\b",
-            r"\bpros and cons\b"
-        ]
-
-        for pattern in details_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="PRODUCT_DETAILS",
-                    search_query=query
-                )
-
-        # Step 7: Detect clear conversational follow-ups.
-        follow_up_patterns = [
-            r"\bwhich one\b",
-            r"\bwhich of these\b",
-            r"\bwhich of them\b",
-            r"\bamong these\b",
-            r"\bwhat is its\b",
-            r"\bwhat's its\b",
-            r"\bwhat about\b",
-            r"\bdoes it\b",
-            r"\bdo they\b",
-            r"\bis it\b",
-            r"\bare they\b",
-            r"\bcan it\b",
-            r"\bhow much\b",
-            r"\bits price\b",
-            r"\btheir price\b",
-            r"\bthat one\b",
-            r"\bthis one\b",
-            r"\bthe highest\b",
-            r"\bthe lowest\b",
-            r"\bthe cheapest\b",
-            r"\bthe most expensive\b",
-            r"\bshow me more\b"
-        ]
-
-        for pattern in follow_up_patterns:
-            if re.search(pattern, normalized_query):
-                return self._build_result(
-                    intent_type="FOLLOW_UP",
-                    search_query=query
-                )
-
-        # Step 8: Handle short confirmations using conversation context.
-        confirmation_patterns = [
-            r"^(yes|yeah|yep|sure|okay|ok|please do|go ahead)$",
-            r"^(no|nope|not really)$"
-        ]
-
-        if has_history:
-            for pattern in confirmation_patterns:
-                if re.fullmatch(pattern, normalized_query):
-
-                    return self._analyze_with_gemini(
-                        query,
-                        conversation_history,
-                        fallback_type="CONFIRMATION"
-                    )
-
-        # Step 9: Use Gemini for ambiguous queries.
-        return self._analyze_with_gemini(
-            query,
-            conversation_history,
-            fallback_type="PRODUCT_SEARCH"
-        )
-
-    def _build_result(self, intent_type, search_query):
-
-        # Preserve compatibility with the existing backend.
-        if intent_type in self.FOLLOW_UP_TYPES:
-            legacy_intent = "FOLLOW_UP"
-        else:
-            legacy_intent = "NEW_SEARCH"
-
-        return {
-            "intent": legacy_intent,
-            "intent_type": intent_type,
-            "search_query": search_query
-        }
-
-    def _analyze_with_gemini(
-        self,
-        query,
-        conversation_history,
-        fallback_type
-    ):
 
         prompt = f"""
-You are the intent classification and conversational query
-rewriting engine for SAGO, a product intelligence chatbot.
+You are the intent understanding engine for SAGO,
+an AI-powered product intelligence chatbot.
 
-Analyze the latest user message using the complete conversation
-history.
+Understand the user's latest message using the conversation history.
 
-Choose exactly ONE intent from the following:
+Classify the message into exactly ONE intent:
 
 PRODUCT_SEARCH:
-The user wants recommendations or a search for products.
+The user wants product recommendations or a general product search.
 
 CATEGORY_LIST:
-The user wants to know the categories or types of products available.
+The user wants to know which product categories are available.
 
 CATALOG_REQUEST:
-The user wants a list of products or product names in the store.
+The user wants to see the available products or product catalogue.
 
 PRODUCT_DETAILS:
-The user wants details, features, specifications or information
-about a particular product.
+The user wants details or specifications about a particular product.
 
 PRODUCT_COMPARISON:
 The user wants to compare two or more products.
 
 FILTER_SEARCH:
-The user wants products matching constraints such as price,
-rating, brand or other attributes.
+The user wants products selected using product attributes or constraints,
+such as product type, category, brand, price or rating.
 
 FOLLOW_UP:
-The user continues an earlier discussion about products.
+The user continues a previous product discussion without starting
+a new independent search.
 
 CONFIRMATION:
-The user is confirming, rejecting or responding to an offer
-or question from the previous assistant message.
+The user confirms or rejects an offer or question from the assistant.
 
-RULES:
+Extract the search filters from the user's meaning.
 
-1. Always consider the latest user message together with
-   conversation history.
+FILTER EXTRACTION RULES:
 
-2. Resolve references such as "it", "that one", "those",
-   "the first one" and "the cheaper one" using conversation history.
+1. category: Product category, if explicitly identifiable.
+2. keyword: Product type or search term, such as laptop or speaker.
+3. brand: Brand name, if identifiable.
+4. min_rating: Lower rating boundary, if requested.
+5. max_rating: Upper rating boundary, if requested.
+6. min_rating_inclusive: true if the lower rating boundary includes
+   the specified value; false if it must be strictly greater.
+7. max_rating_inclusive: true if the upper rating boundary includes
+   the specified value; false if it must be strictly lower.
+8. min_price: Minimum price, if requested.
+9. max_price: Maximum price, if requested.
+10. Use null for filters that are not specified.
+11. Use numeric values for ratings and prices, without currency symbols.
+12. Do not invent filters or product attributes.
+13. Set uses_previous_products to true when the latest message
+    refers to products already returned in the conversation.
 
-3. Do not classify every message as a follow-up merely because
-   previous conversation exists.
+14. The following expressions indicate previous-product references
+    when previous products exist:
+    - those
+    - these
+    - those products
+    - these products
+    - only those
+    - among them
+    - from these
+    - from those
+    - the first one
+    - the second one
+    - the cheaper one
+    - the highest-rated one
 
-4. A request for all store categories is CATEGORY_LIST.
+15. When the user says "only those", "filter those",
+    "compare those", or similar expressions, set
+    uses_previous_products to true.
 
-5. A request for the complete product catalogue is CATALOG_REQUEST.
+16. Set uses_previous_products to false when the user explicitly
+    requests all products, more products from the dataset,
+    or a new independent search.
 
-6. A request for products satisfying price or rating conditions
-   is FILTER_SEARCH.
+17. When the user adds a filter without referring to previous
+    products, retain relevant filters from the conversation
+    but search the full dataset.
 
-7. A request to compare existing products is PRODUCT_COMPARISON.
+18. If the user specifies a category, brand, product type, price,
+    rating, or another product constraint, classify the request
+    as FILTER_SEARCH, even if they use words such as "show",
+    "list", "display", or "find".
 
-8. If the user explicitly changes the product category,
-   classify it as PRODUCT_SEARCH.
+19. A request to list or display products from a specific category
+    is FILTER_SEARCH, not CATALOG_REQUEST.
 
-9. For confirmations, understand what the user is confirming
-   or rejecting from the previous assistant response.
+20. A request to list categories is CATEGORY_LIST.
 
-10. Produce a standalone rewritten query that preserves
-    the user's actual meaning.
+21. A request for recommendations without explicit constraints
+    is PRODUCT_SEARCH.
 
-11. Never invent product names, specifications, prices or ratings.
+22. For FILTER_SEARCH, extract all explicitly requested filters.
+    Do not leave a specified category, brand, rating, or price empty.
+
+23. Preserve the user's actual meaning in search_query.
 
 Return ONLY valid JSON in this exact structure:
 
 {{
     "intent_type": "ONE_ALLOWED_INTENT",
-    "search_query": "Standalone rewritten query"
+    "search_query": "Standalone rewritten query",
+    "uses_previous_products": false,
+    "filters": {{
+        "category": null,
+        "keyword": null,
+        "brand": null,
+        "min_rating": null,
+        "max_rating": null,
+        "min_rating_inclusive": true,
+        "max_rating_inclusive": true,
+        "min_price": null,
+        "max_price": null
+    }}
 }}
 
 CONVERSATION HISTORY:
@@ -330,15 +173,16 @@ LATEST USER MESSAGE:
         response = generate_response(prompt)
 
         if not response:
-            return self._build_result(
-                intent_type=fallback_type,
-                search_query=query
+            print("Gemini unavailable. Using local fallback classification.")
+
+            return self._fallback_result(
+                query=query,
+                conversation_history=conversation_history
             )
 
         try:
             response_text = response.strip()
 
-            # Handle JSON wrapped in Markdown code fences.
             response_text = re.sub(
                 r"^```(?:json)?\s*|\s*```$",
                 "",
@@ -352,31 +196,204 @@ LATEST USER MESSAGE:
                 result.get("intent_type", "")
             ).strip().upper()
 
-            search_query = str(
-                result.get("search_query", "")
-            ).strip()
-
             if intent_type not in self.INTENT_TYPES:
                 raise ValueError("Invalid intent returned by Gemini.")
 
-            if not search_query:
+            search_query = result.get("search_query")
+
+            if not isinstance(search_query, str) or not search_query.strip():
                 search_query = query
+
+            filters = self._validate_filters(
+                result.get("filters", {})
+            )
+
+            uses_previous_products = (
+                 result.get("uses_previous_products") is True
+            )
+
+            # Deterministic detection of previous-product references
+            follow_up_patterns = [
+                r"\bwhich one\b",
+                r"\bwhich is the cheapest\b",
+                r"\bwhich is cheapest\b",
+                r"\bwhich is the most expensive\b",
+                r"\bwhich is most expensive\b",
+                r"\bwhich has the highest rating\b",
+                r"\bwhich is highest rated\b",
+                r"\bwhich has the most ratings\b",
+                r"\bamong them\b",
+                r"\bfrom those\b",
+                r"\bfrom these\b",
+                r"\bthose products\b",
+                r"\bthese products\b",
+                r"\bthe first one\b",
+                r"\bthe second one\b",
+                r"\bthe cheaper one\b",
+                r"\bthe highest-rated one\b"
+            ]
+
+            if any(
+                re.search(pattern, query.lower())
+                for pattern in follow_up_patterns
+            ):
+                uses_previous_products = True
 
             return self._build_result(
                 intent_type=intent_type,
-                search_query=search_query
+                search_query=search_query.strip(),
+                filters=filters,
+                uses_previous_products=uses_previous_products
             )
 
         except (ValueError, TypeError, json.JSONDecodeError) as error:
 
-            print(
-                f"Query analysis response validation failed: {error}"
+            print(f"Query analysis validation failed: {error}")
+
+            return self._fallback_result(
+                query=query,
+                conversation_history=conversation_history
             )
 
-            return self._build_result(
-                intent_type=fallback_type,
-                search_query=query
+    def _validate_filters(self, filters):
+
+        if not isinstance(filters, dict):
+            filters = {}
+
+        validated = {
+            "category": None,
+            "keyword": None,
+            "brand": None,
+            "min_rating": None,
+            "max_rating": None,
+            "min_rating_inclusive": True,
+            "max_rating_inclusive": True,
+            "min_price": None,
+            "max_price": None
+        }
+
+        for field in ("category", "keyword", "brand"):
+
+            value = filters.get(field)
+
+            if isinstance(value, str) and value.strip():
+                validated[field] = value.strip()
+
+        for field in ("min_rating", "max_rating", "min_price", "max_price"):
+
+            value = filters.get(field)
+
+            if value is not None and not isinstance(value, bool):
+
+                try:
+                    number = float(value)
+
+                    if number >= 0:
+                        validated[field] = number
+
+                except (ValueError, TypeError):
+                    pass
+
+        for field in ("min_rating_inclusive", "max_rating_inclusive"):
+
+            value = filters.get(field)
+
+            if isinstance(value, bool):
+                validated[field] = value
+
+        # Ratings must be within the valid 0–5 range.
+        for field in ("min_rating", "max_rating"):
+
+            value = validated[field]
+
+            if value is not None and value > 5:
+                validated[field] = None
+
+        return validated
+
+    
+    def _fallback_result(self, query, conversation_history):
+
+        query_lower = query.lower().strip()
+
+        has_history = (
+            conversation_history
+            and conversation_history.strip() != "No previous conversation."
+        )
+
+        follow_up_patterns = [
+            r"\bwhich one\b",
+            r"\bwhich is\b",
+            r"\bcheapest\b",
+            r"\bmost expensive\b",
+            r"\bhighest rated\b",
+            r"\bmost rated\b",
+            r"\bmost ratings\b",
+            r"\bcompare these\b",
+            r"\bcompare those\b",
+            r"\bcompare them\b",
+            r"\bthese products\b",
+            r"\bthose products\b",
+            r"\bthese headphones\b",
+            r"\bthose headphones\b",
+            r"\bamong them\b",
+            r"\bfrom these\b",
+            r"\bfrom those\b",
+            r"\bthe first one\b",
+            r"\bthe second one\b",
+            r"\bthe cheaper one\b"
+        ]
+
+        is_follow_up = (
+            has_history
+            and any(
+                re.search(pattern, query_lower)
+                for pattern in follow_up_patterns
             )
+        )
+
+        if is_follow_up:
+
+            if "compare" in query_lower:
+                intent_type = "PRODUCT_COMPARISON"
+            else:
+                intent_type = "FOLLOW_UP"
+
+            print("Fallback: Reusing previous conversation products.")
+
+            return self._build_result(
+                intent_type=intent_type,
+                search_query=query,
+                uses_previous_products=True
+            )
+
+        print("Fallback: Treating query as a new product search.")
+
+        return self._build_result(
+            intent_type="PRODUCT_SEARCH",
+            search_query=query
+        )
+
+    def _build_result(
+        self,
+        intent_type,
+        search_query,
+        filters=None,
+        uses_previous_products=False
+    ):
+
+        if intent_type in self.FOLLOW_UP_TYPES:
+            legacy_intent = "FOLLOW_UP"
+        else:
+            legacy_intent = "NEW_SEARCH"
+
+        return {
+            "intent": legacy_intent,
+            "intent_type": intent_type,
+            "search_query": search_query,
+            "filters": filters or self._validate_filters({}),
+            "uses_previous_products": uses_previous_products
+        }
 
 
 if __name__ == "__main__":
@@ -386,21 +403,17 @@ if __name__ == "__main__":
     history = """
 User: Suggest some good Bluetooth speakers.
 Assistant: Here are some Bluetooth speaker recommendations.
-Would you like me to compare these products?
-
-User: Which one has the highest rating?
-Assistant: Product A has the highest rating.
 """
 
     test_queries = [
         "Suggest Bluetooth speakers",
         "What categories do you have?",
-        "List all products in your store",
+        "List down the products you have",
+        "Show laptops rated above 4",
+        "Find ASUS laptops below $1000",
+        "Show me those rated at least 4.5",
         "Compare these products",
-        "Show speakers under $30",
-        "Tell me more about this speaker",
-        "Which one has the highest rating?",
-        "Yes"
+        "Which one has the highest rating?"
     ]
 
     for query in test_queries:
@@ -411,7 +424,11 @@ Assistant: Product A has the highest rating.
         )
 
         print("\nOriginal Query:", query)
-        print("Legacy Intent:", result["intent"])
-        print("Detailed Intent:", result["intent_type"])
+        print("Intent:", result["intent_type"])
         print("Search Query:", result["search_query"])
+        print("Filters:", result["filters"])
+        print(
+            "Previous Products:",
+            result["uses_previous_products"]
+        )
         print("-" * 60)

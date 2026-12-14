@@ -196,7 +196,28 @@ class ProductChatbot:
         products = []
         structured_data = None
 
-        if intent_type == "CATEGORY_LIST":
+        if intent_type == "PRODUCT_COMPARISON":
+
+            previous_products = session_memory.get_latest_products()
+
+            if (
+                query_analysis.get("uses_previous_products", False)
+                and previous_products
+            ):
+                print("\nStep 7: Reusing Products for Comparison")
+
+                products = previous_products
+                context = self.context_builder.build_context(products)
+
+            else:
+                print("\nNo previous products available for comparison.")
+
+                context = (
+                    "No products are available for comparison. "
+                    "Ask the user to search for products first."
+                )
+
+        elif intent_type == "CATEGORY_LIST":
 
             print("\nStep 7: Retrieving Product Categories")
 
@@ -251,27 +272,38 @@ class ProductChatbot:
 
             print("\nStep 7: Performing Structured Product Filtering")
 
-            # Extract filters from the original user query
-            filters = self.filter_extractor.extract_filters(
-                user_query
-            )
+         
+            # Use the structured filters understood by Gemini
+            filters = query_analysis.get("filters", {})
 
-            print("\nExtracted Filters:")
+            # Avoid treating a product type as a dataset category
+            category = filters.get("category")
+            keyword = filters.get("keyword")
+
+            if category and keyword:
+                normalized_category = category.strip().lower()
+                normalized_keyword = keyword.strip().lower()
+
+                if (
+                    normalized_category == normalized_keyword
+                    or normalized_category.rstrip("s")
+                    == normalized_keyword.rstrip("s")
+                ):
+
+                    filters["category"] = None
+
+            print("\nGemini Extracted Filters:")
             print(filters)
 
-            # Check whether this is a follow-up filter
+            # Check whether Gemini identified a previous-product reference
             previous_products = session_memory.get_latest_products()
-
-            follow_up_cues = ("those", "these", "them", "ones")
-
-            is_follow_up_filter = any(
-                word in user_query.lower().split()
-                for word in follow_up_cues
-            )
 
             product_ids = None
 
-            if is_follow_up_filter and previous_products:
+            if (
+                query_analysis.get("uses_previous_products", False)
+                and previous_products
+            ):
 
                 product_ids = []
 
@@ -287,13 +319,13 @@ class ProductChatbot:
                     if parent_asin:
                         product_ids.append(str(parent_asin))
 
-                # Remove duplicate product IDs
                 product_ids = list(dict.fromkeys(product_ids))
 
                 print(
                     "\nFiltering previously retrieved products:",
                     len(product_ids)
                 )
+
 
             # Retrieve matching products
             structured_data = self.structured_retriever.filter_products(
@@ -374,11 +406,21 @@ class ProductChatbot:
         # Step 4: Generate response using Gemini
         print("\nStep 8: Gemini Response Generation")
 
-        answer = generate_chatbot_response(
-            user_query=user_query,
-            product_context=context,
-            conversation_history=conversation_history
-        )
+        if intent_type == "PRODUCT_COMPARISON" and not products:
+
+            answer = (
+                "There are no products available to compare. "
+                "Please search for products first."
+            )
+
+        else:
+
+            answer = generate_chatbot_response(
+                user_query=user_query,
+                product_context=context,
+                conversation_history=conversation_history,
+                products=products
+            )
 
         # Step 5: Update conversation memory
         print("\nStep 9: Updating Conversation Memory")

@@ -1,37 +1,53 @@
 
 import os
+import time
+from pathlib import Path
+
 from dotenv import load_dotenv
 from google import genai
-from pathlib import Path
 
 ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
 load_dotenv(ENV_PATH)
-# Retrieve Gemini API key
+
 API_KEY = os.getenv("API")
 
 if not API_KEY:
     raise ValueError("Gemini API key not found in .env file")
 
-# Initialize Gemini client
 client = genai.Client(api_key=API_KEY)
 
 
 def generate_response(prompt):
     """
-    Send a prompt to Gemini and return its response.
+    Send a prompt to Gemini with limited retries
+    for temporary API failures.
     """
 
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt
-        )
+    max_attempts = 3
 
-        return response.text
+    for attempt in range(1, max_attempts + 1):
 
-    except Exception as error:
-        print(f"Gemini API Error: {error}")
-        return None
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=prompt
+            )
+
+            return response.text
+
+        except Exception as error:
+
+            print(f"Gemini API Error (Attempt {attempt}/{max_attempts}): {error}")
+
+            if attempt < max_attempts:
+                wait_time = attempt * 2
+
+                print(f"Retrying in {wait_time} seconds...")
+                time.sleep(wait_time)
+
+            else:
+                print("Gemini unavailable after all retry attempts.")
+                return None
 
 
 if __name__ == "__main__":

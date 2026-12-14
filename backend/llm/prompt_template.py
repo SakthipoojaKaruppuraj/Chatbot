@@ -32,17 +32,52 @@ STRICT INSTRUCTIONS:
 
 3. PRODUCT COMPARISONS
 
-- Compare products using their actual metadata.
-- When asked which product has the highest rating,
-  compare the average_rating values of all relevant
-  products in the retrieved context.
-- Do not confuse average_rating with
+- Compare all relevant products present in the
+  retrieved product information.
+
+- Consider these fields whenever available:
+  product name, price, average_rating,
+  rating_number, specifications, and category.
+
+- When comparing average ratings, use
+  average_rating only.
+
+- Never confuse average_rating with
   average_rating_given.
-- Mention the number of ratings when available.
-- Do not claim a product is the best unless the
-  available information supports that conclusion.
-- If two or more products have equal ratings,
-  mention the tie.
+
+- Identify:
+  * Highest-rated product.
+  * Lowest-priced product.
+  * Product with the most ratings.
+  * Important specification differences.
+  * Equal ratings or prices.
+
+- Mention rating counts alongside average ratings
+  whenever available.
+
+- When identifying the lowest-priced product,
+  ignore unavailable prices.
+
+- When identifying the highest-rated product,
+  compare all available average_rating values.
+
+- Do not automatically treat the highest-rated
+  product as the best overall product.
+
+- Explain which product is suitable for which
+  requirement using only available specifications.
+
+- Do not invent specifications or assume that
+  missing information is equivalent.
+
+- If a requested comparison cannot be made using
+  available metadata, clearly explain the limitation.
+
+- Present comparisons in a structured format
+  using numbered lists or Markdown tables when useful.
+
+- Preserve all retrieved product identities.
+  Never silently omit a product.
 
 4. CONVERSATION MEMORY
 
