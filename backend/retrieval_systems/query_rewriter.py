@@ -114,6 +114,20 @@ class ConversationalQueryRewriter:
                 )
 
         # Step 5: Detect filtering and constraints.
+        category_filter_patterns = [
+            r"\bproducts?\s+in\s+[\w&\s]+",
+            r"\bproducts?\s+from\s+[\w&\s]+",
+            r"\b(?:show|find|search|list|suggest|recommend)\s+[\w&\s]+\s+products?\b",
+            r"\bin\s+(?:all electronics|computers|camera\s*&\s*photo|cell phones\s*&\s*accessories|home audio\s*&\s*theater|industrial\s*&\s*scientific|car electronics|tools\s*&\s*home improvement|office products|amazon devices|amazon home|amazon fashion|sports\s*&\s*outdoors|automotive)\b",
+        ]
+
+        for pattern in category_filter_patterns:
+            if re.search(pattern, normalized_query):
+                return self._build_result(
+                    intent_type="FILTER_SEARCH",
+                    search_query=query
+                )
+
         filter_patterns = [
             r"\bunder\s+\$?\d+",
             r"\bbelow\s+\$?\d+",

@@ -246,6 +246,7 @@ class ProductChatbot:
 
             print("Product catalogue retrieved successfully!")
 
+        
         elif intent_type == "FILTER_SEARCH":
 
             print("\nStep 7: Performing Structured Product Filtering")
@@ -258,9 +259,46 @@ class ProductChatbot:
             print("\nExtracted Filters:")
             print(filters)
 
+            # Check whether this is a follow-up filter
+            previous_products = session_memory.get_latest_products()
+
+            follow_up_cues = ("those", "these", "them", "ones")
+
+            is_follow_up_filter = any(
+                word in user_query.lower().split()
+                for word in follow_up_cues
+            )
+
+            product_ids = None
+
+            if is_follow_up_filter and previous_products:
+
+                product_ids = []
+
+                for product in previous_products:
+
+                    metadata = product.get("metadata") or {}
+
+                    parent_asin = (
+                        metadata.get("parent_asin")
+                        or product.get("parent_asin")
+                    )
+
+                    if parent_asin:
+                        product_ids.append(str(parent_asin))
+
+                # Remove duplicate product IDs
+                product_ids = list(dict.fromkeys(product_ids))
+
+                print(
+                    "\nFiltering previously retrieved products:",
+                    len(product_ids)
+                )
+
             # Retrieve matching products
             structured_data = self.structured_retriever.filter_products(
                 **filters,
+                product_ids=product_ids,
                 limit=top_k
             )
 
@@ -297,6 +335,7 @@ class ProductChatbot:
                 f"Structured filtering completed. "
                 f"Matches: {structured_data['total_matches']}"
             )
+
 
         else:
 
