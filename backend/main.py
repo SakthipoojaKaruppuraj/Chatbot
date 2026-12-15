@@ -171,6 +171,50 @@ class ProductChatbot:
             conversation_history=conversation_history
         )
 
+        scope_status = query_analysis.get(
+            "scope_status",
+            "AMBIGUOUS"
+        )
+
+        print("\nDetected Query Scope:")
+        print(scope_status)
+
+        if scope_status == "OUT_OF_SCOPE":
+
+            answer = (
+                "I'm SAGO, a product intelligence chatbot. "
+                "I can help you search, explore, filter, and compare "
+                "products available in my dataset. "
+                "Please ask me a product-related question."
+            )
+
+        elif scope_status == "AMBIGUOUS":
+
+            answer = (
+                "I'm not sure I understood your request. "
+                "Could you clarify what product or product-related "
+                "information you are looking for?"
+            )
+
+        else:
+            answer = None
+
+        if answer is not None:
+
+            return {
+                "original_query": user_query,
+                "rewritten_query": query_analysis["search_query"],
+                "intent": query_analysis["intent"],
+                "intent_type": query_analysis["intent_type"],
+                "scope_status": scope_status,
+                "search_results": [],
+                "products": [],
+                "structured_data": None,
+                "context": "",
+                "answer": answer,
+                "conversation_history": conversation_history
+            }
+
         intent = query_analysis["intent"]
         intent_type = query_analysis.get(
             "intent_type",
@@ -441,7 +485,8 @@ class ProductChatbot:
             "structured_data": structured_data,
             "context": context,
             "answer": answer,
-            "conversation_history": conversation_history
+            "conversation_history": conversation_history,
+            "scope_status": scope_status
         }
 
         print(

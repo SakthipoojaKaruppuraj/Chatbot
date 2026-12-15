@@ -18,6 +18,12 @@ class ConversationalQueryRewriter:
         "CONFIRMATION"
     }
 
+    SCOPE_TYPES = {
+        "IN_SCOPE",
+        "OUT_OF_SCOPE",
+        "AMBIGUOUS"
+    }
+
     FOLLOW_UP_TYPES = {
         "PRODUCT_DETAILS",
         "PRODUCT_COMPARISON",
@@ -49,6 +55,30 @@ You are the intent understanding engine for SAGO,
 an AI-powered product intelligence chatbot.
 
 Understand the user's latest message using the conversation history.
+
+First, classify the query scope.
+
+IN_SCOPE:
+The query relates to product discovery, product search,
+product details, product comparisons, product filtering,
+product categories, product recommendations, or the available
+product dataset.
+
+OUT_OF_SCOPE:
+The query is unrelated to product intelligence.
+Examples: general knowledge, coding questions, weather,
+politics, entertainment, mathematics, etc.
+
+AMBIGUOUS:
+The query is unclear, lacks sufficient context, or cannot
+be confidently identified as product-related.
+
+Important:
+- A product-related question that cannot be answered using
+  available dataset information is still IN_SCOPE.
+- Use conversation history to understand follow-up queries.
+- Do not classify a product-related query as OUT_OF_SCOPE
+  merely because the requested information may be unavailable.
 
 Classify the message into exactly ONE intent:
 
@@ -147,6 +177,7 @@ FILTER EXTRACTION RULES:
 Return ONLY valid JSON in this exact structure:
 
 {{
+    "scope_status": "IN_SCOPE | OUT_OF_SCOPE | AMBIGUOUS",
     "intent_type": "ONE_ALLOWED_INTENT",
     "search_query": "Standalone rewritten query",
     "uses_previous_products": false,
@@ -191,6 +222,13 @@ LATEST USER MESSAGE:
             ).strip()
 
             result = json.loads(response_text)
+
+            scope_status = str(
+                result.get("scope_status", "")
+            ).strip().upper()
+
+            if scope_status not in self.SCOPE_TYPES:
+                raise ValueError("Invalid scope status returned by Gemini.")
 
             intent_type = str(
                 result.get("intent_type", "")
@@ -243,7 +281,8 @@ LATEST USER MESSAGE:
                 intent_type=intent_type,
                 search_query=search_query.strip(),
                 filters=filters,
-                uses_previous_products=uses_previous_products
+                uses_previous_products=uses_previous_products,
+                scope_status=scope_status
             )
 
         except (ValueError, TypeError, json.JSONDecodeError) as error:
@@ -364,14 +403,17 @@ LATEST USER MESSAGE:
             return self._build_result(
                 intent_type=intent_type,
                 search_query=query,
-                uses_previous_products=True
+                uses_previous_products=True,
+                scope_status="IN_SCOPE"
+
             )
 
-        print("Fallback: Treating query as a new product search.")
+        print("Fallback: Unable to confidently classify query.")
 
         return self._build_result(
             intent_type="PRODUCT_SEARCH",
-            search_query=query
+            search_query=query,
+            scope_status="AMBIGUOUS"
         )
 
     def _build_result(
@@ -379,7 +421,8 @@ LATEST USER MESSAGE:
         intent_type,
         search_query,
         filters=None,
-        uses_previous_products=False
+        uses_previous_products=False,
+        scope_status="IN_SCOPE"
     ):
 
         if intent_type in self.FOLLOW_UP_TYPES:
@@ -390,6 +433,7 @@ LATEST USER MESSAGE:
         return {
             "intent": legacy_intent,
             "intent_type": intent_type,
+            "scope_status": scope_status,
             "search_query": search_query,
             "filters": filters or self._validate_filters({}),
             "uses_previous_products": uses_previous_products
