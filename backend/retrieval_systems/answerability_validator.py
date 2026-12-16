@@ -816,6 +816,143 @@ Rules:
                 return "SATISFIED"
 
         return "NOT_SATISFIED"
+    
+    
+    def validate_product_relevance(self, user_query, products):
+        """
+        Use Gemini to identify products that genuinely match
+        the user's requested product type.
+        """
+
+        if not products:
+            return {
+                "status": "NO_PRODUCTS",
+                "relevant_product_indices": [],
+                "excluded_products": []
+            }
+
+        product_details = []
+
+        for index, product in enumerate(products):
+
+            data = self._get_product_data(product)
+
+            product_details.append({
+                "index": index,
+                "title": str(data.get("title") or ""),
+                "category": str(data.get("main_category") or ""),
+                "store": str(data.get("store") or "")
+            })
+
+        prompt = f"""
+You are a strict product relevance evaluator for a product
+recommendation system.
+
+USER REQUEST:
+{user_query}
+
+PRODUCT CANDIDATES:
+{json.dumps(product_details, ensure_ascii=False)}
+
+TASK:
+Evaluate whether each candidate genuinely matches the
+product type and intent expressed in the user's request.
+
+CLASSIFICATION RULES:
+
+1. Include products that directly match the requested product type.
+2. Exclude accessories, replacement parts, and products that
+   merely mention compatibility with the requested product.
+3. Exclude products that are related but are actually a
+   different product type.
+4. Treat novelty products and unusual alternative uses as
+   lower relevance. Exclude them when they do not represent
+   a normal example of the requested product.
+5. Do not exclude a genuine product merely because its brand
+   is unfamiliar or its rating is low.
+6. Do not use rating, popularity, or price to determine
+   product-type relevance.
+7. Evaluate the actual product represented by its title
+   and category, not isolated matching words.
+8. Preserve the original candidate indices.
+
+Return ONLY valid JSON:
+
+{{
+    "relevant_product_indices": [0, 2, 4],
+    "excluded_products": [
+        {{
+            "index": 1,
+            "reason": "Novelty product rather than a conventional product."
+        }}
+    ]
+}}
+
+Include every candidate in either the relevant or excluded list.
+Do not invent product indices.
+"""
+
+        try:
+
+            response = generate_response(prompt)
+
+            if not response:
+                raise ValueError("Empty Gemini response.")
+
+            response = re.sub(
+                r"```(?:json)?|```",
+                "",
+                response
+            ).strip()
+
+            result = json.loads(response)
+
+            if not isinstance(result, dict):
+                raise ValueError("Invalid response structure.")
+
+            relevant_indices = result.get(
+                "relevant_product_indices"
+            )
+
+            if not isinstance(relevant_indices, list):
+                raise ValueError("Missing relevant product indices.")
+
+            relevant_indices = list(dict.fromkeys(
+                index
+                for index in relevant_indices
+                if isinstance(index, int)
+                and not isinstance(index, bool)
+                and 0 <= index < len(products)
+            ))
+
+            excluded_products = result.get(
+                "excluded_products", []
+            )
+
+            if not isinstance(excluded_products, list):
+                excluded_products = []
+
+            return {
+                "status": "SUCCESS",
+                "relevant_product_indices": relevant_indices,
+                "excluded_products": excluded_products
+            }
+
+        except Exception as error:
+
+            print(
+                f"Product Relevance Validation Error: {error}"
+            )
+
+            # Fail open: do not discard products if Gemini fails.
+            return {
+                "status": "ERROR",
+                "relevant_product_indices": list(
+                    range(len(products))
+                ),
+                "excluded_products": []
+            }
+
 
     # --------------------------------------------------
     # MANDATORY-CONDITION FILTERING
@@ -866,10 +1003,15 @@ Rules:
             }
 
         # Detect comparative questions.
+        # Detect comparative and ranking questions.
         comparison_query = bool(
             re.search(
                 r"\b(highest|lowest|longest|shortest|"
-                r"most|least|maximum|minimum|best|worst)\b",
+                r"most|least|maximum|minimum|best|worst|"
+                r"cheapest|cheap|affordable|"
+                r"top[- ]rated|highest[- ]rated|best[- ]rated|"
+                r"most[- ]popular|most[- ]reviewed|"
+                r"best[- ]selling|bestselling)\b",
                 user_query,
                 re.IGNORECASE
             )
@@ -1091,3 +1233,5 @@ Rules:
             "unverifiable_products": unverifiable_products,
             "product_coverage": product_coverage
         }
+        
+    

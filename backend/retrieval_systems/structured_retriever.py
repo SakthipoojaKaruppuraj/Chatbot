@@ -210,24 +210,63 @@ class StructuredRetriever:
                 na=False
             )
 
+            
             accessory_patterns = [
+                # Bags and protection
                 r"\blaptop\s+bags?\b",
                 r"\blaptop\s+backpacks?\b",
                 r"\blaptop\s+sleeves?\b",
                 r"\blaptop\s+cases?\b",
-                r"\blaptop\s+stands?\b",
-                r"\blaptop\s+holders?\b",
-                r"\blaptop\s+chargers?\b",
-                r"\blaptop\s+adapters?\b",
-                r"\blaptop\s+skins?\b",
-                r"\blaptop\s+stickers?\b",
-                r"\blaptop\s+tables?\b",
-                r"\blaptop\s+cleaners?\b",
-                r"\bkeyboard\s+covers?\b",
                 r"\bcomputer\s+bags?\b",
                 r"\bcarrying\s+cases?\b",
-                r"\bprotective\s+cases?\b"
+                r"\bprotective\s+cases?\b",
+                r"\bbriefcases?\b",
+
+                # Stands and desk accessories
+                r"\blaptop\s+stands?\b",
+                r"\blaptop\s+holders?\b",
+                r"\blaptop\s+tables?\b",
+                r"\blaptop\s+desk\b",
+                r"\blaptop\s+risers?\b",
+                r"\blaptop\s+cooling\s+pads?\b",
+                r"\bcooling\s+stands?\b",
+
+                # Power accessories
+                r"\bchargers?\b",
+                r"\bac\s+adapters?\b",
+                r"\bpower\s+adapters?\b",
+                r"\bpower\s+suppl(?:y|ies)\b",
+                r"\blaptop\s+batter(?:y|ies)\b",
+
+                # Connectivity
+                r"\bcables?\b",
+                r"\bconverters?\b",
+                r"\bdocking\s+stations?\b",
+                r"\busb\s+ hubs?\b",
+                r"\badapters?\b",
+
+                # Repair and maintenance
+                r"\bscrew(?:driver)?s?\b",
+                r"\brepair\s+kits?\b",
+                r"\blaptop\s+skins?\b",
+                r"\bkeyboard\s+covers?\b",
+                r"\blaptop\s+cleaners?\b",
+
+                # External devices and accessories
+                r"\bwebcams?\b",
+                r"\bheadphones?\b",
+                r"\bearphones?\b",
+                r"\bmicrophones?\b",
+                r"\bprojectors?\b",
+                r"\bstickers?\b",
+                r"\bring\s+lights?\b",
+                
+                # Standalone storage devices
+                r"\bexternal\s+(?:solid\s+state\s+)?drives?\b",
+                r"\binternal\s+solid\s+state\s+drives?\b",
+                r"\bsolid\s+state\s+drives?\b"
             ]
+
 
             accessory_mask = pd.Series(
                 False,
@@ -278,12 +317,15 @@ class StructuredRetriever:
 
         return dataframe
 
+    
     @staticmethod
     def _apply_capacity_filter(
         dataframe,
         attribute,
         minimum=None,
-        maximum=None
+        maximum=None,
+        min_inclusive=True,
+        max_inclusive=True
     ):
 
         if minimum is None and maximum is None:
@@ -300,10 +342,24 @@ class StructuredRetriever:
                 return False
 
             return any(
-                (minimum is None or value >= minimum)
-                and (maximum is None or value <= maximum)
-                for value in values
+                (
+                    minimum is None
+                    or (
+                        value >= minimum
+                        if min_inclusive
+                        else value > minimum
+                    )
+                )
+                and (
+                    maximum is None
+                    or (
+                        value <= maximum
+                        if max_inclusive
+                        else value < maximum
+                )
             )
+            for value in values
+        )
 
         mask = dataframe["title"].apply(matches)
 
@@ -394,6 +450,10 @@ class StructuredRetriever:
         max_ram_gb=None,
         min_storage_gb=None,
         max_storage_gb=None,
+        min_ram_inclusive=True,
+        max_ram_inclusive=True,
+        min_storage_inclusive=True,
+        max_storage_inclusive=True,
         product_ids=None,
         limit=20
     ):
@@ -430,7 +490,9 @@ class StructuredRetriever:
             filtered_df,
             attribute="ram",
             minimum=min_ram_gb,
-            maximum=max_ram_gb
+            maximum=max_ram_gb,
+            min_inclusive=min_ram_inclusive,
+            max_inclusive=max_ram_inclusive
         )
 
         # Storage filtering.
@@ -438,7 +500,9 @@ class StructuredRetriever:
             filtered_df,
             attribute="storage",
             minimum=min_storage_gb,
-            maximum=max_storage_gb
+            maximum=max_storage_gb,
+            min_inclusive=min_storage_inclusive,
+            max_inclusive=max_storage_inclusive
         )
 
         # Category filtering.

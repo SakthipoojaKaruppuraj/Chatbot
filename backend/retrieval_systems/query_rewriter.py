@@ -1,6 +1,7 @@
 
 import json
 import re
+from pathlib import Path
 
 from backend.llm.llm_client import generate_response
 
@@ -22,6 +23,13 @@ class ConversationalQueryRewriter:
         "IN_SCOPE",
         "OUT_OF_SCOPE",
         "AMBIGUOUS"
+    }
+
+    RANKING_PREFERENCES = {
+        "RECOMMENDED",
+        "HIGHEST_RATED",
+        "MOST_POPULAR",
+        "LOWEST_PRICE"
     }
 
     FOLLOW_UP_TYPES = {
@@ -48,6 +56,24 @@ class ConversationalQueryRewriter:
         "max_storage_gb"
     }
 
+    def __init__(self):
+
+        self.prompt_path = (
+            Path(__file__).resolve().parents[1]
+            / "prompts"
+            / "query_understanding.md"
+        )
+
+        if not self.prompt_path.exists():
+            raise FileNotFoundError(
+                f"Query understanding instructions not found: "
+                f"{self.prompt_path}"
+            )
+
+        self.instructions = self.prompt_path.read_text(
+            encoding="utf-8"
+        )
+
     def analyze_query(self, user_query, conversation_history):
 
         if not isinstance(user_query, str) or not user_query.strip():
@@ -56,158 +82,18 @@ class ConversationalQueryRewriter:
         query = user_query.strip()
 
         prompt = f"""
-You are the intent understanding engine for SAGO,
-an AI-powered product intelligence chatbot.
+{self.instructions}
 
-Understand the user's latest message using the conversation history.
+ADDITIONAL EXECUTION REQUIREMENTS:
 
-First, classify the query scope.
-
-IN_SCOPE:
-The query relates to product discovery, product search,
-product details, product comparisons, product filtering,
-product categories, product recommendations, or the available
-product dataset.
-
-OUT_OF_SCOPE:
-The query is unrelated to product intelligence.
-Examples: general knowledge, coding questions, weather,
-politics, entertainment, mathematics, etc.
-
-AMBIGUOUS:
-The query is unclear, lacks sufficient context, or cannot
-be confidently identified as product-related.
-
-Important:
-- A product-related question that cannot be answered using
-  available dataset information is still IN_SCOPE.
-- Use conversation history to understand follow-up queries.
-- Do not classify a product-related query as OUT_OF_SCOPE
-  merely because the requested information may be unavailable.
-
-Classify the message into exactly ONE intent:
-
-PRODUCT_SEARCH:
-The user wants product recommendations or a general product search.
-
-CATEGORY_LIST:
-The user wants to know which product categories are available.
-
-CATALOG_REQUEST:
-The user wants to see the available products or product catalogue.
-
-PRODUCT_DETAILS:
-The user wants details or specifications about a particular product.
-
-PRODUCT_COMPARISON:
-The user wants to compare two or more products.
-
-FILTER_SEARCH:
-The user wants products selected using product attributes or constraints,
-such as product type, category, brand, price, rating, RAM or storage.
-
-FOLLOW_UP:
-The user continues a previous product discussion without starting
-a new independent search.
-
-CONFIRMATION:
-The user confirms or rejects an offer or question from the assistant.
-
-FILTER EXTRACTION RULES:
-
-1. category: Product category, if explicitly identifiable.
-2. keyword: Product type or search term, such as laptop or speaker.
-3. brand: Brand name, if identifiable.
-4. min_rating: Lower rating boundary, if requested.
-5. max_rating: Upper rating boundary, if requested.
-6. min_rating_inclusive: true if the lower rating boundary includes
-   the specified value; false if it must be strictly greater.
-7. max_rating_inclusive: true if the upper rating boundary includes
-   the specified value; false if it must be strictly lower.
-8. min_price: Minimum price, if requested.
-9. max_price: Maximum price, if requested.
-10. product_type: Actual requested product type, such as laptop,
-    smartphone, speaker or tablet.
-11. min_ram_gb: Minimum RAM capacity in GB.
-12. max_ram_gb: Maximum RAM capacity in GB.
-13. min_storage_gb: Minimum storage capacity in GB.
-14. max_storage_gb: Maximum storage capacity in GB.
-15. Convert TB to GB using 1 TB = 1024 GB.
-16. Extract RAM only when associated with RAM or memory.
-17. Extract storage only when associated with storage, SSD or HDD.
-18. Never confuse RAM with storage.
-19. Do not invent filters or product attributes.
-20. Use null for filters that are not specified.
-21. Use numeric values for ratings, prices and capacities.
-22. Preserve the user's actual meaning in search_query.
-23. Set uses_previous_products to true when the latest message
-    refers to products already returned in the conversation.
-
-24. The following expressions indicate previous-product references
-    when previous products exist:
-    - those
-    - these
-    - those products
-    - these products
-    - only those
-    - among them
-    - from these
-    - from those
-    - the first one
-    - the second one
-    - the cheaper one
-    - the highest-rated one
-
-25. When the user says "only those", "filter those",
-    "compare those", or similar expressions, set
-    uses_previous_products to true.
-
-26. Set uses_previous_products to false when the user explicitly
-    requests all products, more products from the dataset,
-    or a new independent search.
-
-27. When the user adds a filter without referring to previous
-    products, retain relevant filters from the conversation
-    but search the full dataset.
-
-28. If the user specifies a category, brand, product type, price,
-    rating, RAM or storage constraint, classify the request
-    as FILTER_SEARCH.
-
-29. A request to list or display products from a specific category
-    is FILTER_SEARCH, not CATALOG_REQUEST.
-
-30. A request to list categories is CATEGORY_LIST.
-
-31. A request for recommendations without explicit constraints
-    is PRODUCT_SEARCH.
-
-32. For FILTER_SEARCH, extract all explicitly requested filters.
-
-Return ONLY valid JSON in this exact structure:
-
-{{
-    "scope_status": "IN_SCOPE | OUT_OF_SCOPE | AMBIGUOUS",
-    "intent_type": "ONE_ALLOWED_INTENT",
-    "search_query": "Standalone rewritten query",
-    "uses_previous_products": false,
-    "filters": {{
-        "category": null,
-        "keyword": null,
-        "brand": null,
-        "min_rating": null,
-        "max_rating": null,
-        "min_rating_inclusive": true,
-        "max_rating_inclusive": true,
-        "min_price": null,
-        "max_price": null,
-        "product_type": null,
-        "min_ram_gb": null,
-        "max_ram_gb": null,
-        "min_storage_gb": null,
-        "max_storage_gb": null
-    }}
-}}
+- Follow the instructions above.
+- Return every required JSON field.
+- Do not add fields outside the specified structure.
+- Keep semantic_description as a natural-language description
+  suitable for semantic embedding.
+- Keep preferences separate from mandatory filters.
+- Keep ranking_preference separate from mandatory filters.
+- Use the conversation history when interpreting follow-ups.
 
 CONVERSATION HISTORY:
 {conversation_history}
@@ -240,7 +126,17 @@ LATEST USER MESSAGE:
                 flags=re.IGNORECASE
             ).strip()
 
-            result = json.loads(response_text)
+            try:
+                result = json.loads(response_text)
+
+            except json.JSONDecodeError as error:
+                print("\nRAW GEMINI RESPONSE:")
+                print(response_text)
+
+                print("\nJSON PARSING ERROR:")
+                print(error)
+
+                raise
 
             scope_status = str(
                 result.get("scope_status", "")
@@ -268,29 +164,61 @@ LATEST USER MESSAGE:
             ):
                 search_query = query
 
+            semantic_description = result.get(
+                "semantic_description"
+            )
+
+            if (
+                not isinstance(semantic_description, str)
+                or not semantic_description.strip()
+            ):
+                semantic_description = search_query
+
+            preferences = self._validate_preferences(
+                result.get("preferences", [])
+            )
+
+            clarification_needed = (
+                result.get("clarification_needed") is True
+            )
+
+            clarification_message = result.get(
+                "clarification_message"
+            )
+
+            if not isinstance(clarification_message, str):
+                clarification_message = None
+
             filters = self._validate_filters(
                 result.get("filters", {})
             )
 
-            # Deterministically extract product specifications.
+            # Detect ranking preference deterministically from the user's query.
+            ranking_preference = self._detect_ranking_preference(query)
+
+            # Preserve deterministic specification extraction
+            # as a safety check for explicit numeric requirements.
             filters = self._extract_specification_filters(
                 query,
                 filters
             )
 
-            # Detect previous-product references.
-            uses_previous_products = (
-                result.get("uses_previous_products") is True
+            # Only reuse previous products when the query explicitly
+            # refers to products from the conversation history.
+
+            has_history = (
+                bool(conversation_history)
+                and conversation_history.strip()
+                != "No previous conversation."
             )
 
             follow_up_patterns = [
                 r"\bwhich one\b",
+                r"\bwhich of these\b",
+                r"\bwhich of those\b",
                 r"\bwhich is the cheapest\b",
                 r"\bwhich is cheapest\b",
-                r"\bwhich is the most expensive\b",
-                r"\bwhich is most expensive\b",
                 r"\bwhich has the highest rating\b",
-                r"\bwhich is highest rated\b",
                 r"\bwhich has the most ratings\b",
                 r"\bamong them\b",
                 r"\bfrom those\b",
@@ -303,30 +231,75 @@ LATEST USER MESSAGE:
                 r"\bthe highest-rated one\b",
                 r"\bonly those\b",
                 r"\bfilter those\b",
-                r"\bcompare those\b"
+                r"\bcompare those\b",
+                r"\bcompare them\b",
+                r"\bcompare these\b",
+                r"\b(?:show|find|get|suggest|recommend)\s+(?:me\s+)?(?:only\s+)?(?:the\s+)?[\w-]+\s+ones?\b",
+                r"\bonly\s+[\w-]+\s+ones?\b",
+                r"\b(?:show|find|get)\s+(?:me\s+)?only\s+[\w-]+\b"
             ]
+            
+            print("\nDEBUG - PRIMARY ANALYSIS")
+            print("Intent:", intent_type)
+            print("History exists:", has_history)
+            print("History preview:", repr(conversation_history[:300]))
 
-            if any(
-                re.search(pattern, query.lower())
-                for pattern in follow_up_patterns
-            ):
-                uses_previous_products = True
-
-            # If the query contains explicit product constraints,
-            # ensure the intent is FILTER_SEARCH.
+            uses_previous_products = (
+                has_history
+                and (
+                    intent_type == "FOLLOW_UP"
+                    or any(
+                        re.search(pattern, query.lower())
+                        for pattern in follow_up_patterns
+                    )
+                )
+            )
+            
+            if uses_previous_products:
+                if self._has_explicit_filters(filters):
+                    intent_type = "FILTER_SEARCH"
+                else:
+                    intent_type = "FOLLOW_UP"
+                
+            # Explicit constraints should use the filter-search path.
+            # Only actual constraints should trigger FILTER_SEARCH.
             if self._has_explicit_filters(filters):
+
                 if intent_type in {
                     "PRODUCT_SEARCH",
                     "CATALOG_REQUEST"
                 }:
                     intent_type = "FILTER_SEARCH"
 
+            elif intent_type == "FILTER_SEARCH":
+
+                catalog_patterns = [
+                    r"\blist (?:down )?(?:all )?(?:the )?products\b",
+                    r"\bshow (?:me )?(?:all )?(?:the )?products\b",
+                    r"\ball available products\b",
+                    r"\bproducts (?:you have|available)\b"
+                ]
+
+                if any(
+                    re.search(pattern, query.lower())
+                    for pattern in catalog_patterns
+                ):
+                    intent_type = "CATALOG_REQUEST"
+
+                else:
+                    intent_type = "PRODUCT_SEARCH"
+
             return self._build_result(
                 intent_type=intent_type,
                 search_query=search_query.strip(),
+                semantic_description=semantic_description.strip(),
                 filters=filters,
+                preferences=preferences,
                 uses_previous_products=uses_previous_products,
-                scope_status=scope_status
+                scope_status=scope_status,
+                clarification_needed=clarification_needed,
+                clarification_message=clarification_message,
+                ranking_preference=ranking_preference
             )
 
         except (ValueError, TypeError, json.JSONDecodeError) as error:
@@ -337,6 +310,18 @@ LATEST USER MESSAGE:
                 query=query,
                 conversation_history=conversation_history
             )
+
+    @staticmethod
+    def _validate_preferences(preferences):
+
+        if not isinstance(preferences, list):
+            return []
+
+        return [
+            item.strip()
+            for item in preferences
+            if isinstance(item, str) and item.strip()
+        ]
 
     def _validate_filters(self, filters):
 
@@ -357,7 +342,11 @@ LATEST USER MESSAGE:
             "min_ram_gb": None,
             "max_ram_gb": None,
             "min_storage_gb": None,
-            "max_storage_gb": None
+            "max_storage_gb": None,
+            "min_ram_inclusive": True,
+            "max_ram_inclusive": True,
+            "min_storage_inclusive": True,
+            "max_storage_inclusive": True
         }
 
         for field in (
@@ -401,7 +390,11 @@ LATEST USER MESSAGE:
 
         for field in (
             "min_rating_inclusive",
-            "max_rating_inclusive"
+            "max_rating_inclusive",
+            "min_ram_inclusive",
+            "max_ram_inclusive",
+            "min_storage_inclusive",
+            "max_storage_inclusive"
         ):
 
             value = filters.get(field)
@@ -423,7 +416,7 @@ LATEST USER MESSAGE:
 
         text = query.lower()
 
-        # Identify the actual requested product type.
+        # Identify explicitly mentioned product types.
         product_types = {
             "laptop": r"\blaptops?\b",
             "smartphone": r"\bsmartphones?\b",
@@ -440,8 +433,14 @@ LATEST USER MESSAGE:
 
             if re.search(pattern, text):
 
-                filters["product_type"] = product_type
-                filters["keyword"] = filters.get("keyword") or product_type
+                filters["product_type"] = (
+                    filters.get("product_type") or product_type
+                )
+
+                filters["keyword"] = (
+                    filters.get("keyword") or product_type
+                )
+
                 break
 
         # Extract RAM capacity.
@@ -464,7 +463,9 @@ LATEST USER MESSAGE:
             if ram_match.group("unit") == "tb":
                 value *= 1024
 
-            qualifier = (ram_match.group("qualifier") or "").strip()
+            qualifier = (
+                ram_match.group("qualifier") or ""
+            ).strip()
 
             if qualifier in {
                 "at most",
@@ -475,12 +476,16 @@ LATEST USER MESSAGE:
                 "below",
                 "under"
             }:
-
                 filters["max_ram_gb"] = value
+                filters["max_ram_inclusive"] = qualifier not in {
+                    "less than", "below", "under"
+                }
 
             else:
-
                 filters["min_ram_gb"] = value
+                filters["min_ram_inclusive"] = qualifier not in {
+                    "more than", "above", "over"
+                }
 
         # Extract storage capacity.
         storage_pattern = (
@@ -515,12 +520,16 @@ LATEST USER MESSAGE:
                 "below",
                 "under"
             }:
-
                 filters["max_storage_gb"] = value
+                filters["max_storage_inclusive"] = qualifier not in {
+                    "less than", "below", "under"
+                }
 
             else:
-
                 filters["min_storage_gb"] = value
+                filters["min_storage_inclusive"] = qualifier not in {
+                    "more than", "above", "over"
+                }
 
         return filters
 
@@ -528,13 +537,11 @@ LATEST USER MESSAGE:
     def _has_explicit_filters(filters):
 
         filter_fields = [
-            "category",
             "brand",
             "min_rating",
             "max_rating",
             "min_price",
             "max_price",
-            "product_type",
             "min_ram_gb",
             "max_ram_gb",
             "min_storage_gb",
@@ -545,10 +552,72 @@ LATEST USER MESSAGE:
             filters.get(field) is not None
             for field in filter_fields
         )
+        
+    
+    @staticmethod
+    def _detect_ranking_preference(query):
+
+        text = query.lower()
+
+        if re.search(
+            r"\b(highest[- ]rated|best[- ]rated|"
+            r"top[- ]rated|highest rating|"
+            r"best rating|highest customer ratings)\b",
+            text
+        ):
+            return "HIGHEST_RATED"
+
+        if re.search(
+            r"\b(most popular|most reviews|most ratings|"
+            r"highest number of reviews|"
+            r"most reviewed|most bought|best selling|"
+            r"bestselling)\b",
+            text
+        ):
+            return "MOST_POPULAR"
+
+        if re.search(
+            r"\b(cheapest|lowest[- ]priced|lowest price|"
+            r"least expensive|most affordable)\b",
+            text
+        ):
+            return "LOWEST_PRICE"
+
+        return "RECOMMENDED"
+
 
     def _fallback_result(self, query, conversation_history):
 
         query_lower = query.lower().strip()
+
+        # Detect ranking preference when Gemini is unavailable.
+        ranking_preference = "RECOMMENDED"
+
+        if re.search(
+            r"\b(highest[- ]rated|best[- ]rated|top[- ]rated)\b",
+            query_lower
+        ):
+            ranking_preference = "HIGHEST_RATED"
+
+        elif re.search(
+            r"\b(most popular|most reviews|most ratings|"
+            r"highest number of reviews)\b",
+            query_lower
+        ):
+            ranking_preference = "MOST_POPULAR"
+
+        elif re.search(
+            r"\b(cheapest|lowest[- ]priced|lowest price|"
+            r"least expensive)\b",
+            query_lower
+        ):
+            ranking_preference = "LOWEST_PRICE"
+            
+        print("\nDEBUG - Conversation History:")
+        print(repr(conversation_history))
+
+        print("\nDEBUG - Intent Before Reuse Check:")
+        print(intent_type)
 
         has_history = (
             conversation_history
@@ -596,16 +665,20 @@ LATEST USER MESSAGE:
             else:
                 intent_type = "FOLLOW_UP"
 
-            print("Fallback: Reusing previous conversation products.")
+            print(
+                "Fallback: Reusing previous conversation products."
+            )
 
             return self._build_result(
                 intent_type=intent_type,
                 search_query=query,
+                semantic_description=query,
                 uses_previous_products=True,
-                scope_status="IN_SCOPE"
+                scope_status="IN_SCOPE",
+                ranking_preference=ranking_preference
             )
 
-        # Deterministic filter extraction even when Gemini fails.
+        # Deterministic filter extraction when Gemini is unavailable.
         filters = self._validate_filters({})
 
         filters = self._extract_specification_filters(
@@ -620,17 +693,23 @@ LATEST USER MESSAGE:
             return self._build_result(
                 intent_type="FILTER_SEARCH",
                 search_query=query,
+                semantic_description=query,
                 filters=filters,
                 uses_previous_products=False,
-                scope_status="IN_SCOPE"
+                scope_status="IN_SCOPE",
+                ranking_preference=ranking_preference
             )
 
-        print("Fallback: Unable to confidently classify query.")
+        print(
+            "Fallback: Unable to confidently classify query."
+        )
 
         return self._build_result(
             intent_type="PRODUCT_SEARCH",
             search_query=query,
-            scope_status="AMBIGUOUS"
+            semantic_description=query,
+            scope_status="AMBIGUOUS",
+            ranking_preference=ranking_preference
         )
 
     def _build_result(
@@ -639,7 +718,12 @@ LATEST USER MESSAGE:
         search_query,
         filters=None,
         uses_previous_products=False,
-        scope_status="IN_SCOPE"
+        scope_status="IN_SCOPE",
+        semantic_description=None,
+        preferences=None,
+        clarification_needed=False,
+        clarification_message=None,
+        ranking_preference="RECOMMENDED"
     ):
 
         if intent_type in self.FOLLOW_UP_TYPES:
@@ -647,13 +731,29 @@ LATEST USER MESSAGE:
         else:
             legacy_intent = "NEW_SEARCH"
 
+        # Validate ranking preference before returning the result.
+        if not isinstance(ranking_preference, str):
+            ranking_preference = "RECOMMENDED"
+
+        ranking_preference = ranking_preference.strip().upper()
+
+        if ranking_preference not in self.RANKING_PREFERENCES:
+            ranking_preference = "RECOMMENDED"
+
         return {
             "intent": legacy_intent,
             "intent_type": intent_type,
             "scope_status": scope_status,
             "search_query": search_query,
+            "semantic_description": (
+                semantic_description or search_query
+            ),
             "filters": filters or self._validate_filters({}),
-            "uses_previous_products": uses_previous_products
+            "preferences": preferences or [],
+            "ranking_preference": ranking_preference,
+            "uses_previous_products": uses_previous_products,
+            "clarification_needed": clarification_needed,
+            "clarification_message": clarification_message
         }
 
 
@@ -668,16 +768,10 @@ Assistant: Here are some Bluetooth speaker recommendations.
 
     test_queries = [
         "Suggest Bluetooth speakers",
-        "What categories do you have?",
-        "List down the products you have",
-        "Show laptops rated above 4",
-        "Find ASUS laptops below $1000",
-        "Show me those rated at least 4.5",
-        "Compare these products",
-        "Which one has the highest rating?",
-        "Show me laptops with at least 16GB RAM and 512GB storage.",
-        "Find laptops with 1TB SSD and 8GB memory",
-        "Show laptops with less than 16GB RAM"
+        "Show the highest-rated Bluetooth speakers",
+        "Show the most popular Bluetooth speakers",
+        "Find the cheapest Bluetooth speakers",
+        "Show only waterproof ones"
     ]
 
     for query in test_queries:
@@ -689,8 +783,17 @@ Assistant: Here are some Bluetooth speaker recommendations.
 
         print("\nOriginal Query:", query)
         print("Intent:", result["intent_type"])
+        print(
+            "Ranking Preference:",
+            result["ranking_preference"]
+        )
         print("Search Query:", result["search_query"])
+        print(
+            "Semantic Description:",
+            result["semantic_description"]
+        )
         print("Filters:", result["filters"])
+        print("Preferences:", result["preferences"])
         print(
             "Previous Products:",
             result["uses_previous_products"]

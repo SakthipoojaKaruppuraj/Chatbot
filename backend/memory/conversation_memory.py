@@ -8,6 +8,7 @@ class ConversationMemory:
 
         self.max_turns = max_turns
         self.conversation_history = deque(maxlen=max_turns)
+        self.candidate_products = []
 
     def add_turn(
         self,
@@ -54,10 +55,19 @@ class ConversationMemory:
                 return turn["products"]
 
         return []
+    
+    def set_candidate_products(self, products):
+
+        self.candidate_products = list(products or [])
+
+    def get_candidate_products(self):
+
+        return self.candidate_products
 
     def clear_memory(self):
 
         self.conversation_history.clear()
+        self.candidate_products.clear()
 
     def get_memory_size(self):
 

@@ -1,4 +1,3 @@
-
 import re
 import math
 from pathlib import Path
@@ -187,19 +186,9 @@ class ProductChatbot:
                 product.get("description", "") or ""
             )
 
-            # Include available product information for relevance.
-            title_terms = set(
-                self._normalize_terms(title)
-            )
-
-            category_terms = set(
-                self._normalize_terms(category)
-            )
-
-            store_terms = set(
-                self._normalize_terms(store)
-            )
-
+            title_terms = set(self._normalize_terms(title))
+            category_terms = set(self._normalize_terms(category))
+            store_terms = set(self._normalize_terms(store))
             description_terms = set(
                 self._normalize_terms(description)
             )
@@ -235,7 +224,6 @@ class ProductChatbot:
                     description_matches / total_terms
                 )
 
-                # Product title receives the highest relevance weight.
                 relevance_score = (
                     0.70 * title_score
                     + 0.15 * category_score
@@ -244,10 +232,8 @@ class ProductChatbot:
                 )
 
             else:
-
                 relevance_score = 0.0
 
-            # Rating score: normalize rating to a 0-1 range.
             rating = self._safe_float(
                 product.get("average_rating")
             )
@@ -257,7 +243,6 @@ class ProductChatbot:
                 min(rating / 5.0, 1.0)
             )
 
-            # Popularity score: use logarithmic scaling.
             rating_count = self._safe_float(
                 product.get("rating_number")
             )
@@ -272,7 +257,6 @@ class ProductChatbot:
                 1.0
             )
 
-            # Final multi-factor ranking score.
             final_score = (
                 0.65 * relevance_score
                 + 0.25 * rating_score
@@ -283,7 +267,6 @@ class ProductChatbot:
                 (final_score, product)
             )
 
-        # Highest score first.
         scored_products.sort(
             key=lambda item: item[0],
             reverse=True
@@ -323,12 +306,12 @@ class ProductChatbot:
                 "No products could be verified as satisfying "
                 "the requested filters. Do not recommend any "
                 "product as a confirmed match.\n"
-                f"Total dataset matches before validation: "
+                f"Semantic candidate matches before validation: "
                 f"{total_matches}"
             )
 
         context = (
-            "Top relevant products matching the requested filters:\n\n"
+            "Products matching the user's explicit filters:\n\n"
         )
 
         for index, product in enumerate(products, start=1):
@@ -344,7 +327,7 @@ class ProductChatbot:
             )
 
         context += (
-            f"Total matching products before answerability validation: "
+            f"Semantic candidate matches before validation: "
             f"{total_matches}\n"
             f"Products remaining after validation: {validated_count}\n"
             f"Products shown below: {len(products)}\n\n"
@@ -354,7 +337,44 @@ class ProductChatbot:
 
         return context
 
-    def retrieve(self, user_query, top_k=5):
+    @staticmethod
+    def _build_product_context(products):
+
+        if not products:
+            return (
+                "No products were retrieved for this search. "
+                "Do not use products mentioned in conversation history "
+                "as if they were retrieved results."
+            )
+
+        context = "Retrieved products relevant to the latest query:\n\n"
+
+        for index, product in enumerate(products, start=1):
+
+            context += (
+                f"{index}. {product.get('title', 'Unknown')}\n"
+                f"Category: {product.get('main_category', 'Unknown')}\n"
+                f"Rating: {product.get('average_rating', 'Unknown')}\n"
+                f"Number of Ratings: "
+                f"{product.get('rating_number', 'Unknown')}\n"
+                f"Price: {product.get('price', 'Unavailable')}\n"
+                f"Brand/Store: {product.get('store', 'Unknown')}\n\n"
+            )
+
+        context += (
+            "These are the products retrieved for the latest query. "
+            "Recommend only products in this list. Do not invent "
+            "products or missing product details."
+        )
+
+        return context
+
+    def retrieve(
+        self,
+        user_query,
+        top_k=5,
+        semantic_description=None
+    ):
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("Query cannot be empty.")
@@ -362,20 +382,34 @@ class ProductChatbot:
         print("\n" + "=" * 60)
         print("QUERY SENT FOR RETRIEVAL")
         print("=" * 60)
-
         print(user_query)
 
         print("\nStep 1: Query Processing")
 
+        semantic_query = (
+            semantic_description.strip()
+            if isinstance(semantic_description, str)
+            and semantic_description.strip()
+            else user_query
+        )
+
+        print("\nSemantic Query Used for Embedding:")
+        print(semantic_query)
+
         query_embedding = self.query_processor.process_query(
-            user_query
+            semantic_query
         )
 
         print("\nStep 2: Semantic Search")
 
+        candidate_k = min(
+            max(top_k * 5, 25),
+            self.semantic_searcher.index.ntotal
+        )
+
         search_results = self.semantic_searcher.search(
             query_embedding,
-            top_k=top_k
+            top_k=candidate_k
         )
 
         search_results = sorted(
@@ -395,6 +429,48 @@ class ProductChatbot:
 
         products = self.metadata_retriever.retrieve_metadata(
             vector_ids
+        )
+
+        # Deduplicate chunks belonging to the same product.
+        unique_products = {}
+
+        for product, result in zip(products, search_results):
+
+            metadata = product.get("metadata", {})
+            product_id = metadata.get("product_id")
+
+            if not product_id:
+                continue
+
+            if (
+                product_id not in unique_products
+                or result["similarity_score"]
+                > unique_products[product_id]["similarity_score"]
+            ):
+                unique_products[product_id] = {
+                    "product": product,
+                    "similarity_score": result["similarity_score"],
+                    "search_result": result
+                }
+
+        ranked_products = sorted(
+            unique_products.values(),
+            key=lambda item: item["similarity_score"],
+            reverse=True
+        )[:top_k]
+
+        products = [
+            item["product"]
+            for item in ranked_products
+        ]
+
+        search_results = [
+            item["search_result"]
+            for item in ranked_products
+        ]
+
+        print(
+            f"\nUnique products after deduplication: {len(products)}"
         )
 
         print("\nStep 4: Context Preparation")
@@ -427,14 +503,14 @@ class ProductChatbot:
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("User query cannot be empty.")
 
-        # Step 5: Retrieve conversation history
+        # Step 5: Retrieve conversation history.
         print("\nStep 5: Retrieving Conversation History")
 
         conversation_history = (
             session_memory.get_formatted_history()
         )
 
-        # Step 6: Analyze the latest query
+        # Step 6: Analyze the latest query.
         print("\nStep 6: Conversational Query Analysis")
 
         query_analysis = self.query_rewriter.analyze_query(
@@ -489,14 +565,22 @@ class ProductChatbot:
                 "answerability": None
             }
 
-        intent = query_analysis["intent"]
+        intent = query_analysis.get("intent", "PRODUCT_SEARCH")
 
         intent_type = query_analysis.get(
             "intent_type",
             "PRODUCT_SEARCH"
         )
 
-        rewritten_query = query_analysis["search_query"]
+        rewritten_query = query_analysis.get(
+            "search_query",
+            user_query
+        )
+
+        ranking_preference = query_analysis.get(
+            "ranking_preference",
+            "RECOMMENDED"
+        )
 
         print("\nOriginal Query:")
         print(user_query)
@@ -509,12 +593,16 @@ class ProductChatbot:
 
         print("\nRewritten Query:")
         print(rewritten_query)
+        
+        print("\nDetected Ranking Preference:")
+        print(ranking_preference)
 
-        # Step 7: Select retrieval strategy
+        # Step 7: Select retrieval strategy.
         search_results = []
         products = []
         structured_data = None
         context = ""
+        answerability_result = None
 
         if intent_type == "PRODUCT_COMPARISON":
 
@@ -531,9 +619,7 @@ class ProductChatbot:
 
                 products = previous_products
 
-                context = self.context_builder.build_context(
-                    products
-                )
+                context = self._build_product_context(products)
 
             else:
 
@@ -566,9 +652,7 @@ class ProductChatbot:
                     f"{item['product_count']} products\n"
                 )
 
-            print(
-                "Category information retrieved successfully!"
-            )
+            print("Category information retrieved successfully!")
 
         elif intent_type == "CATALOG_REQUEST":
 
@@ -599,43 +683,48 @@ class ProductChatbot:
                     f"({product['main_category']})\n"
                 )
 
-            print(
-                "Product catalogue retrieved successfully!"
-            )
+            print("Product catalogue retrieved successfully!")
 
-        elif intent_type == "FILTER_SEARCH":
+        elif intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH", "FOLLOW_UP"}:
 
             print(
-                "\nStep 7: Performing Structured Product Filtering"
+                "\nStep 7: Semantic Retrieval"
+                + (
+                    " + Explicit Structured Filtering"
+                    if intent_type == "FILTER_SEARCH"
+                    else ""
+                )
             )
 
-            filters = query_analysis.get("filters", {}) or {}
-
-            category = filters.get("category")
-            keyword = filters.get("keyword")
-
-            if category and keyword:
-
-                normalized_category = category.strip().lower()
-                normalized_keyword = keyword.strip().lower()
-
-                if (
-                    normalized_category == normalized_keyword
-                    or normalized_category.rstrip("s")
-                    == normalized_keyword.rstrip("s")
-                ):
-
-                    filters["category"] = None
+            filters = dict(
+                query_analysis.get("filters", {}) or {}
+            )
 
             print("\nGemini Extracted Filters:")
             print(filters)
 
-            previous_products = (
-                session_memory.get_latest_products()
+            # Retrieve a larger semantic candidate set before applying
+            # explicit constraints and selecting the final top_k.
+            candidate_limit = min(
+                max(top_k * 20, 100),
+                self.semantic_searcher.index.ntotal
             )
 
-            product_ids = None
+            previous_products = (
+                session_memory.get_candidate_products()
+            )
 
+            if not previous_products:
+                previous_products = session_memory.get_latest_products()
+
+            product_ids = None
+            semantic_result = None
+            semantic_scores = {}
+            
+            print("Uses Previous Products:", query_analysis.get("uses_previous_products"))
+            print("Previous Products Count:", len(previous_products))
+
+            # Reuse prior products only for an explicit follow-up.
             if (
                 query_analysis.get("uses_previous_products", False)
                 and previous_products
@@ -655,20 +744,121 @@ class ProductChatbot:
                     if parent_asin:
                         product_ids.append(str(parent_asin))
 
-                product_ids = list(
-                    dict.fromkeys(product_ids)
-                )
+                product_ids = list(dict.fromkeys(product_ids))
 
                 print(
-                    "\nFiltering previously retrieved products:",
+                    "\nUsing previous products:",
                     len(product_ids)
                 )
 
-            candidate_limit = max(top_k, 100)
+            else:
+
+                print(
+                    "\nRetrieving semantic candidates:",
+                    candidate_limit
+                )
+
+                semantic_result = self.retrieve(
+                    user_query=rewritten_query,
+                    top_k=candidate_limit,
+                    semantic_description=query_analysis.get(
+                        "semantic_description"
+                    )
+                )
+
+                search_results = semantic_result["search_results"]
+
+                # Preserve FAISS similarity scores for each product.
+                semantic_scores = {}
+
+                product_metadata = semantic_result["products"]
+
+                for product, result in zip(product_metadata, search_results):
+
+                    metadata = product.get("metadata") or {}
+                    parent_asin = metadata.get("parent_asin")
+
+                    if parent_asin:
+                        product_id = str(parent_asin)
+                        score = float(result.get("similarity_score", 0.0))
+
+                        semantic_scores[product_id] = max(
+                            semantic_scores.get(product_id, float("-inf")),
+                            score
+                        )
+
+                product_ids = []
+
+                for product in semantic_result["products"]:
+
+                    metadata = product.get("metadata") or {}
+                    parent_asin = metadata.get("parent_asin")
+
+                    if parent_asin:
+                        product_ids.append(str(parent_asin))
+
+                product_ids = list(dict.fromkeys(product_ids))
+
+                print(
+                    "\nUnique semantic candidate products:",
+                    len(product_ids)
+                )
+
+            # Do not apply Gemini's inferred category, keyword, or
+            # product_type as strict title filters. FAISS handles
+            # semantic product relevance. Apply only explicit
+            # structured constraints extracted from the query.
+            structured_filter_keys = [
+                "brand",
+                "min_rating",
+                "max_rating",
+                "min_rating_inclusive",
+                "max_rating_inclusive",
+                "min_price",
+                "max_price",
+                "min_ram_gb",
+                "max_ram_gb",
+                "min_storage_gb",
+                "max_storage_gb",
+                "min_ram_inclusive",
+                "max_ram_inclusive",
+                "min_storage_inclusive",
+                "max_storage_inclusive"
+            ]
+
+            structured_filters = {}
+
+            if intent_type == "FILTER_SEARCH":
+
+                structured_filters = {
+                    key: filters[key]
+                    for key in structured_filter_keys
+                    if key in filters
+                }
+
+            print("\nApplying Explicit Structured Constraints:")
+            print(structured_filters)
+            
+            print("\nDEBUG - Product IDs passed to structured retriever:")
+            print(product_ids)
+
+            if product_ids:
+                debug_df = self.structured_retriever.df
+
+                debug_matches = debug_df[
+                    debug_df["parent_asin"].astype(str).isin(product_ids)
+                ]
+
+                print("\nDEBUG - Previous products found in CSV:")
+                print(
+                    debug_matches[
+                        ["parent_asin", "title", "price"]
+                    ].to_string(index=False)
+                )
 
             structured_data = (
                 self.structured_retriever.filter_products(
-                    **filters,
+                    **structured_filters,
                     product_ids=product_ids,
                     limit=candidate_limit
                 )
@@ -676,55 +866,90 @@ class ProductChatbot:
 
             products = structured_data["products"]
 
+            # Attach FAISS similarity scores to structured products.
+            for product in products:
+
+                product_id = str(product.get("parent_asin", ""))
+
+                product["semantic_score"] = semantic_scores.get(
+                    product_id,
+                    0.0
+                )
+
+            # Restore FAISS semantic order.
+            if semantic_result and product_ids:
+
+                semantic_order = {
+                    product_id: position
+                    for position, product_id in enumerate(product_ids)
+                }
+
+                products.sort(
+                    key=lambda product: semantic_order.get(
+                        str(product.get("parent_asin", "")),
+                        len(semantic_order)
+                    )
+                )
+
+            # StructuredRetriever returns dataframe order. Restore
+            # FAISS order for ordinary semantic product searches.
+            if semantic_result and product_ids:
+
+                semantic_order = {
+                    product_id: position
+                    for position, product_id in enumerate(product_ids)
+                }
+
+                products.sort(
+                    key=lambda product: semantic_order.get(
+                        str(product.get("parent_asin", "")),
+                        len(semantic_order)
+                    )
+                )
+
+            print("\nStructured retrieval completed.")
             print(
-                "Structured filtering completed. "
-                f"Matches: {structured_data['total_matches']}"
+                "Products satisfying explicit constraints:",
+                structured_data["total_matches"]
             )
 
         else:
 
-            previous_products = []
+            print(
+                f"\nUnsupported intent type: {intent_type}. "
+                "Using semantic product search as fallback."
+            )
 
-            if intent == "FOLLOW_UP":
-
-                previous_products = (
-                    session_memory.get_latest_products()
+            semantic_result = self.retrieve(
+                user_query=rewritten_query,
+                top_k=max(top_k * 20, 100),
+                semantic_description=query_analysis.get(
+                    "semantic_description"
                 )
+            )
 
-            if previous_products:
+            search_results = semantic_result["search_results"]
 
-                print(
-                    "\nStep 7: Reusing Previously Retrieved Products"
+            product_ids = []
+
+            for product in semantic_result["products"]:
+
+                metadata = product.get("metadata") or {}
+                parent_asin = metadata.get("parent_asin")
+
+                if parent_asin:
+                    product_ids.append(str(parent_asin))
+
+            structured_data = (
+                self.structured_retriever.filter_products(
+                    product_ids=list(dict.fromkeys(product_ids)),
+                    limit=max(top_k * 20, 100)
                 )
+            )
 
-                products = previous_products
+            products = structured_data["products"]
 
-                context = self.context_builder.build_context(
-                    products
-                )
-
-                print(
-                    "Previous product records reused successfully!"
-                )
-
-            else:
-
-                print(
-                    "\nStep 7: Performing FAISS Product Retrieval"
-                )
-
-                result = self.retrieve(
-                    user_query=rewritten_query,
-                    top_k=top_k
-                )
-
-                products = result["products"]
-                search_results = result["search_results"]
-                context = result["context"]
-
-        # Step 7.5: Answerability Validation
-        answerability_result = None
-
+        # Step 7.5: Answerability Validation.
         if products and intent_type not in {
             "CATEGORY_LIST",
             "CATALOG_REQUEST"
@@ -744,7 +969,6 @@ class ProductChatbot:
             print("\nAnswerability Result:")
             print(answerability_result)
 
-            # Mandatory-condition filtering
             if answerability_result.get("status") is not None:
 
                 print(
@@ -794,8 +1018,56 @@ class ProductChatbot:
                     "Original products retained."
                 )
 
-        # Step 7.6: Final product ranking and selection
-        if intent_type == "FILTER_SEARCH":
+        
+        # Step 7.5.1: Product Relevance Validation.
+        # Remove products that are not genuinely relevant to the query.
+
+        if intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}:
+
+            print("\nStep 7.5.1: Product Relevance Validation")
+
+            relevance_result = (
+                self.answerability_validator.validate_product_relevance(
+                    user_query=user_query,
+                    products=products
+                )
+            )
+
+            print("\nProduct Relevance Result:")
+            print(relevance_result)
+
+            if relevance_result.get("status") == "SUCCESS":
+
+                relevant_indices = set(
+                    relevance_result.get(
+                        "relevant_product_indices", []
+                    )
+                )
+
+                # Preserve the original FAISS order.
+                products = [
+                    product
+                    for index, product in enumerate(products)
+                    if index in relevant_indices
+                ]
+
+            else:
+                print(
+                    "Product relevance validation failed. "
+                    "Original products retained."
+                )
+
+            print(
+                "Products after relevance validation: "
+                f"{len(products)}"
+            )
+            
+        
+
+        
+        # Step 7.6: Final Product Ranking and Context Preparation.
+
+        if intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}:
 
             total_matches = (
                 structured_data.get(
@@ -807,18 +1079,227 @@ class ProductChatbot:
 
             validated_count = len(products)
 
-            print(
-                "\nStep 7.6: Ranking Validated Products"
-            )
+            print("\nStep 7.6: Final Product Selection")
 
-            # Rank only products that passed mandatory validation.
-            products = self._rank_products(
-                products,
-                query=rewritten_query
-            )
+            if products:
 
-            # Select the top-k products after ranking.
-            products = products[:top_k]
+                original_products = list(products)
+                product_count = len(original_products)
+
+                def get_number(value, default=None):
+                    try:
+                        if value is None:
+                            return default
+
+                        number = float(value)
+
+                        if number != number:
+                            return default
+
+                        return number
+
+                    except (TypeError, ValueError):
+                        return default
+                    
+                def get_price(value):
+                    try:
+                        if value is None:
+                            return None
+
+                        cleaned = (
+                            str(value)
+                            .strip()
+                            .replace(",", "")
+                            .replace("$", "")
+                            .replace("₹", "")
+                            .replace("€", "")
+                            .replace("£", "")
+                        )
+
+                        price = float(cleaned)
+
+                        if price != price or price < 0:
+                            return None
+
+                        return price
+
+                    except (TypeError, ValueError):
+                        return None
+
+                # 1. Semantic relevance ranking.
+                semantic_values = [
+                    get_number(
+                        product.get("semantic_score"),
+                        0.0
+                    )
+                    for product in original_products
+                ]
+
+                semantic_order = sorted(
+                    range(product_count),
+                    key=lambda i: semantic_values[i],
+                    reverse=True
+                )
+
+                semantic_ranks = {
+                    index: rank
+                    for rank, index in enumerate(semantic_order)
+                }
+
+                # 2. Popularity ranking using logarithmic rating counts.
+                popularity_values = [
+                    get_number(
+                        product.get("rating_number"),
+                        0.0
+                    )
+                    for product in original_products
+                ]
+
+                popularity_order = sorted(
+                    range(product_count),
+                    key=lambda i: popularity_values[i],
+                    reverse=True
+                )
+
+                popularity_ranks = {
+                    index: rank
+                    for rank, index in enumerate(popularity_order)
+                }
+
+                # 3. Calculate the recommendation score.
+                scored_products = []
+
+                for index, product in enumerate(original_products):
+
+                    if product_count > 1:
+
+                        semantic_score = (
+                            product_count - 1 - semantic_ranks[index]
+                        ) / (product_count - 1)
+
+                        popularity_score = (
+                            product_count - 1 - popularity_ranks[index]
+                        ) / (product_count - 1)
+
+                    else:
+                        semantic_score = 1.0
+                        popularity_score = 1.0
+
+                    rating = get_number(
+                        product.get("average_rating")
+                    )
+
+                    if rating is not None:
+                        rating_score = max(
+                            0.0,
+                            min(rating, 5.0)
+                        ) / 5.0
+                    else:
+                        rating_score = 0.5
+
+                    recommendation_score = (
+                        0.45 * semantic_score
+                        + 0.35 * rating_score
+                        + 0.20 * popularity_score
+                    )
+
+                    scored_products.append(
+                        (
+                            recommendation_score,
+                            index,
+                            product
+                        )
+                    )
+
+                # 4. Apply the requested ranking preference.
+                print(f"\nApplying Ranking Mode: {ranking_preference}")
+
+                if ranking_preference == "HIGHEST_RATED":
+
+                    scored_products.sort(
+                        key=lambda item: (
+                            get_number(
+                                item[2].get("average_rating")
+                            ) is None,
+                            -(
+                                get_number(
+                                    item[2].get("average_rating")
+                                ) or 0.0
+                            ),
+                            item[1]
+                        )
+                    )
+
+                elif ranking_preference == "MOST_POPULAR":
+
+                    scored_products.sort(
+                        key=lambda item: (
+                            get_number(
+                                item[2].get("rating_number")
+                            ) is None,
+                            -(
+                                get_number(
+                                    item[2].get("rating_number")
+                                ) or 0.0
+                            ),
+                            item[1]
+                        )
+                    )
+
+                elif ranking_preference == "LOWEST_PRICE":
+
+                    scored_products.sort(
+                        key=lambda item: (
+                            get_price(
+                                item[2].get("price")
+                            ) is None,
+                            get_price(
+                                item[2].get("price")
+                            ) or 0.0,
+                            item[1]
+                        )
+                    )
+
+                else:
+                    # RECOMMENDED: Preserve the existing weighted score.
+                    scored_products.sort(
+                        key=lambda item: (
+                            -item[0],
+                            item[1]
+                        )
+                    )
+
+                print("\nTop Recommendation Scores:")
+
+                for score, _, product in scored_products[:top_k]:
+
+                    print(
+                        f"{product.get('title', 'Unknown product')[:80]} "
+                        f"| Score: {score:.4f} "
+                        f"| Rating: {product.get('average_rating')} "
+                        f"| Ratings: {product.get('rating_number')}"
+                    )
+
+                # 5. Select the final products.
+                products = [
+                    item[2]
+                    for item in scored_products[:top_k]
+                ]
+                
+                # Update candidate pool using the final displayed products.
+                if (
+                    intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}
+                    and not query_analysis.get("uses_previous_products", False)
+                ):
+                    session_memory.set_candidate_products(products)
+
+                    print(
+                        "\nCandidate pool updated:",
+                        len(session_memory.get_candidate_products())
+                    )
+
+            else:
+                products = []
 
             if structured_data is not None:
 
@@ -826,40 +1307,38 @@ class ProductChatbot:
                 structured_data["returned_count"] = len(products)
                 structured_data["validated_count"] = validated_count
 
-            print("\nFinal Product Selection:")
-            print(f"Total dataset matches: {total_matches}")
-            print(f"Products after validation: {validated_count}")
-            print(f"Products sent to Gemini: {len(products)}")
-
-            context = self._build_filter_context(
-                products=products,
-                total_matches=total_matches,
-                validated_count=validated_count
+            print(
+                f"\nSemantic/structured candidates: {total_matches}"
             )
 
-        else:
+            print(
+                f"Products after validation: {validated_count}"
+            )
 
-            # Rebuild context after mandatory filtering.
-            if (
-                answerability_result
-                and answerability_result.get("status") is not None
-            ):
+            print(
+                f"Products sent to Gemini: {len(products)}"
+            )
 
-                if products:
+            if intent_type == "FILTER_SEARCH":
 
-                    context = self.context_builder.build_context(
-                        products
-                    )
+                context = self._build_filter_context(
+                    products=products,
+                    total_matches=total_matches,
+                    validated_count=validated_count
+                )
 
-                else:
+            else:
 
-                    context = (
-                        "No retrieved products satisfy all the "
-                        "mandatory conditions specified by the user. "
-                        "Do not recommend products that failed "
-                        "these conditions. Clearly inform the user "
-                        "that no matching products were found."
-                    )
+                context = self._build_product_context(products)
+
+        elif intent_type not in {
+            "CATEGORY_LIST",
+            "CATALOG_REQUEST",
+            "PRODUCT_COMPARISON"
+        }:
+
+            context = self._build_product_context(products)
+
 
         # Add answerability information after final context construction.
         if (
@@ -894,7 +1373,7 @@ class ProductChatbot:
                 "is unavailable.\n"
             )
 
-        # Step 8: Generate response using Gemini
+        # Step 8: Generate response using Gemini.
         print("\nStep 8: Gemini Response Generation")
 
         if intent_type == "PRODUCT_COMPARISON" and not products:
@@ -902,6 +1381,17 @@ class ProductChatbot:
             answer = (
                 "There are no products available to compare. "
                 "Please search for products first."
+            )
+
+        elif (
+            intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}
+            and not products
+        ):
+
+            answer = (
+                "I couldn't retrieve any products matching your "
+                "request from the available dataset. Please try "
+                "a different search or relax your filters."
             )
 
         elif (
@@ -925,7 +1415,7 @@ class ProductChatbot:
                 products=products
             )
 
-        # Step 9: Update conversation memory
+        # Step 9: Update conversation memory.
         print("\nStep 9: Updating Conversation Memory")
 
         session_memory.add_turn(
