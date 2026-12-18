@@ -1,0 +1,3567 @@
+{
+  "description": "MiniLM vs BGE top-10 retrieval candidates",
+  "total_queries": 20,
+  "top_k": 10,
+  "results": [
+    {
+      "query_id": 1,
+      "query": "Laptops featuring 16GB RAM",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6182968616485596,
+            "parent_asin": "B01AGPHHUO",
+            "title": "G.Skill 16GB (2 x 8G) Ripjaws Series DDR4 PC4-17000 2133MHz Laptop Memory Model F4-2133C15D-16GRS",
+            "category": "Computers",
+            "store": "G.Skill"
+          },
+          {
+            "rank": 2,
+            "score": 0.5891386270523071,
+            "parent_asin": "B0C33BB7B8",
+            "title": "【DDR4 RAM】 Gigastone Laptop RAM 8GB DDR4 8GB DDR4-2666MHz PC4-21300 CL19 1.2V 260 Pin Unbuffered Non ECC SODIMM for Notebook Laptop Memory Module (Laptop ONLY)",
+            "category": "Computers",
+            "store": "Gigastone"
+          },
+          {
+            "rank": 3,
+            "score": 0.5791767835617065,
+            "parent_asin": "B09Y5PWHZM",
+            "title": "Crucial RAM 8GB Kit (2x4GB) DDR3 1600 MHz CL11 Desktop Memory CT2K51264BD160BJ",
+            "category": "Computers",
+            "store": "Crucial"
+          },
+          {
+            "rank": 4,
+            "score": 0.5788662433624268,
+            "parent_asin": "B004LT6MFI",
+            "title": "Komputerbay 2GB 2X 1GB DDR2 533MHz PC2-4200 PC2-4300 DDR2 533 (200 PIN) SODIMM Laptop Memory",
+            "category": "All Electronics",
+            "store": "KOMPUTERBAY"
+          },
+          {
+            "rank": 5,
+            "score": 0.5775387287139893,
+            "parent_asin": "B09Y2GRQCN",
+            "title": "A-Tech 8GB Kit (2x4GB) RAM for Dell Latitude E6530, E6430s, E6430, 6430u, E6330, E6230, E5530, E5430, 3330 Laptop | DDR3/DDR3L 1600 MHz SODIMM PC3L-12800 Memory Upgrade",
+            "category": "Computers",
+            "store": "A-Tech"
+          },
+          {
+            "rank": 6,
+            "score": 0.5763149261474609,
+            "parent_asin": "B001JUA0CI",
+            "title": "Corsair 4GB (2x2GB) DDR2 800 MHz (PC2 6400) Laptop Memory",
+            "category": "All Electronics",
+            "store": "Corsair"
+          },
+          {
+            "rank": 7,
+            "score": 0.5740039348602295,
+            "parent_asin": "B0BTYMH96D",
+            "title": "TEAMGROUP Elite DDR4 64GB Kit (2 x 32GB) 3200MHz PC4-25600 CL22 Unbuffered Non-ECC 1.2V SODIMM 260-Pin Laptop Notebook PC Computer Memory Module Ram Upgrade - TED464G3200C22DC-S01",
+            "category": "Computers",
+            "store": "TEAMGROUP"
+          },
+          {
+            "rank": 8,
+            "score": 0.5724859833717346,
+            "parent_asin": "B08LQG2SDS",
+            "title": "G.SKILL Ripjaws DDR4 SO-DIMM Series DDR4 RAM 16GB (2x8GB) 3200MT/s CL22-22-22-52 1.20V Unbuffered Non-ECC Notebook/Laptop Memory SODIMM (F4-3200C22D-16GRS)",
+            "category": "Computers",
+            "store": "G.Skill"
+          },
+          {
+            "rank": 9,
+            "score": 0.5710225105285645,
+            "parent_asin": "B0B1VTGGH8",
+            "title": "A-Tech 4GB RAM for Dell OptiPlex 9010, 7010, 3010, 990, 980, 790, 390 (USFF/SFF/MT/DT) | DDR3 1333 MHz DIMM PC3-10600 UDIMM Memory Upgrade",
+            "category": "Computers",
+            "store": "A-Tech"
+          },
+          {
+            "rank": 10,
+            "score": 0.5668359398841858,
+            "parent_asin": "B019IJONL0",
+            "title": "Crucial 8GB Kit (4GBx2) DDR4 2133 MT/s (PC4-17000) SR x8 SODIMM 260-Pin Memory - CT2K4G4SFS8213",
+            "category": "Computers",
+            "store": "Crucial"
+          }
+        ],
+        "embedding_latency_ms": 124.041,
+        "search_latency_ms": 7.869,
+        "total_latency_ms": 131.91
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6641141176223755,
+            "parent_asin": "B01MY0MTI6",
+            "title": "Lenovo IdeaPad 110 15.6\" High performance HD Touchscreen Laptop - Quad Core AMD A8-7410 Up to 2.5GHz, 8GB DDR3, 1TB HDD, DVDRW, WLAN, Bluetooth, USB 3.0, Webcam, HDMI, Windows 10",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 2,
+            "score": 0.6567232012748718,
+            "parent_asin": "B07QGR9H6T",
+            "title": "Lenovo Ideapad S940 Notebook, 14-Inch FHD (1920 X 1080) IPS Display, Intel Core i7-8565U Processor, 8GB DDR4 OnBoard RAM, 256GB NVMe SSD, Windows 10, 81R00004US, Iron Grey",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 3,
+            "score": 0.6545460820198059,
+            "parent_asin": "B0049QV65O",
+            "title": "2GB Upgrade for a Acer Aspire One (532h) System (DDR2 PC2-6400, Non-ECC, )",
+            "category": "Computers",
+            "store": "Crucial"
+          },
+          {
+            "rank": 4,
+            "score": 0.6526724100112915,
+            "parent_asin": "B01LZAFH54",
+            "title": "Lenovo ThinkPad T430 14-Inch Laptop Computer (Intel Dual Core i5 2.6G up to 3.3 GHz Processor, 8GB Memory, 320GB HDD, WiFi, DVD, Windows 10 Pro 64 Bit)(Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 5,
+            "score": 0.6511563062667847,
+            "parent_asin": "B0C33BB7B8",
+            "title": "【DDR4 RAM】 Gigastone Laptop RAM 8GB DDR4 8GB DDR4-2666MHz PC4-21300 CL19 1.2V 260 Pin Unbuffered Non ECC SODIMM for Notebook Laptop Memory Module (Laptop ONLY)",
+            "category": "Computers",
+            "store": "Gigastone"
+          },
+          {
+            "rank": 6,
+            "score": 0.6507238149642944,
+            "parent_asin": "B0B1VW8N8M",
+            "title": "HP Pavilion 15.6\" Flagship Laptop, 6th Gen Skylake Intel i7-6700HQ Quad-Core Processor(6M Cache, up to 3.5 GHz), FHD IPS Touchscreen, 8GB DDR3, 1TB HDD, DVD, HDMI, 802.11AC, Windows 10",
+            "category": "Computers",
+            "store": "HP"
+          },
+          {
+            "rank": 7,
+            "score": 0.6464902758598328,
+            "parent_asin": "B09Y2GRQCN",
+            "title": "A-Tech 8GB Kit (2x4GB) RAM for Dell Latitude E6530, E6430s, E6430, 6430u, E6330, E6230, E5530, E5430, 3330 Laptop | DDR3/DDR3L 1600 MHz SODIMM PC3L-12800 Memory Upgrade",
+            "category": "Computers",
+            "store": "A-Tech"
+          },
+          {
+            "rank": 8,
+            "score": 0.6415435075759888,
+            "parent_asin": "B09WSCDR3B",
+            "title": "HP Pavilion 15.6\" FHD Laptop (2021 Latest Model), AMD Ryzen 5 5500U (Beats i7-11370H), 16GB RAM, 512GB PCIe NVMe M.2 SSD, Thin & Portable, Micro-Edge & Anti-Glare Screen, Long Battery Life, Win10",
+            "category": "Computers",
+            "store": "HP"
+          },
+          {
+            "rank": 9,
+            "score": 0.6399280428886414,
+            "parent_asin": "B07CSPWMHK",
+            "title": "Lenovo ThinkPad X131E 11.6in Laptop, AMD E2-1800, 4GB DDR3, 320GB SATA, 802.11n, Webcam, HDMI, Windows 10 (Renewed)-Multi-Language Support English/Spanish",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 10,
+            "score": 0.6367244720458984,
+            "parent_asin": "B09M7PDDH4",
+            "title": "Lenovo IdeaPad 15.6\" FHD Touchscreen Laptop, Intel Core i5-1135G7 Quad-Core Processor (Beats i7-1065G7), Intel Iris Xe Graphics, 20GB RAM, 512GB PCIe SSD, Backlit Keyboard, Fingerprint Reader, Win11",
+            "category": "Computers",
+            "store": "Lenovo"
+          }
+        ],
+        "embedding_latency_ms": 126.774,
+        "search_latency_ms": 2.141,
+        "total_latency_ms": 128.915
+      }
+    },
+    {
+      "query_id": 2,
+      "query": "Laptops with 512GB SSD storage",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5454874038696289,
+            "parent_asin": "B0764WCXCV",
+            "title": "Crucial MX500 250GB 3D NAND SATA 2.5 Inch Internal SSD, up to 560MB/s - CT250MX500SSD1(Z)",
+            "category": "Computers",
+            "store": "Crucial"
+          },
+          {
+            "rank": 2,
+            "score": 0.5417830944061279,
+            "parent_asin": "B077SBT5GB",
+            "title": "KingDian 2.5 inch SATA II 32G Portable External Solid State Storage Drive SSD for Desktop PCs and MacPro(S100 32G)",
+            "category": "Computers",
+            "store": "KingDian"
+          },
+          {
+            "rank": 3,
+            "score": 0.5397287607192993,
+            "parent_asin": "B07FNC7CTL",
+            "title": "Sannobel SSD 120GB 2.5 Inch SATA3 3D NAND Solid State Drive Internal Hard Disk for Laptop Desktop Notebook PC",
+            "category": "Computers",
+            "store": "Sannobel"
+          },
+          {
+            "rank": 4,
+            "score": 0.5395358800888062,
+            "parent_asin": "B07SL2NN89",
+            "title": "Zheino C3 120gb SSD 2.5 Inch Sata III 6GB/S 3D Nand Internal SSD(7mm) for Notebook Desktop PC",
+            "category": "Computers",
+            "store": "Zheino"
+          },
+          {
+            "rank": 5,
+            "score": 0.5334450602531433,
+            "parent_asin": "B093QKJX78",
+            "title": "3.84TB SATA 6Gb/s 2.5\" SSD for Dell PowerEdge Servers | Enterprise Drive in 13G Tray",
+            "category": "Computers",
+            "store": "Water Panther"
+          },
+          {
+            "rank": 6,
+            "score": 0.5292254686355591,
+            "parent_asin": "B08QYL7XPR",
+            "title": "TEAMGROUP T-Force Delta RGB SSD Lite (Dramless) 512GB with 3D NAND 2.5 Inch SATA III Internal Solid State Drive (R/W Speed up to 550/500 MB/s) Black - T253TR512G3C323",
+            "category": "Computers",
+            "store": "TEAMGROUP"
+          },
+          {
+            "rank": 7,
+            "score": 0.5285326242446899,
+            "parent_asin": "B09DNYM912",
+            "title": "KLEVV R1 External Portable SSD 500GB Read/Write Up to 1000MB/s USB 3.2 Gen2 10Gbps for Type A & C 3D NAND Flash",
+            "category": "Computers",
+            "store": "KLEVV"
+          },
+          {
+            "rank": 8,
+            "score": 0.5269267559051514,
+            "parent_asin": "B0BBTBC348",
+            "title": "Western Digital 250GB WD Blue SN550 NVMe Internal SSD - Gen3 x4 PCIe 8Gb/s, M.2 2280, 3D NAND, Up to 2,400 MB/s - WDS250G2B0C",
+            "category": "Computers",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 9,
+            "score": 0.5264936685562134,
+            "parent_asin": "B004W7D6RQ",
+            "title": "OCZ Vertex 3 Max IOPS 120GB SATA 6Gb/s VTX3MI-25SAT3-120G 2.5\" Solid State Drive (SSD)with up to 550MB/s read and 75k IOPS write",
+            "category": "Computers",
+            "store": "OCZ"
+          },
+          {
+            "rank": 10,
+            "score": 0.5236763954162598,
+            "parent_asin": "B00L22QITM",
+            "title": "Transcend 512GB SATA III 6Gb/s MTS400 42 mm M.2 SSD Solid State Drive (TS512GMTS400)",
+            "category": "Computers",
+            "store": "Transcend"
+          }
+        ],
+        "embedding_latency_ms": 124.85,
+        "search_latency_ms": 0.85,
+        "total_latency_ms": 125.7
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6711103320121765,
+            "parent_asin": "B015CWR4M2",
+            "title": "Samsung SM951 512GB NVMe MZVPV512HDGL-00000 M.2 80mm SSD - OEM",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 2,
+            "score": 0.6471880078315735,
+            "parent_asin": "B075Y7DY5T",
+            "title": "Lenovo USB-C SSD 256 GB for Lenovo Yoga 920, Yoga 730/720, Flex and IdeaPad laptops, GXB0M70262",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 3,
+            "score": 0.639404833316803,
+            "parent_asin": "B073GZBT36",
+            "title": "SAMSUNG T5 Portable SSD 500GB - Up to 540MB/s - USB 3.1 External Solid State Drive, Blue (MU-PA500B/AM)",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 4,
+            "score": 0.6389400362968445,
+            "parent_asin": "B00L22QITM",
+            "title": "Transcend 512GB SATA III 6Gb/s MTS400 42 mm M.2 SSD Solid State Drive (TS512GMTS400)",
+            "category": "Computers",
+            "store": "Transcend"
+          },
+          {
+            "rank": 5,
+            "score": 0.6362126469612122,
+            "parent_asin": "B07FNC7CTL",
+            "title": "Sannobel SSD 120GB 2.5 Inch SATA3 3D NAND Solid State Drive Internal Hard Disk for Laptop Desktop Notebook PC",
+            "category": "Computers",
+            "store": "Sannobel"
+          },
+          {
+            "rank": 6,
+            "score": 0.6240145564079285,
+            "parent_asin": "B07SL2NN89",
+            "title": "Zheino C3 120gb SSD 2.5 Inch Sata III 6GB/S 3D Nand Internal SSD(7mm) for Notebook Desktop PC",
+            "category": "Computers",
+            "store": "Zheino"
+          },
+          {
+            "rank": 7,
+            "score": 0.6190926432609558,
+            "parent_asin": "B00CGYJW70",
+            "title": "Toshiba 320GB 2.5-inch Hard Drive for Laptop. SATA III (6Gb/s), 5400 RPM, 8MB Cache - MQ01ABF032",
+            "category": "Computers",
+            "store": "Toshiba"
+          },
+          {
+            "rank": 8,
+            "score": 0.6160987615585327,
+            "parent_asin": "B00RY35TES",
+            "title": "[DISCONTINUED] Samsung T1 Portable 500GB USB 3.0 External SSD (MU-PS500B/AM)",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 9,
+            "score": 0.6159974932670593,
+            "parent_asin": "B077SBT5GB",
+            "title": "KingDian 2.5 inch SATA II 32G Portable External Solid State Storage Drive SSD for Desktop PCs and MacPro(S100 32G)",
+            "category": "Computers",
+            "store": "KingDian"
+          },
+          {
+            "rank": 10,
+            "score": 0.6157999634742737,
+            "parent_asin": "B087DY7KVS",
+            "title": "Crucial P2 500GB 3D NAND NVMe PCIe M.2 SSD Up to 2400MB/s - CT500P2SSD8",
+            "category": "Computers",
+            "store": "Crucial"
+          }
+        ],
+        "embedding_latency_ms": 142.541,
+        "search_latency_ms": 1.531,
+        "total_latency_ms": 144.072
+      }
+    },
+    {
+      "query_id": 3,
+      "query": "Lightweight laptops for students",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5546810626983643,
+            "parent_asin": "B08J6B7Z2S",
+            "title": "Lap Desk Height Adjustable - Fits up to 15.6 inch Laptop, Ohuhu Portable Wood Lap Laptop Desk with Soft Pillow Cushion, Anti-Slip Strip & Storage Pockets for Notebook, MacBook, Tablet Laptop Stand",
+            "category": "Amazon Home",
+            "store": "Ohuhu"
+          },
+          {
+            "rank": 2,
+            "score": 0.552121639251709,
+            "parent_asin": "B07SMSW7MP",
+            "title": "WindTook Laptop Backpack for Women and Men Travel Computer Bag School College Daypack Suits 15.6 Inch Notebook",
+            "category": "Computers",
+            "store": "WindTook"
+          },
+          {
+            "rank": 3,
+            "score": 0.5488647222518921,
+            "parent_asin": "B0746CXW6Q",
+            "title": "Ronyes Vintage Laptop Backpack College School Bag Bookbags for Women Men 15.6’’ Laptop Casual Rucksack Water Resistant School Backpack Daypacks with USB Charging Port (Black)",
+            "category": "Computers",
+            "store": "Ronyes"
+          },
+          {
+            "rank": 4,
+            "score": 0.5438556671142578,
+            "parent_asin": "B0BQ5L19YW",
+            "title": "MAY TREE Mesh Backpack for School with Inner Laptop Compartment, Heavy Duty Mesh Backpacks for Adults Girls Boys Kids with Padded Shoulder Straps, Large Mesh Backpack for Travel Beach Hiking - Black",
+            "category": "Sports & Outdoors",
+            "store": "MAY TREE"
+          },
+          {
+            "rank": 5,
+            "score": 0.5369188785552979,
+            "parent_asin": "B07DHLVD19",
+            "title": "Laptop Bag for Women,15.6 Inch Tote Bag Crossbody Bag,Ideal Gifts for Women Christmas,Multi-Pocket Work Bag,Teacher Bag,Graduation Gifts for College Students with Professional Padded Compartment",
+            "category": "Computers",
+            "store": "EaseGave"
+          },
+          {
+            "rank": 6,
+            "score": 0.5333393812179565,
+            "parent_asin": "B07GB5ZCLC",
+            "title": "KUPRINE Slim Business Lightweight Laptop Backpack for Women Men with USB Charging Port, College Computer Backpack Fit Up to 13 14 Inch Macbook & Laptops",
+            "category": "Computers",
+            "store": "KUPRINE"
+          },
+          {
+            "rank": 7,
+            "score": 0.5328657031059265,
+            "parent_asin": "B0BDRN91MD",
+            "title": "Laptop Bag for Women, 15.6 Inch Slim Computer Bag Laptop Briefcase, Lightweight Water Resistant Laptop Accessories Carrying Case Sleeve Cute Business Work Office Handbag Gifts for Women Travel, Purple",
+            "category": "Computers",
+            "store": "MATEIN"
+          },
+          {
+            "rank": 8,
+            "score": 0.532784104347229,
+            "parent_asin": "B07V5K8B6C",
+            "title": "Kensington Triple Trek Slim Backpack for MacBooks, Chromebooks, Tablets & Ultrabooks up to 13-Inch-14-Inch (K62591AM), Black",
+            "category": "Computers",
+            "store": "Kensington"
+          },
+          {
+            "rank": 9,
+            "score": 0.5283396244049072,
+            "parent_asin": "B07ZLXNPRL",
+            "title": "17 Inch Laptop Backpack,Large Business Traveling Backpacks for Men with USB Charging Port,Water Resistant Durable Lightweight School Backpack Bag Women College Computer Backpack-Grey",
+            "category": "Computers",
+            "store": "XQXA"
+          },
+          {
+            "rank": 10,
+            "score": 0.5277215242385864,
+            "parent_asin": "B077QKQGHY",
+            "title": "Portable Laptop Stand - Stand Up Computer Desk – Create a Better Work Space with Adjustable Height and Tilt – Use Sitting or Standing - Quiet Cooling Fan – Lightweight Foldable Set with Bonus Case",
+            "category": "Office Products",
+            "store": "IgoWeGo"
+          }
+        ],
+        "embedding_latency_ms": 122.827,
+        "search_latency_ms": 0.794,
+        "total_latency_ms": 123.621
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6284103393554688,
+            "parent_asin": "B07TJLV28Y",
+            "title": "ASUS VivoBook F510UA Thin and Lightweight 15.6” FHD WideView NanoEdge Laptop, Intel Core i5-7200U 2.5GHz, 8GB DDR4 RAM, 1TB HDD, USB Type-C, Fingerprint Reader, Windows 10 – F510UA-AH50",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 2,
+            "score": 0.6212815046310425,
+            "parent_asin": "B099PNSSMR",
+            "title": "ASUS VivoBook 15 Thin and Light Laptop, 15.6” FHD, Intel i5-1035G1 CPU, 8GB RAM, 512GB SSD, Backlit KB, Fingerprint, Windows 10, Slate Gray, F512JA-AS54",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 3,
+            "score": 0.6120836734771729,
+            "parent_asin": "B08SHXWS3H",
+            "title": "LIGHT FLIGHT Laptop Bag for Women,15.6 Inch Laptop Case Expandable Computer Bag Slim Briefcase,Pink",
+            "category": "Computers",
+            "store": "LIGHT FLIGHT"
+          },
+          {
+            "rank": 4,
+            "score": 0.6115919351577759,
+            "parent_asin": "B0C7JVXF7Z",
+            "title": "Lenovo IdeaPad Flex 5 2-in-1 Laptop, 14\" Full HD IPS Touch Screen, AMD Ryzen 7 4700U, Webcam, Backlit Keyboard, Fingerprint Reader, USB-C, HDMI, Windows 10 Home, 16GB RAM, 512GB PCIe SSD",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 5,
+            "score": 0.6095198392868042,
+            "parent_asin": "B07S2SG2PG",
+            "title": "Lenovo Flex 14 2-in-1 Convertible Laptop, 14.0 Inch HD, Touch screen, Intel Core i3-8145U Processor, 4GB DDR4 RAM, 128GB Nvme SSD, Intel UHD Graphics 620, Windows 10, Onyx Black",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 6,
+            "score": 0.6072711944580078,
+            "parent_asin": "B07GB5ZCLC",
+            "title": "KUPRINE Slim Business Lightweight Laptop Backpack for Women Men with USB Charging Port, College Computer Backpack Fit Up to 13 14 Inch Macbook & Laptops",
+            "category": "Computers",
+            "store": "KUPRINE"
+          },
+          {
+            "rank": 7,
+            "score": 0.606235146522522,
+            "parent_asin": "B09KLX2T92",
+            "title": "ASUS ZenBook 13 Ultra-Slim Laptop, 13.3” OLED NanoEdge, Intel Evo Platform i7-1165G7, 16GB, 512GB SSD, NumberPad, Thunderbolt 4, Wi-Fi 6, Windows 11 Pro, AI Noise-Cancellation, Pine Grey, UX325EA-XH74",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 8,
+            "score": 0.6045775413513184,
+            "parent_asin": "B01MY0MTI6",
+            "title": "Lenovo IdeaPad 110 15.6\" High performance HD Touchscreen Laptop - Quad Core AMD A8-7410 Up to 2.5GHz, 8GB DDR3, 1TB HDD, DVDRW, WLAN, Bluetooth, USB 3.0, Webcam, HDMI, Windows 10",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 9,
+            "score": 0.6035131216049194,
+            "parent_asin": "B077BL6GLH",
+            "title": "Asus Vivobook Flip 14 Thin and Light 2-in-1 HD Touchscreen Laptop, Intel 2.2GHz Processor, 4GB RAM, 64GB Storage, Windows 10 in S Mode (Switchable to Win10 Pro) - TP401NA-YS02",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 10,
+            "score": 0.6018489599227905,
+            "parent_asin": "B072RC6CYT",
+            "title": "Lenovo Flex 5 15.6-inch 2-in-1 Laptop, (Intel Core i7, 8 GB RAM, 256 GB SSD, Windows 10) 80XB0000US",
+            "category": "Computers",
+            "store": "Lenovo"
+          }
+        ],
+        "embedding_latency_ms": 128.452,
+        "search_latency_ms": 1.561,
+        "total_latency_ms": 130.013
+      }
+    },
+    {
+      "query_id": 4,
+      "query": "High-performance gaming laptops",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6669577360153198,
+            "parent_asin": "B07BWYBQ9W",
+            "title": "MSI GE63 Raider RGB-012 15.6\" 120Hz 3ms Performance Gaming Laptop GTX 1060 6G i7-8750H (6 Cores) 16GB 128GB SSD + 1TB Per Key RGB KB, VR Ready, Metal Chassis, Windows 10 64 bit",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 2,
+            "score": 0.6357376575469971,
+            "parent_asin": "B07VQWRN4T",
+            "title": "Gigabyte AERO 15 Classic-YA-F75AMP 15\" Thin Bezel Sharp 240Hz FHD Igzo LCD, i7-9750H, NVIDIA GeForce RTX 2080, Samsung 32GB RAM, M.2 PCIe 1TB Intel 760P SSD, Win10 Pro, 94Wh Ultra Slim Gaming Laptop",
+            "category": "Computers",
+            "store": "Gigabyte"
+          },
+          {
+            "rank": 3,
+            "score": 0.5938676595687866,
+            "parent_asin": "B086MGY9TZ",
+            "title": "Razer Blade 15 Base Gaming Laptop 2020: Intel Core i7-10750H 6-Core, NVIDIA GeForce GTX 1660 Ti, 15.6\" FHD 1080p 144Hz, 16GB RAM, 256GB SSD, CNC Aluminum, Chroma RGB Lighting, Thunderbolt 3, Black",
+            "category": "Computers",
+            "store": "Razer"
+          },
+          {
+            "rank": 4,
+            "score": 0.5896316766738892,
+            "parent_asin": "B07463DY71",
+            "title": "MSI GE73VR Raider-066 17.3\" 120Hz 5ms Extreme Gaming Laptop i7-7700HQ GTX 1070 8G 16GB 1TB SSD+1TB Windows 10",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 5,
+            "score": 0.5799244046211243,
+            "parent_asin": "B0BT88LP77",
+            "title": "Lenovo 2021 Legion 5 17.3\" FHD Gaming Laptop, AMD Ryzen 5-5600H(Beats Intel i7-9750H), 16GB RAM, 512GB PCIe SSD, NVIDIA GeForce GTX 1650, Nahimic 3D Audio, Win 11, Black, 32GB Snowbell USB Card",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 6,
+            "score": 0.5770992040634155,
+            "parent_asin": "B01578ZNQA",
+            "title": "ASUS ROG G752VL-DH71 17 Inch Gaming Laptop, Nvidia GeForce GTX 965M 2 GB VRAM, 16 GB DDR4, 1 TB HDD",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 7,
+            "score": 0.5765942931175232,
+            "parent_asin": "B01N4WE3DV",
+            "title": "MSI GT73VR Titan PRO-1005 17.3\" 120Hz 5ms Hardcore Gaming Laptop i7-7700HQ GTX 1080 8G 16GB 512GB SSD + 1TB, Black-Red",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 8,
+            "score": 0.5723025798797607,
+            "parent_asin": "B071KQJK8N",
+            "title": "SkyTech Legacy - Gaming Computer PC Desktop - AMD 8-Core FX-8300 3.3 GHz, 120GB SSD, GTX 1060 3GB, 1TB HDD, 16GB DDR3, 970 Chipset Motherboard, WIN 10 Home (GTX 1060 3G | FX-8300 | 16GB | 120GB SSD)",
+            "category": "Computers",
+            "store": "Skytech Gaming"
+          },
+          {
+            "rank": 9,
+            "score": 0.5711195468902588,
+            "parent_asin": "B07KVQ4RDD",
+            "title": "[Ryzen & GTX 1060 Edition] SkyTech Shadow Gaming Computer Desktop PC Ryzen 1200 3.1GHz Quad-Core, GTX 1060 3GB, 8GB DDR4 2400, 1TB HDD, 24X DVD, Wi-Fi USB, Windows 10 Home 64-bit",
+            "category": "Computers",
+            "store": "Skytech Gaming"
+          },
+          {
+            "rank": 10,
+            "score": 0.5669693946838379,
+            "parent_asin": "B0BL69BGLM",
+            "title": "MSI Bravo 15 15.6\" 144Hz Gaming Laptop: AMD Ryzen R7-5800H, RX 5500M, 16GB, 512GB NVMe SSD, Win11 (B5DD-244)",
+            "category": "Computers",
+            "store": "MSI"
+          }
+        ],
+        "embedding_latency_ms": 28.445,
+        "search_latency_ms": 0.955,
+        "total_latency_ms": 29.4
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6408596634864807,
+            "parent_asin": "B07BWYBQ9W",
+            "title": "MSI GE63 Raider RGB-012 15.6\" 120Hz 3ms Performance Gaming Laptop GTX 1060 6G i7-8750H (6 Cores) 16GB 128GB SSD + 1TB Per Key RGB KB, VR Ready, Metal Chassis, Windows 10 64 bit",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 2,
+            "score": 0.6375313997268677,
+            "parent_asin": "B01N4WE3DV",
+            "title": "MSI GT73VR Titan PRO-1005 17.3\" 120Hz 5ms Hardcore Gaming Laptop i7-7700HQ GTX 1080 8G 16GB 512GB SSD + 1TB, Black-Red",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 3,
+            "score": 0.6315550208091736,
+            "parent_asin": "B08868KB69",
+            "title": "Acer Predator Helios 300 Gaming Laptop PC, 17.3\" Full HD 144Hz 3ms IPS Display, Intel i7-9750H, GTX 1660 Ti 6GB, 16GB DDR4, 512GB NVMe SSD, RGB Backlit KB, Windows 10 Professional, PH317-53-71D6",
+            "category": "Computers",
+            "store": "Acer"
+          },
+          {
+            "rank": 4,
+            "score": 0.630402684211731,
+            "parent_asin": "B01578ZNQA",
+            "title": "ASUS ROG G752VL-DH71 17 Inch Gaming Laptop, Nvidia GeForce GTX 965M 2 GB VRAM, 16 GB DDR4, 1 TB HDD",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 5,
+            "score": 0.6255848407745361,
+            "parent_asin": "B07463DY71",
+            "title": "MSI GE73VR Raider-066 17.3\" 120Hz 5ms Extreme Gaming Laptop i7-7700HQ GTX 1070 8G 16GB 1TB SSD+1TB Windows 10",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 6,
+            "score": 0.6255311369895935,
+            "parent_asin": "B0BL69BGLM",
+            "title": "MSI Bravo 15 15.6\" 144Hz Gaming Laptop: AMD Ryzen R7-5800H, RX 5500M, 16GB, 512GB NVMe SSD, Win11 (B5DD-244)",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 7,
+            "score": 0.6233795881271362,
+            "parent_asin": "B06XWFCKYX",
+            "title": "Lenovo Legion Y520 Gaming Laptop - Core i7-7700HQ, 16GB RAM, 2TB HDD + 256GB SSD, 1050Ti 4GB, 15.6\" Full HD",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 8,
+            "score": 0.6172863245010376,
+            "parent_asin": "B01K1JW5DY",
+            "title": "ASUS ROG G752VS-XB72K - OC Edition 17.3-Inch Gaming Laptop (i7-6820HK, 32GB RAM w/256 GB SSD + 1TB, Windows 10), Copper Titanium",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 9,
+            "score": 0.617149829864502,
+            "parent_asin": "B0BT88LP77",
+            "title": "Lenovo 2021 Legion 5 17.3\" FHD Gaming Laptop, AMD Ryzen 5-5600H(Beats Intel i7-9750H), 16GB RAM, 512GB PCIe SSD, NVIDIA GeForce GTX 1650, Nahimic 3D Audio, Win 11, Black, 32GB Snowbell USB Card",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 10,
+            "score": 0.612830400466919,
+            "parent_asin": "B07YZ1CM55",
+            "title": "ASUS TUF Gaming Laptop, 17.3” Full HD IPS Type, AMD Ryzen 5 3550H CPU, AMD Radeon RX560X, 8GB DDR4, 512GB PCIe SSD, Gigabit Wi-Fi 5, Windows 10 Home - FX705DY-EH53",
+            "category": "Computers",
+            "store": "ASUS"
+          }
+        ],
+        "embedding_latency_ms": 47.751,
+        "search_latency_ms": 1.488,
+        "total_latency_ms": 49.239
+      }
+    },
+    {
+      "query_id": 5,
+      "query": "Affordable laptops for everyday use",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5645667910575867,
+            "parent_asin": "B07TYF55R2",
+            "title": "Lenovo Thinkpad Yoga 11e Laptop 11.6inch Touchscreen Convertible Ultrabook PC, Intel Quad Core Processor, 128GB Solid State Drive, 4GB DDR3 RAM, HD Webcam, LED, HDMI, Bluetooth, Windows 10 (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 2,
+            "score": 0.56037437915802,
+            "parent_asin": "B07CS1JLVL",
+            "title": "HP, 2018, Elitebook 840 G1 14\" HD LED-Backlit Anti-Glare Laptop Computer, Intel Dual-Core i5-4300U up to 2.9GHz, 8GB RAM, 256GB SSD, USB 3.0, Bluetooth, Window 10 Professional (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 3,
+            "score": 0.5381462574005127,
+            "parent_asin": "B07DN87WMD",
+            "title": "Dell Latitude E7450 14\" FHD Intel Core i5-5300U Up to 2.9GHz, 8GB RAM, 256GB SSD, 802.11ac, Bluetooth, HDMI, USB 3.0, Windows 10 Professional (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 4,
+            "score": 0.5380221605300903,
+            "parent_asin": "B072HR2XVW",
+            "title": "Dell Latitude E6430 14 inch Business Laptop PC Intel Core i5 2.7GHz Processor 4GB DDR3 RAM 320GB HDD DVD Windows 10 Professional (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 5,
+            "score": 0.5342599153518677,
+            "parent_asin": "B077GKH4PM",
+            "title": "Dell Latitude E5530 15.6? Flagship Business Laptop, Intel Core i3 Processor, 4GB DDR3 RAM, 320GB HDD, DVD+/-RW, Webcam, Windows 10 (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 6,
+            "score": 0.5268770456314087,
+            "parent_asin": "B07FRTFPGG",
+            "title": "Huawei MateBook X Pro Signature Edition Thin & Light Laptop, 13.9in 3K Touch, 8th Gen i7-8550U, 16 GB RAM, 512 GB SSD, GeForce MX150 Space Gray - Mach-W29C (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 7,
+            "score": 0.5235484838485718,
+            "parent_asin": "B0B5DFFJ6S",
+            "title": "HP Chromebook 14 Laptop, Intel Celeron N4120, 4 GB RAM, 64 GB eMMC, 14\" HD Display, Chrome OS, Thin Design, 4K Graphics, Long Battery Life, Ash Gray Keyboard (14a-na0226nr, 2022, Mineral Silver)",
+            "category": "Computers",
+            "store": "HP"
+          },
+          {
+            "rank": 8,
+            "score": 0.5220171213150024,
+            "parent_asin": "B06XWFCKYX",
+            "title": "Lenovo Legion Y520 Gaming Laptop - Core i7-7700HQ, 16GB RAM, 2TB HDD + 256GB SSD, 1050Ti 4GB, 15.6\" Full HD",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 9,
+            "score": 0.5206624269485474,
+            "parent_asin": "B0BS6ZW1BP",
+            "title": "2022 Newest Lenovo IdeaPad 1 Laptop, 14\" Anti-Glare Display, Intel Quad-Core Processor, Intel UHD Graphics, 4GB RAM, 256GB PCIe SSD, Windows 11 + Microfiber Cloth",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 10,
+            "score": 0.5200558304786682,
+            "parent_asin": "B01LZAFH54",
+            "title": "Lenovo ThinkPad T430 14-Inch Laptop Computer (Intel Dual Core i5 2.6G up to 3.3 GHz Processor, 8GB Memory, 320GB HDD, WiFi, DVD, Windows 10 Pro 64 Bit)(Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          }
+        ],
+        "embedding_latency_ms": 29.553,
+        "search_latency_ms": 0.827,
+        "total_latency_ms": 30.38
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6253383159637451,
+            "parent_asin": "B07QGR9H6T",
+            "title": "Lenovo Ideapad S940 Notebook, 14-Inch FHD (1920 X 1080) IPS Display, Intel Core i7-8565U Processor, 8GB DDR4 OnBoard RAM, 256GB NVMe SSD, Windows 10, 81R00004US, Iron Grey",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 2,
+            "score": 0.622775673866272,
+            "parent_asin": "B07CS1JLVL",
+            "title": "HP, 2018, Elitebook 840 G1 14\" HD LED-Backlit Anti-Glare Laptop Computer, Intel Dual-Core i5-4300U up to 2.9GHz, 8GB RAM, 256GB SSD, USB 3.0, Bluetooth, Window 10 Professional (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 3,
+            "score": 0.6186534762382507,
+            "parent_asin": "B01MY0MTI6",
+            "title": "Lenovo IdeaPad 110 15.6\" High performance HD Touchscreen Laptop - Quad Core AMD A8-7410 Up to 2.5GHz, 8GB DDR3, 1TB HDD, DVDRW, WLAN, Bluetooth, USB 3.0, Webcam, HDMI, Windows 10",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 4,
+            "score": 0.6150628328323364,
+            "parent_asin": "B07TJLV28Y",
+            "title": "ASUS VivoBook F510UA Thin and Lightweight 15.6” FHD WideView NanoEdge Laptop, Intel Core i5-7200U 2.5GHz, 8GB DDR4 RAM, 1TB HDD, USB Type-C, Fingerprint Reader, Windows 10 – F510UA-AH50",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 5,
+            "score": 0.6133915781974792,
+            "parent_asin": "B0C9H2SFXD",
+            "title": "Lenovo IdeaPad Flex 5i 14\" Convertible Laptop, FHD (1920 x 1080) Touch Display, Intel Core i3-1115G4 Processor, 4GB DDR4 RAM, 128GB SSD, UHD Graphics, Win 10 in S Mode, 82HS000GUS, Graphite Grey",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 6,
+            "score": 0.6127010583877563,
+            "parent_asin": "B015FJCXJG",
+            "title": "Lenovo ThinkPad T450 14\" LED Business Ultrabook: Intel Core i5-4300U |8GB| 500GB 7200rpm | 14\"(1366x768) | Windows 7 Professional Upgradable To Win 8 Professional | Bluetooth | FingerPrint Reader.",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 7,
+            "score": 0.6124253273010254,
+            "parent_asin": "B0BLT4H6CV",
+            "title": "2022 Lenovo Ideapad 3 Laptop, 15.6\" HD Touchscreen, 11th Gen Intel Core i3-1115G4 Processor, 12 GB DDR4 RAM, 256GB PCIe SSD, Webcam, Wi-Fi 5, Bluetooth, Windows 11 Home, Platinum Grey, TGC Accessories",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 8,
+            "score": 0.612061619758606,
+            "parent_asin": "B082XQR86P",
+            "title": "LG Gram 17Z90N-Laptop 17\" IPS Ultra-Lightweight, (2560 x 1600), 10th Gen Intel Core i7 , 16GB-RAM, 1TB SSD, Windows 10 Home, 17 Hour-Battery, USB-C, HDMI, -Headphone Input - Silver",
+            "category": "Computers",
+            "store": "LG"
+          },
+          {
+            "rank": 9,
+            "score": 0.6110720038414001,
+            "parent_asin": "B07TYF55R2",
+            "title": "Lenovo Thinkpad Yoga 11e Laptop 11.6inch Touchscreen Convertible Ultrabook PC, Intel Quad Core Processor, 128GB Solid State Drive, 4GB DDR3 RAM, HD Webcam, LED, HDMI, Bluetooth, Windows 10 (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 10,
+            "score": 0.6097469925880432,
+            "parent_asin": "B01LZAFH54",
+            "title": "Lenovo ThinkPad T430 14-Inch Laptop Computer (Intel Dual Core i5 2.6G up to 3.3 GHz Processor, 8GB Memory, 320GB HDD, WiFi, DVD, Windows 10 Pro 64 Bit)(Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          }
+        ],
+        "embedding_latency_ms": 47.592,
+        "search_latency_ms": 1.541,
+        "total_latency_ms": 49.133
+      }
+    },
+    {
+      "query_id": 6,
+      "query": "Wireless Bluetooth speakers",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6255541443824768,
+            "parent_asin": "B002CCSSOY",
+            "title": "Royal 29297W WES 600 Wireless Stereo Speaker System",
+            "category": "Home Audio & Theater",
+            "store": "Royal"
+          },
+          {
+            "rank": 2,
+            "score": 0.6210354566574097,
+            "parent_asin": "B01A9E2IMY",
+            "title": "Sony SRSXB3/BLK Portable Wireless Speaker with Bluetooth (Black)",
+            "category": "Home Audio & Theater",
+            "store": "Sony"
+          },
+          {
+            "rank": 3,
+            "score": 0.6196279525756836,
+            "parent_asin": "B0BPSHRHXP",
+            "title": "Aresrora Retro Bluetooth Speaker,Vintage Decor, Small Wireless Bluetooth Speaker, Cute Old Fashion Style for Travel Bedroom Kitchen Desk Office Party Outdoor, Design for iPhone,iPad,Laptops",
+            "category": "All Electronics",
+            "store": "Aresrora"
+          },
+          {
+            "rank": 4,
+            "score": 0.6120923757553101,
+            "parent_asin": "B00KJ84FB8",
+            "title": "Craig CHT954 Tower Speaker System with Color Changing Lighted Speakers and Bluetooth Wireless Technology",
+            "category": "Home Audio & Theater",
+            "store": "Craig"
+          },
+          {
+            "rank": 5,
+            "score": 0.6120574474334717,
+            "parent_asin": "B007M4ZKB6",
+            "title": "Eton Rukus Portable Bluetooth Wireless Speaker System (Black) - (NRK100B)",
+            "category": "Home Audio & Theater",
+            "store": "Eton"
+          },
+          {
+            "rank": 6,
+            "score": 0.6092937588691711,
+            "parent_asin": "B07ZKWG5HL",
+            "title": "Portable Bluetooth Speaker with Subwoofer, Wireless Speakers with Booming Bass, FM Radio, RGB Lights, EQ, Stereo Sound, 10H Playtime, 30W Loud Speaker for Home, Outdoor, Party, Camping, Travel",
+            "category": "All Electronics",
+            "store": "TENMIYA"
+          },
+          {
+            "rank": 7,
+            "score": 0.6067355871200562,
+            "parent_asin": "B06Y4TS7V2",
+            "title": "Philips BT3900B/37 Wireless Speaker - Black",
+            "category": "All Electronics",
+            "store": "PHILIPS"
+          },
+          {
+            "rank": 8,
+            "score": 0.6051034927368164,
+            "parent_asin": "B00ESKZE7M",
+            "title": "The BRICK - Ultra Portable Mini Wireless Stereo Bluetooth Speakers for All Devices with Bluetooth Capability - 10 hours Playtime (rechargeable battery) / with Built-in Mic for use as a Powerful Handsfree Speakerphone",
+            "category": "Cell Phones & Accessories",
+            "store": "F&W"
+          },
+          {
+            "rank": 9,
+            "score": 0.6019964218139648,
+            "parent_asin": "B08KZJFC2F",
+            "title": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "All Electronics",
+            "store": "W-KING"
+          },
+          {
+            "rank": 10,
+            "score": 0.6017101407051086,
+            "parent_asin": "B00OOXCMR8",
+            "title": "Definitive Technology W7 Wireless Speaker (Black)",
+            "category": "Home Audio & Theater",
+            "store": "Definitive Technology"
+          }
+        ],
+        "embedding_latency_ms": 29.51,
+        "search_latency_ms": 0.872,
+        "total_latency_ms": 30.382
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.7262986898422241,
+            "parent_asin": "B09HQM8T5M",
+            "title": "Bluetooth Speakers, 60W(80W Peak) Portable Loud Wireless Stereo Speaker with Rich Bass, Bluetooth 5.0, FM Radio, Colorful Lights, TWS Pairing, 10000mAh Battery, Outdoor Speaker for Home Party Gifts",
+            "category": "All Electronics",
+            "store": "TAMPROAD"
+          },
+          {
+            "rank": 2,
+            "score": 0.7093256115913391,
+            "parent_asin": "B07YFXRNHF",
+            "title": "Monster S310 Bluetooth Speaker, Portable Bluetooth Speakers. 20W True Wireless Stereo Pairing Deliver Dynamic Sound, Waterproof Speaker, 24H,Bluetooth 5.0 Built-in Mic, for iPhone, Samsung",
+            "category": "All Electronics",
+            "store": "Monster"
+          },
+          {
+            "rank": 3,
+            "score": 0.7067750096321106,
+            "parent_asin": "B08ZN3NGRZ",
+            "title": "SoundBot SB571 Bluetooth Wireless Speaker for 12 hrs Music Streaming & Hands-Free Calling w/ 6W + 6W 40mm Driver Speakerphone, Built-in Mic, 3.5mm Audio Port, Rechargeable Battery for Indoor & Outdoor Use",
+            "category": "All Electronics",
+            "store": "Soundbot"
+          },
+          {
+            "rank": 4,
+            "score": 0.7046899795532227,
+            "parent_asin": "B08KZJFC2F",
+            "title": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "All Electronics",
+            "store": "W-KING"
+          },
+          {
+            "rank": 5,
+            "score": 0.7012930512428284,
+            "parent_asin": "B00N9KM9SY",
+            "title": "SoundBot SB571 Bluetooth Wireless Speaker for 12 hrs Music Streaming & Hands-Free Calling w/ 6W + 6W 40mm Driver Speakerphone, Built-in Mic, 3.5mm Audio Port, Rechargeable Battery for Indoor & Outdoor Use",
+            "category": "All Electronics",
+            "store": "Soundbot"
+          },
+          {
+            "rank": 6,
+            "score": 0.700743556022644,
+            "parent_asin": "B07ZKWG5HL",
+            "title": "Portable Bluetooth Speaker with Subwoofer, Wireless Speakers with Booming Bass, FM Radio, RGB Lights, EQ, Stereo Sound, 10H Playtime, 30W Loud Speaker for Home, Outdoor, Party, Camping, Travel",
+            "category": "All Electronics",
+            "store": "TENMIYA"
+          },
+          {
+            "rank": 7,
+            "score": 0.6999735832214355,
+            "parent_asin": "B09DN2BL52",
+            "title": "Sony SRS-NB10 Wireless Neckband Bluetooth Speaker Comfortable and Lightweight with Technology to Work from Home, Built-in mic, 20 Hours of Battery Life, and IPX4 Splash-Resistant- Charcoal Gray",
+            "category": "Home Audio & Theater",
+            "store": "Sony"
+          },
+          {
+            "rank": 8,
+            "score": 0.6974511742591858,
+            "parent_asin": "B06Y4TS7V2",
+            "title": "Philips BT3900B/37 Wireless Speaker - Black",
+            "category": "All Electronics",
+            "store": "PHILIPS"
+          },
+          {
+            "rank": 9,
+            "score": 0.6967309713363647,
+            "parent_asin": "B0C3B912DS",
+            "title": "Sony SRS-XB21 Portable Wireless Bluetooth Speaker, Blue (Renewed)",
+            "category": "All Electronics",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 10,
+            "score": 0.695792555809021,
+            "parent_asin": "B00OOXCMR8",
+            "title": "Definitive Technology W7 Wireless Speaker (Black)",
+            "category": "Home Audio & Theater",
+            "store": "Definitive Technology"
+          }
+        ],
+        "embedding_latency_ms": 50.508,
+        "search_latency_ms": 1.578,
+        "total_latency_ms": 52.087
+      }
+    },
+    {
+      "query_id": 7,
+      "query": "Waterproof Bluetooth speakers for outdoor use",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5846763849258423,
+            "parent_asin": "B07P7MP1H4",
+            "title": "MIATONE Outdoor Waterproof Portable Bluetooth Speaker Wireless - Green",
+            "category": "All Electronics",
+            "store": "MIATONE"
+          },
+          {
+            "rank": 2,
+            "score": 0.5758082270622253,
+            "parent_asin": "B08KZJFC2F",
+            "title": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "All Electronics",
+            "store": "W-KING"
+          },
+          {
+            "rank": 3,
+            "score": 0.5605297088623047,
+            "parent_asin": "B07PJ67Q7Z",
+            "title": "Amazon Basics 15-Watt Bluetooth Stereo Speaker with Water Resistant Design - Red",
+            "category": "Car Electronics",
+            "store": "Amazon Basics"
+          },
+          {
+            "rank": 4,
+            "score": 0.5601658821105957,
+            "parent_asin": "B07BH13MVP",
+            "title": "SoundBot IPX7 Waterproof 5W Bluetooth Wireless Shower Speaker with 8Hrs Playback, Built-in FM Radio Tuner, LED, Premium HD Sound, Water Weather Resistant Portable Speakerphone, SB531 (Grey)",
+            "category": "All Electronics",
+            "store": "Soundbot"
+          },
+          {
+            "rank": 5,
+            "score": 0.5593267679214478,
+            "parent_asin": "B00HIUL1JO",
+            "title": "Sabrent Ultra-Portable Weatherproof Wireless Bluetooth Speaker for Outdoor/Indoor 10 Hours Rechargeable Battery, Black (SP-BYTA)",
+            "category": "Computers",
+            "store": "SABRENT"
+          },
+          {
+            "rank": 6,
+            "score": 0.5578475594520569,
+            "parent_asin": "B01KBCLS5C",
+            "title": "Monster Nomad 30 Watt, 30 - Hour Portable Water Resistant Outdoor/Indoor Bluetooth Wireless Speaker - Purple",
+            "category": "All Electronics",
+            "store": "Monster"
+          },
+          {
+            "rank": 7,
+            "score": 0.5565171241760254,
+            "parent_asin": "B01KV0UPYY",
+            "title": "Fugoo Style XL Portable Waterproof Speaker with Bluetooth - Sand/Black (Renewed) …",
+            "category": "All Electronics",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 8,
+            "score": 0.5556858777999878,
+            "parent_asin": "B08NWJXBJC",
+            "title": "JBL Xtreme 3 Portable Waterproof/Dustproof Bluetooth Speaker Bundle with divvi! Protective Hardshell Case - Blue",
+            "category": "All Electronics",
+            "store": "JBL"
+          },
+          {
+            "rank": 9,
+            "score": 0.5539087653160095,
+            "parent_asin": "B098TTSMF1",
+            "title": "Altec Lansing HydraBlast Wireless Portable Bluetooth Speaker, IP67 Waterproof for Parties, USB C Rechargeable Outdoor Speakers with Built in Phone Charger and LED Lights, 20 Hour Playtime (Black)",
+            "category": "All Electronics",
+            "store": "Altec Lansing"
+          },
+          {
+            "rank": 10,
+            "score": 0.5522022247314453,
+            "parent_asin": "B096Z42QF3",
+            "title": "EDUPLINK Waterproof Bluetooth Speaker - Portable, Small Size with Loud Volume for Shower, Beach, and Pool - Up to 12 Hours of Playtime - TWS Pairing and Sync LED RGB Lights - Square Shape (Black)",
+            "category": "All Electronics",
+            "store": "EDUPLINK"
+          }
+        ],
+        "embedding_latency_ms": 70.437,
+        "search_latency_ms": 0.863,
+        "total_latency_ms": 71.3
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.7466051578521729,
+            "parent_asin": "B07P7MP1H4",
+            "title": "MIATONE Outdoor Waterproof Portable Bluetooth Speaker Wireless - Green",
+            "category": "All Electronics",
+            "store": "MIATONE"
+          },
+          {
+            "rank": 2,
+            "score": 0.7269702553749084,
+            "parent_asin": "B06XPNKRCD",
+            "title": "iHome iBT39 Portable Waterproof Stereo Bluetooth Speaker with Passive Subwoofer and Speakerphone",
+            "category": "Home Audio & Theater",
+            "store": "iHome"
+          },
+          {
+            "rank": 3,
+            "score": 0.723963737487793,
+            "parent_asin": "B0B5SXC463",
+            "title": "Bluetooth Speakers, ssouwao IPX7 Waterproof Shower Speaker, LED Colorful Lights, FM Radio, Suction Cups, Protable Speaker for Home Pool Travel",
+            "category": "Unknown",
+            "store": "ssouwao"
+          },
+          {
+            "rank": 4,
+            "score": 0.7194698452949524,
+            "parent_asin": "B07BH13MVP",
+            "title": "SoundBot IPX7 Waterproof 5W Bluetooth Wireless Shower Speaker with 8Hrs Playback, Built-in FM Radio Tuner, LED, Premium HD Sound, Water Weather Resistant Portable Speakerphone, SB531 (Grey)",
+            "category": "All Electronics",
+            "store": "Soundbot"
+          },
+          {
+            "rank": 5,
+            "score": 0.715761125087738,
+            "parent_asin": "B07X4K1X6Z",
+            "title": "Extra Loud Portable Bluetooth Speaker, Wireless, Ipx5 Waterproof Speakers from SilverOnyx, Crystal Clear Stereo Sound, Subwoofer, Built-in Mic, for Home, Outdoors, Shower, Travel - Black",
+            "category": "All Electronics",
+            "store": "SILVERONYX"
+          },
+          {
+            "rank": 6,
+            "score": 0.7133398056030273,
+            "parent_asin": "B08CK7237M",
+            "title": "BUGANI Bluetooth Speakers, 70W Powerful Portable Wireless Speaker IPX7 Waterproof Speaker, Outdoor Loud Speaker with Handle 30H Playtime, Support Karaoke Mic AUX USB Suitable for Party, Pool, Black",
+            "category": "All Electronics",
+            "store": "BUGANI"
+          },
+          {
+            "rank": 7,
+            "score": 0.7104485034942627,
+            "parent_asin": "B096Z42QF3",
+            "title": "EDUPLINK Waterproof Bluetooth Speaker - Portable, Small Size with Loud Volume for Shower, Beach, and Pool - Up to 12 Hours of Playtime - TWS Pairing and Sync LED RGB Lights - Square Shape (Black)",
+            "category": "All Electronics",
+            "store": "EDUPLINK"
+          },
+          {
+            "rank": 8,
+            "score": 0.7072957754135132,
+            "parent_asin": "B08KZJFC2F",
+            "title": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "All Electronics",
+            "store": "W-KING"
+          },
+          {
+            "rank": 9,
+            "score": 0.7057936191558838,
+            "parent_asin": "B00HIUL1JO",
+            "title": "Sabrent Ultra-Portable Weatherproof Wireless Bluetooth Speaker for Outdoor/Indoor 10 Hours Rechargeable Battery, Black (SP-BYTA)",
+            "category": "Computers",
+            "store": "SABRENT"
+          },
+          {
+            "rank": 10,
+            "score": 0.7037439942359924,
+            "parent_asin": "B0CCVD84X8",
+            "title": "LFS Portable Bluetooth Speakers, Night Light Waterproof, Lightweight Portable Speakers for Travel, Pool, Beach, Biking, Kayak, Gifts for Kids, Women",
+            "category": "All Electronics",
+            "store": "LFS"
+          }
+        ],
+        "embedding_latency_ms": 54.655,
+        "search_latency_ms": 1.771,
+        "total_latency_ms": 56.426
+      }
+    },
+    {
+      "query_id": 8,
+      "query": "Portable speakers with long battery life",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5608429312705994,
+            "parent_asin": "B00ESKZE7M",
+            "title": "The BRICK - Ultra Portable Mini Wireless Stereo Bluetooth Speakers for All Devices with Bluetooth Capability - 10 hours Playtime (rechargeable battery) / with Built-in Mic for use as a Powerful Handsfree Speakerphone",
+            "category": "Cell Phones & Accessories",
+            "store": "F&W"
+          },
+          {
+            "rank": 2,
+            "score": 0.5247787237167358,
+            "parent_asin": "B098TTSMF1",
+            "title": "Altec Lansing HydraBlast Wireless Portable Bluetooth Speaker, IP67 Waterproof for Parties, USB C Rechargeable Outdoor Speakers with Built in Phone Charger and LED Lights, 20 Hour Playtime (Black)",
+            "category": "All Electronics",
+            "store": "Altec Lansing"
+          },
+          {
+            "rank": 3,
+            "score": 0.5206088423728943,
+            "parent_asin": "B00KPYZPGU",
+            "title": "The Elf174; Ultra-Mini Portable Bluetooth Wireless Speaker / Pocket-size Speaker with Extremely Powerful & Crystal Clear Sound / Compatible with All Devices with Bluetooth Capability - 6 hours Playtime Rechargeable Battery / with Built-in Mic for use as a Powerful Handsfree Speakerphone (White)",
+            "category": "Cell Phones & Accessories",
+            "store": "F&W"
+          },
+          {
+            "rank": 4,
+            "score": 0.5163542032241821,
+            "parent_asin": "B00HIUL1JO",
+            "title": "Sabrent Ultra-Portable Weatherproof Wireless Bluetooth Speaker for Outdoor/Indoor 10 Hours Rechargeable Battery, Black (SP-BYTA)",
+            "category": "Computers",
+            "store": "SABRENT"
+          },
+          {
+            "rank": 5,
+            "score": 0.5081579089164734,
+            "parent_asin": "B09GFSQLFW",
+            "title": "HomeMount Golf Cart Speaker Mount - Golf Cart Accessories Adjustable Strap Speaker Holder Compatible with JBL Flip 4/JBL Flip 5 Etc Most Portable Speakers",
+            "category": "Home Audio & Theater",
+            "store": "HomeMount"
+          },
+          {
+            "rank": 6,
+            "score": 0.5024323463439941,
+            "parent_asin": "B09HQM8T5M",
+            "title": "Bluetooth Speakers, 60W(80W Peak) Portable Loud Wireless Stereo Speaker with Rich Bass, Bluetooth 5.0, FM Radio, Colorful Lights, TWS Pairing, 10000mAh Battery, Outdoor Speaker for Home Party Gifts",
+            "category": "All Electronics",
+            "store": "TAMPROAD"
+          },
+          {
+            "rank": 7,
+            "score": 0.49196672439575195,
+            "parent_asin": "B08KZJFC2F",
+            "title": "W-KING Portable Loud Bluetooth Speakers with Subwoofer, 60W(80W Peak) Outdoor Speakers Bluetooth Wireless Waterproof Speaker, Deep Bass/V5.0/40H Play/Power Bank/TF Card/AUX/EQ, Large for Party",
+            "category": "All Electronics",
+            "store": "W-KING"
+          },
+          {
+            "rank": 8,
+            "score": 0.48196297883987427,
+            "parent_asin": "B00N9KM9SY",
+            "title": "SoundBot SB571 Bluetooth Wireless Speaker for 12 hrs Music Streaming & Hands-Free Calling w/ 6W + 6W 40mm Driver Speakerphone, Built-in Mic, 3.5mm Audio Port, Rechargeable Battery for Indoor & Outdoor Use",
+            "category": "All Electronics",
+            "store": "Soundbot"
+          },
+          {
+            "rank": 9,
+            "score": 0.4810481667518616,
+            "parent_asin": "B00P0OPLI2",
+            "title": "Anker Dual-Driver Portable Bluetooth Speaker, 10 Hours of Playtime and Rechargeable Battery",
+            "category": "Home Audio & Theater",
+            "store": "Anker"
+          },
+          {
+            "rank": 10,
+            "score": 0.48010414838790894,
+            "parent_asin": "B07ZKWG5HL",
+            "title": "Portable Bluetooth Speaker with Subwoofer, Wireless Speakers with Booming Bass, FM Radio, RGB Lights, EQ, Stereo Sound, 10H Playtime, 30W Loud Speaker for Home, Outdoor, Party, Camping, Travel",
+            "category": "All Electronics",
+            "store": "TENMIYA"
+          }
+        ],
+        "embedding_latency_ms": 30.335,
+        "search_latency_ms": 1.018,
+        "total_latency_ms": 31.353
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.7165706157684326,
+            "parent_asin": "B00P0OPLI2",
+            "title": "Anker Dual-Driver Portable Bluetooth Speaker, 10 Hours of Playtime and Rechargeable Battery",
+            "category": "Home Audio & Theater",
+            "store": "Anker"
+          },
+          {
+            "rank": 2,
+            "score": 0.6878922581672668,
+            "parent_asin": "B00HIUL1JO",
+            "title": "Sabrent Ultra-Portable Weatherproof Wireless Bluetooth Speaker for Outdoor/Indoor 10 Hours Rechargeable Battery, Black (SP-BYTA)",
+            "category": "Computers",
+            "store": "SABRENT"
+          },
+          {
+            "rank": 3,
+            "score": 0.6878209114074707,
+            "parent_asin": "B00KPYZPGU",
+            "title": "The Elf174; Ultra-Mini Portable Bluetooth Wireless Speaker / Pocket-size Speaker with Extremely Powerful & Crystal Clear Sound / Compatible with All Devices with Bluetooth Capability - 6 hours Playtime Rechargeable Battery / with Built-in Mic for use as a Powerful Handsfree Speakerphone (White)",
+            "category": "Cell Phones & Accessories",
+            "store": "F&W"
+          },
+          {
+            "rank": 4,
+            "score": 0.6863912343978882,
+            "parent_asin": "B07ZKWG5HL",
+            "title": "Portable Bluetooth Speaker with Subwoofer, Wireless Speakers with Booming Bass, FM Radio, RGB Lights, EQ, Stereo Sound, 10H Playtime, 30W Loud Speaker for Home, Outdoor, Party, Camping, Travel",
+            "category": "All Electronics",
+            "store": "TENMIYA"
+          },
+          {
+            "rank": 5,
+            "score": 0.6834176778793335,
+            "parent_asin": "B09HQM8T5M",
+            "title": "Bluetooth Speakers, 60W(80W Peak) Portable Loud Wireless Stereo Speaker with Rich Bass, Bluetooth 5.0, FM Radio, Colorful Lights, TWS Pairing, 10000mAh Battery, Outdoor Speaker for Home Party Gifts",
+            "category": "All Electronics",
+            "store": "TAMPROAD"
+          },
+          {
+            "rank": 6,
+            "score": 0.6737441420555115,
+            "parent_asin": "B07HCT4TDV",
+            "title": "Neck Speaker: Neckband Wireless Wearable Bluetooth Stereo Speakers Portable Personal Body True 3D Dimensional Hi-Fi Immersive Sound Comfortable Design Built-in Mic TF SD Card FM Radio Handsfree Calls",
+            "category": "All Electronics",
+            "store": "Long Run Technologies"
+          },
+          {
+            "rank": 7,
+            "score": 0.6736770272254944,
+            "parent_asin": "B07X4K1X6Z",
+            "title": "Extra Loud Portable Bluetooth Speaker, Wireless, Ipx5 Waterproof Speakers from SilverOnyx, Crystal Clear Stereo Sound, Subwoofer, Built-in Mic, for Home, Outdoors, Shower, Travel - Black",
+            "category": "All Electronics",
+            "store": "SILVERONYX"
+          },
+          {
+            "rank": 8,
+            "score": 0.6721677780151367,
+            "parent_asin": "B08CK7237M",
+            "title": "BUGANI Bluetooth Speakers, 70W Powerful Portable Wireless Speaker IPX7 Waterproof Speaker, Outdoor Loud Speaker with Handle 30H Playtime, Support Karaoke Mic AUX USB Suitable for Party, Pool, Black",
+            "category": "All Electronics",
+            "store": "BUGANI"
+          },
+          {
+            "rank": 9,
+            "score": 0.6721497178077698,
+            "parent_asin": "B00X3FP13A",
+            "title": "iHome iBT11BC Portable Surround Sound Bluetooth Stereo Speaker System with Charging Cradle",
+            "category": "Home Audio & Theater",
+            "store": "iHome"
+          },
+          {
+            "rank": 10,
+            "score": 0.6698261499404907,
+            "parent_asin": "B00ESKZE7M",
+            "title": "The BRICK - Ultra Portable Mini Wireless Stereo Bluetooth Speakers for All Devices with Bluetooth Capability - 10 hours Playtime (rechargeable battery) / with Built-in Mic for use as a Powerful Handsfree Speakerphone",
+            "category": "Cell Phones & Accessories",
+            "store": "F&W"
+          }
+        ],
+        "embedding_latency_ms": 49.494,
+        "search_latency_ms": 1.558,
+        "total_latency_ms": 51.052
+      }
+    },
+    {
+      "query_id": 9,
+      "query": "Noise cancelling headphones",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5871118307113647,
+            "parent_asin": "B005M08NM0",
+            "title": "Sony MDRNC7/BLK Noise Canceling On-Ear headphones (Black)",
+            "category": "Home Audio & Theater",
+            "store": "Sony"
+          },
+          {
+            "rank": 2,
+            "score": 0.5441775321960449,
+            "parent_asin": "B077RY9GZD",
+            "title": "Beats Studio3 Wireless Noise Cancelling On-Ear Headphones - Apple W1 Headphone Chip, Class 1 Bluetooth, Active Noise Cancelling, 22 Hours of Listening Time - Shadow Gray (Previous Model)",
+            "category": "Apple Products",
+            "store": "Apple"
+          },
+          {
+            "rank": 3,
+            "score": 0.5348341464996338,
+            "parent_asin": "B0B4JPM9XB",
+            "title": "RUNOLIM Noise Cancelling Headphones for Travel Office",
+            "category": "All Electronics",
+            "store": "RUNOLIM"
+          },
+          {
+            "rank": 4,
+            "score": 0.5185540318489075,
+            "parent_asin": "B06XKJKTTN",
+            "title": "Solitude Active Noise Cancelling Headphones, Voodoo Headphone, Dual-Drivers, XCS2 Voodoo, Music/Audio Clearer, Noise Reduction for Travel, School, Work, Over-Ear, Volume Control, Noise Reduction",
+            "category": "All Electronics",
+            "store": "Solitude"
+          },
+          {
+            "rank": 5,
+            "score": 0.5130801200866699,
+            "parent_asin": "B00WU36LNU",
+            "title": "Bose QuietComfort 15 Acoustic Noise Cancelling Headphones (Discontinued by Manufacturer)",
+            "category": "Home Audio & Theater",
+            "store": "Bose"
+          },
+          {
+            "rank": 6,
+            "score": 0.5035033226013184,
+            "parent_asin": "B01MZIHSDF",
+            "title": "Audio-Technica ATH-MSR7NC SonicPro High-Resolution Headphones with Active Noise Cancellation",
+            "category": "Home Audio & Theater",
+            "store": "Audio-Technica"
+          },
+          {
+            "rank": 7,
+            "score": 0.4991166591644287,
+            "parent_asin": "B078KJJBGM",
+            "title": "Sony WH-1000XM2/B Wireless Bluetooth Noise Cancelling Hi-Fi Headphones (Renewed)",
+            "category": "All Electronics",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 8,
+            "score": 0.4949500858783722,
+            "parent_asin": "B09D17TFCN",
+            "title": "Yealink WH62 Mono UC Wireless Noise Canceling Headset - Connects and Works with USB Enabled Deskphones, Computers and Softphones.",
+            "category": "All Electronics",
+            "store": "Yealink"
+          },
+          {
+            "rank": 9,
+            "score": 0.49310562014579773,
+            "parent_asin": "B092LF5MYD",
+            "title": "SoundMAGIC E10 Wired Earphones No Microphone HiFi Stereo Earbuds Noise Isolating in Ear Headphones Powerful Bass Tangle Free Cord Black Red",
+            "category": "All Electronics",
+            "store": "SoundMAGIC"
+          },
+          {
+            "rank": 10,
+            "score": 0.49106836318969727,
+            "parent_asin": "B007TFEQTU",
+            "title": "Monster NCredible N-Ergy in-Ear Noise-Isolating Headphones with ControlTalk Universal On-Cable Mic (Silver)",
+            "category": "Home Audio & Theater",
+            "store": "Monster"
+          }
+        ],
+        "embedding_latency_ms": 27.675,
+        "search_latency_ms": 1.028,
+        "total_latency_ms": 28.702
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6728277206420898,
+            "parent_asin": "B07H7J24W3",
+            "title": "Active Noise Cancelling Headphone Built-in Mic Over Ear Wireless Bluetooth Headphone Foldable Hi-Fi Stereo Headset with Wired Mode for Airplanes Travel TV PC Cell Phones",
+            "category": "All Electronics",
+            "store": "AMMON"
+          },
+          {
+            "rank": 2,
+            "score": 0.6682317852973938,
+            "parent_asin": "B06XKJKTTN",
+            "title": "Solitude Active Noise Cancelling Headphones, Voodoo Headphone, Dual-Drivers, XCS2 Voodoo, Music/Audio Clearer, Noise Reduction for Travel, School, Work, Over-Ear, Volume Control, Noise Reduction",
+            "category": "All Electronics",
+            "store": "Solitude"
+          },
+          {
+            "rank": 3,
+            "score": 0.6675782203674316,
+            "parent_asin": "B085DKHY5K",
+            "title": "FALWEDI Active Noise Cancelling Headphones Apt-X CVC8.0 48H Music Playtime Wireless Bluetooth Headphones with Microphone Type-c Fast Charging Deep Bass Over Ear Headset for Travel/Work, Black",
+            "category": "All Electronics",
+            "store": "FALWEDI"
+          },
+          {
+            "rank": 4,
+            "score": 0.660007119178772,
+            "parent_asin": "B07B48316S",
+            "title": "Sony Noise Cancelling Headphones WH1000XM2: Over Ear Wireless Bluetooth Headphones with Case - Gold with Portable Wireless Speaker with Bluetooth and NFC",
+            "category": "Musical Instruments",
+            "store": "Sony"
+          },
+          {
+            "rank": 5,
+            "score": 0.6591209173202515,
+            "parent_asin": "B0CB61XSBD",
+            "title": "EarFun Air Pro 3 Noise Cancelling Wireless Earbuds, Qualcomm® aptX™ Adaptive Sound, 6 Mics CVC 8.0 ENC, Bluetooth 5.3 Earbuds, Multipoint Connection, 45H Playtime, App Customize EQ, Wireless Charging",
+            "category": "All Electronics",
+            "store": "EarFun"
+          },
+          {
+            "rank": 6,
+            "score": 0.6566697955131531,
+            "parent_asin": "B09M41RW2T",
+            "title": "Earpsy E7 Pro Active Noise Cancelling Headset Bluetooth Headphones with Built-in Microphone Wireless Headset and Light Weight-Red",
+            "category": "All Electronics",
+            "store": "Earpsy"
+          },
+          {
+            "rank": 7,
+            "score": 0.6545190811157227,
+            "parent_asin": "B01MZIHSDF",
+            "title": "Audio-Technica ATH-MSR7NC SonicPro High-Resolution Headphones with Active Noise Cancellation",
+            "category": "Home Audio & Theater",
+            "store": "Audio-Technica"
+          },
+          {
+            "rank": 8,
+            "score": 0.6544162034988403,
+            "parent_asin": "B00WU36LNU",
+            "title": "Bose QuietComfort 15 Acoustic Noise Cancelling Headphones (Discontinued by Manufacturer)",
+            "category": "Home Audio & Theater",
+            "store": "Bose"
+          },
+          {
+            "rank": 9,
+            "score": 0.6518367528915405,
+            "parent_asin": "B07GVDZSK8",
+            "title": "Avantree ANC031 Active Noise Cancelling Headphones Over Ear with Microphone for Home Office, Conference Call, Wireless Wired ANC Sound Proof Hi-Fi Stereo Bluetooth Headset with Mic for TV PC Computer",
+            "category": "All Electronics",
+            "store": "Avantree"
+          },
+          {
+            "rank": 10,
+            "score": 0.6516661643981934,
+            "parent_asin": "B09L7YVTZ9",
+            "title": "Srhythm NC35 Noise Cancelling Headphones Wireless Bluetooth 5.0, Fast Charge Over-Ear Lightweight Headset with Microphones,Mega Bass 50+ Hours’ Playtime",
+            "category": "All Electronics",
+            "store": "Srhythm"
+          }
+        ],
+        "embedding_latency_ms": 49.518,
+        "search_latency_ms": 1.488,
+        "total_latency_ms": 51.006
+      }
+    },
+    {
+      "query_id": 10,
+      "query": "Wireless earbuds for listening to music",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5948997735977173,
+            "parent_asin": "B074H23SD7",
+            "title": "Reveal Wood Bluetooth Earbuds - Magnetic, Wear on-The-go, Necklace Style Headphones Shop - Stylish Wooden Wireless in Ear Earphones Headset with Microphone & Volume Control for Men & Women",
+            "category": "All Electronics",
+            "store": "Reveal"
+          },
+          {
+            "rank": 2,
+            "score": 0.5843325853347778,
+            "parent_asin": "B00RXDWR58",
+            "title": "Sound Intone I80 Stereo Headphones With Detachable 3.5mm Audio Cable Build-in Microphone and Volume Control Bass Headsets Earphones For Iphone Earbuds Ipad Ipod Plus Mp3/4 Galaxy Smartphones S6 Samsung S5 Compatible with PC Laptop Notebook or Mac Computer Tablet(White/Black)",
+            "category": "All Electronics",
+            "store": "Sound Intone"
+          },
+          {
+            "rank": 3,
+            "score": 0.5771102905273438,
+            "parent_asin": "B0BFF6SM21",
+            "title": "Smallest Invisible Sleep Earbuds Comfortable Noise Blocking Wireless Headphones for Sleeping Bluetooth Flat Ear Buds for Side Sleepers,Tiny Hidden Sleepbuds for Work Sports Ivory",
+            "category": "All Electronics",
+            "store": "wedoking"
+          },
+          {
+            "rank": 4,
+            "score": 0.5709577798843384,
+            "parent_asin": "B0CCNVZ9TM",
+            "title": "Wireless Earbud Rulefiss Bluetooth 5.3 Headphones with Dual LED Digital Display 42Hrs Playtime, IP7 Super Waterproof Running Headphones with Earhooks Stereo Sound Wireless Earphones with Mic[2022 New]",
+            "category": "All Electronics",
+            "store": "Rulefiss"
+          },
+          {
+            "rank": 5,
+            "score": 0.5660947561264038,
+            "parent_asin": "B0CBS2BKLF",
+            "title": "CALCINI Wireless Earbuds, Bluetooth 5.3 Ear Buds with LED Power Display Charging Case,True Wireless Earphones Deep Bass Stereo Sound Microphone Headphones,Waterproof,for Android,iPhone,Run,Sport,Work",
+            "category": "All Electronics",
+            "store": "CALCINI"
+          },
+          {
+            "rank": 6,
+            "score": 0.5616240501403809,
+            "parent_asin": "B08W49ZQR9",
+            "title": "Avantree HT41866 Wireless Earbuds for TV Listening (Set of 2) with Bluetooth Transmitter, Individual Volume Control, 20Hrs Neckband Headphones, Plug & Play, No Audio Delay",
+            "category": "All Electronics",
+            "store": "Avantree"
+          },
+          {
+            "rank": 7,
+            "score": 0.560631275177002,
+            "parent_asin": "B09P326KSH",
+            "title": "S&O by MIFO S True Wireless Earbuds Active Noise Canceling, Wireless Earbuds Bluetooth 5.2, 6Mics ENC Noise Cancelling Headphones, IPX7 Waterproof, Deep Bass Wireless Sport Earbuds with Charging case",
+            "category": "All Electronics",
+            "store": "mifo"
+          },
+          {
+            "rank": 8,
+            "score": 0.5578534007072449,
+            "parent_asin": "B07TVTGCJM",
+            "title": "True Wireless Earbuds Bluetooth 5.0 Wireless Earbuds IPX4 Waterproof TWS Stereo Headphones Built-in Mic Headset Noise Canceling Long Playtime Premium Sound with Deep Bass Earphones for Sport and Work",
+            "category": "Home Audio & Theater",
+            "store": "rokeye"
+          },
+          {
+            "rank": 9,
+            "score": 0.5525351762771606,
+            "parent_asin": "B09DCRMSCB",
+            "title": "6 Pack Earbuds Headphone Wired with Microphone,Noise Isolating in-Ear Bass Earbuds 3.5mm Stereo Earphones Interface Compatible with iPhone/Android Phones/PC Computers/iPad/MP3 Players/Laptop",
+            "category": "All Electronics",
+            "store": "Sanluba"
+          },
+          {
+            "rank": 10,
+            "score": 0.5496762990951538,
+            "parent_asin": "B0B4D4Y444",
+            "title": "Wireless Earbud, Bluetooth 5.2 Headphones with HD Mic, Bluetooth Earphones with Deep Bass, Bluetooth Earbud in Ear Noise Cancelling, 35H Wireless Headphones IP7 Waterproof Ear Buds[2022 New] Black",
+            "category": "All Electronics",
+            "store": "DOBOPO"
+          }
+        ],
+        "embedding_latency_ms": 30.805,
+        "search_latency_ms": 0.862,
+        "total_latency_ms": 31.667
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6947050094604492,
+            "parent_asin": "B07WVZ9GK4",
+            "title": "Wireless Earbuds with Charging Case Bluetooth Headphones Wireless Sports Earbuds with Mic, Waterproof Earbuds Wireless Earphone Bluetooth Earbuds Stereo Compatible iOS Android for Smartphone",
+            "category": "Home Audio & Theater",
+            "store": "iTecFreely"
+          },
+          {
+            "rank": 2,
+            "score": 0.690625786781311,
+            "parent_asin": "B07DHLBVHD",
+            "title": "Wireless Earbuds with Charging Case, Bluetooth 5.0 Earphones 20Hrs Playing Time in-Ear Clear Call Stereo Sound Built-in Mic Sweatproof Auto Pairing for iPhone Samsung Android, Noise Cancelling",
+            "category": "All Electronics",
+            "store": "DUDIOS"
+          },
+          {
+            "rank": 3,
+            "score": 0.6888533234596252,
+            "parent_asin": "B0C37395NW",
+            "title": "Wireless Earbud Bluetooth 5.3 Headphones Sport Earphones in Ear 48H Playback Stereo Noise Cancelling Earbud with Dual Mic LED Display, Over-Ear Earhooks Ear Buds IP7 Waterproof Headset for Running Gym",
+            "category": "All Electronics",
+            "store": "Ordtop"
+          },
+          {
+            "rank": 4,
+            "score": 0.6878254413604736,
+            "parent_asin": "B07R9WFXFJ",
+            "title": "Wireless Ear Buds Wireless Bluetooth Headphones 48 Hours Playtime with Mics High Fidelity Sound Noise Cancelling Ear pods in-Ear Air Buds Auto Pairing Earbuds for iPhone Android Samsung",
+            "category": "Home Audio & Theater",
+            "store": "LBZJ"
+          },
+          {
+            "rank": 5,
+            "score": 0.686375081539154,
+            "parent_asin": "B07TVTGCJM",
+            "title": "True Wireless Earbuds Bluetooth 5.0 Wireless Earbuds IPX4 Waterproof TWS Stereo Headphones Built-in Mic Headset Noise Canceling Long Playtime Premium Sound with Deep Bass Earphones for Sport and Work",
+            "category": "Home Audio & Theater",
+            "store": "rokeye"
+          },
+          {
+            "rank": 6,
+            "score": 0.6859226226806641,
+            "parent_asin": "B07QKHXWWF",
+            "title": "True Wireless Earbuds-FIIL TWS Bluetooth Earbuds, Wireless Bluetooth Earbuds, HiFi Earbuds with Wireless Charging Case, 24H Playtime,Auto Pairing &Touch Control, IPX5 Waterproof Wireless Bluetooth 5.0",
+            "category": "Home Audio & Theater",
+            "store": "FIIL"
+          },
+          {
+            "rank": 7,
+            "score": 0.6858017444610596,
+            "parent_asin": "B0CCNVZ9TM",
+            "title": "Wireless Earbud Rulefiss Bluetooth 5.3 Headphones with Dual LED Digital Display 42Hrs Playtime, IP7 Super Waterproof Running Headphones with Earhooks Stereo Sound Wireless Earphones with Mic[2022 New]",
+            "category": "All Electronics",
+            "store": "Rulefiss"
+          },
+          {
+            "rank": 8,
+            "score": 0.6839340329170227,
+            "parent_asin": "B0B4D4Y444",
+            "title": "Wireless Earbud, Bluetooth 5.2 Headphones with HD Mic, Bluetooth Earphones with Deep Bass, Bluetooth Earbud in Ear Noise Cancelling, 35H Wireless Headphones IP7 Waterproof Ear Buds[2022 New] Black",
+            "category": "All Electronics",
+            "store": "DOBOPO"
+          },
+          {
+            "rank": 9,
+            "score": 0.679591178894043,
+            "parent_asin": "B08W49ZQR9",
+            "title": "Avantree HT41866 Wireless Earbuds for TV Listening (Set of 2) with Bluetooth Transmitter, Individual Volume Control, 20Hrs Neckband Headphones, Plug & Play, No Audio Delay",
+            "category": "All Electronics",
+            "store": "Avantree"
+          },
+          {
+            "rank": 10,
+            "score": 0.6792902946472168,
+            "parent_asin": "B0C4DGC9M4",
+            "title": "Wireless Earbuds Noise Cancelling 4 Mic Clear Call Bluetooth Headphones Wireless Charging Case LED Display Lightweight Stereo Earphones in Ear Buds 32H Playtime for iPhone Android Cell Phones Sport TV",
+            "category": "All Electronics",
+            "store": "Votlik"
+          }
+        ],
+        "embedding_latency_ms": 48.16,
+        "search_latency_ms": 1.574,
+        "total_latency_ms": 49.735
+      }
+    },
+    {
+      "query_id": 11,
+      "query": "Smartphones with excellent camera quality",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5356875658035278,
+            "parent_asin": "B00E0NX9EM",
+            "title": "Samsung WB800F 16.3MP CMOS Smart WiFi Digital Camera with 21x Optical Zoom, 3.0\" Touch Screen LCD and 1080p HD Video (Red)",
+            "category": "Camera & Photo",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 2,
+            "score": 0.5353230237960815,
+            "parent_asin": "B00BBFLZ4S",
+            "title": "Samsung WB800F 16.3MP CMOS Smart WiFi Digital Camera with 21x Optical Zoom, 3.0\" Touch Screen LCD and 1080p HD Video (Black)",
+            "category": "Camera & Photo",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 3,
+            "score": 0.5352838039398193,
+            "parent_asin": "B00S7Q618O",
+            "title": "MeGooDo SJCAM M10 WIFI Version Novatek 12MP 1080P Cube Mini Sports Action Camera - 1.5\" LCD 170 Degree Wide Lens Waterproof Diving HD Camcorder AV Black",
+            "category": "Camera & Photo",
+            "store": "SJCAM"
+          },
+          {
+            "rank": 4,
+            "score": 0.533191442489624,
+            "parent_asin": "B00HFUIQ40",
+            "title": "iVAPO Phone Lens, 4 in 1 (Fish Eye Lens + 2 in 1 Macro Lens and Wide Angle Lens + CPL lens) Camera Lens Kit for Smart Phones (iPhone 5s, iPhone 6s, iPhone 6s plus, Note 2 3 4), iPad (Black)",
+            "category": "Camera & Photo",
+            "store": "iVAPO"
+          },
+          {
+            "rank": 5,
+            "score": 0.530411422252655,
+            "parent_asin": "B09KXVG8YX",
+            "title": "DIHOOM Security Cameras Wireless Outdoor Home Cameras with APP for Phone|1080P|2.4GWIFI|Big Battery|Two-Way Audio|Night Vision|IP65 Waterproof",
+            "category": "Camera & Photo",
+            "store": "DIHOOM"
+          },
+          {
+            "rank": 6,
+            "score": 0.524346113204956,
+            "parent_asin": "B074F2RYGS",
+            "title": "Q-See QM9702B-2 High-Resolution 900TVL Weatherproof Cameras with 100-Feet Night Vision, 2 Pack (Black)",
+            "category": "Camera & Photo",
+            "store": "Q-See"
+          },
+          {
+            "rank": 7,
+            "score": 0.5192360877990723,
+            "parent_asin": "B0131QW8FE",
+            "title": "Foscam C2 HD 1080P WiFi Security IP Camera with iOS/Android App, Super Wide 120° Viewing Angle, Night Vision Up to 26ft, PIR Motion Detection, and More (White)",
+            "category": "Camera & Photo",
+            "store": "FOSCAM"
+          },
+          {
+            "rank": 8,
+            "score": 0.5151175856590271,
+            "parent_asin": "B09H3GZGFK",
+            "title": "Iseason Camcorders, Body Camera, Body cam, 1290×1080HD ,32G Memory, Body Worn Camera, Portable Body Camera with Audio Recording Wearable,Night Vision and 130° Wide Angle,Waterproof IP64,",
+            "category": "Cell Phones & Accessories",
+            "store": "Iseason"
+          },
+          {
+            "rank": 9,
+            "score": 0.5113625526428223,
+            "parent_asin": "B0BMP5DHH9",
+            "title": "JUSCAR 4K UHD WiFi 1600p Dash Camera for Cars, Cam Front Recorder with App, 24H Parking Mode, G-Sensor, Night Vision, Loop Recording, Free 64GB SD Card",
+            "category": "Cell Phones & Accessories",
+            "store": "Juscar"
+          },
+          {
+            "rank": 10,
+            "score": 0.511323869228363,
+            "parent_asin": "B0BZHQCP44",
+            "title": "Digital Camera,4k 48 MP Mini Kid Camera,Video Camera 2.7inch Digital Zoom,Pocket Camera for Beginners",
+            "category": "Camera & Photo",
+            "store": "ZOLAMENTE"
+          }
+        ],
+        "embedding_latency_ms": 30.186,
+        "search_latency_ms": 0.907,
+        "total_latency_ms": 31.093
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5935549139976501,
+            "parent_asin": "B0011ZK6ZM",
+            "title": "Fujifilm FinePix S Series S1000fd 10.0 MP Digital Camera - Black",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 2,
+            "score": 0.5882660746574402,
+            "parent_asin": "B006HK1QAA",
+            "title": "FujiFilm FinePix S3280 14MP Digital Camera",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 3,
+            "score": 0.5852369070053101,
+            "parent_asin": "B0BGYRJB64",
+            "title": "Panasonic LUMIX G95D 20.3 Megapixel Mirrorless Camera, 12-60mm F3.5-5.6 Micro Four Thirds Lens, 5-Axis Dual I.S. 2, 4K 24p 30p Video, Pre-Installed V-Log L, 3” OLED Touchscreen - DC-G95DMK(Black)",
+            "category": "Camera & Photo",
+            "store": "Panasonic"
+          },
+          {
+            "rank": 4,
+            "score": 0.5848153233528137,
+            "parent_asin": "B001R23JNU",
+            "title": "Fujifilm FinePix Z33WP 10MP Waterproof Digital Camera with 3x Optical Zoom (Pink)",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 5,
+            "score": 0.5826496481895447,
+            "parent_asin": "B003ZHV70C",
+            "title": "Fujifilm FinePix J40 12.2 MP Digital Camera with 3x Optical Zoom and 3-Inch LCD (Includes 2 GB SD Memory Card)",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 6,
+            "score": 0.580450177192688,
+            "parent_asin": "B006T7QSV8",
+            "title": "Fujifilm FinePix F660EXR Digital Camera",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 7,
+            "score": 0.5787389278411865,
+            "parent_asin": "B004HO58MU",
+            "title": "Fujifilm FinePix XP30 14 MP Waterproof Digital Camera with Fujinon 5x Optical Zoom Lens and GPS Geo-Tagging Function (Black)",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 8,
+            "score": 0.5762119889259338,
+            "parent_asin": "B00BBFLZ4S",
+            "title": "Samsung WB800F 16.3MP CMOS Smart WiFi Digital Camera with 21x Optical Zoom, 3.0\" Touch Screen LCD and 1080p HD Video (Black)",
+            "category": "Camera & Photo",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 9,
+            "score": 0.5758391618728638,
+            "parent_asin": "B0012Y1TR6",
+            "title": "Sony Cybershot DSCW150/B 8.1MP Digital Camera with 5x Optical Zoom with Super Steady Shot (Black)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 10,
+            "score": 0.5756378173828125,
+            "parent_asin": "B0C4KYHFP7",
+            "title": "HUPEJOS V7 360° 2K Dash Cam,4 Channel Camera FHD 1080P*4 Front,Left, Right, and Waterproof Rear with WiFi,1440P Front+Inside 1080P*2 Dash Camera for Car,Night Vision, Free 64GB Card,24Hrs Parking Mode",
+            "category": "Cell Phones & Accessories",
+            "store": "HUPEJOS"
+          }
+        ],
+        "embedding_latency_ms": 47.868,
+        "search_latency_ms": 1.523,
+        "total_latency_ms": 49.391
+      }
+    },
+    {
+      "query_id": 12,
+      "query": "Budget smartphones with large storage",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.4674311876296997,
+            "parent_asin": "B0BGX8NGFD",
+            "title": "ySky Portable External Hard Drive for iPhone iPad MacBook Computer,1TB Photo Stick USB Storage Device for Memory Extension of iOS & USB C Android Phones& Windows PC【MFi Certified,ONE-Touch Backup】",
+            "category": "Computers",
+            "store": "ySky"
+          },
+          {
+            "rank": 2,
+            "score": 0.4587072432041168,
+            "parent_asin": "B09XWX3S8T",
+            "title": "256GB Apple MFi Certified iPhone-Photo-Stick, 3 in 1 USB3.0 iOS-Flash-Drive, Photo-Stick-for-iPhone, iPhoto Memory-Stick Thumb Drives for iPhone Backup Memory Stick for iPhone, iPad, Type-C Phone, PC",
+            "category": "Computers",
+            "store": "JSL JDTDC"
+          },
+          {
+            "rank": 3,
+            "score": 0.4533035159111023,
+            "parent_asin": "B0BXPDBKSW",
+            "title": "MFi Certified 256GB Flash Drives 3.0 High Speed 3ni1 USB Stick External Storage Compatible for iPhone/PC/iPad/Android/More Devices for Photos and Videos Transfer Storage Backup(Grey)",
+            "category": "Computers",
+            "store": "Vackiit"
+          },
+          {
+            "rank": 4,
+            "score": 0.4510064721107483,
+            "parent_asin": "B07WJ8X5GS",
+            "title": "JIAHCN iFlash USB Drive for iPhone iPad 128GB USB Flash Drive for iPhone The Photo Stick for iPhone X XR XS MAX 6 7 8 Plus External Storage Drive for iPhone iPad Android PC Memory Stick 128GB Glod",
+            "category": "Computers",
+            "store": "JIAHCN"
+          },
+          {
+            "rank": 5,
+            "score": 0.44864287972450256,
+            "parent_asin": "B09QHNQY48",
+            "title": "USB Flash Drive 1TB USB C Thumb Drive Memory Sticks 1TB Photo Stick for Android Phone Flash Drive Compatible Type C Phone iPad Pro MacBook USB C Computer Pink 1TB STG…",
+            "category": "Computers",
+            "store": "DEZOBYTE"
+          },
+          {
+            "rank": 6,
+            "score": 0.4477098286151886,
+            "parent_asin": "B08Y1JQZBZ",
+            "title": "5 Pack 10FT USB Type C Cable, TPE Fast USB C Charging Power Data Sync Cord Phone Charger for Samsung Galaxy A10e A11 A20 A21 A51 A50 A71 A01 S10 S21 S20 FE Note 20, Moto G G7 G6 Z4, LG K51 Stylo 4 5 6",
+            "category": "Industrial & Scientific",
+            "store": "CredDeal"
+          },
+          {
+            "rank": 7,
+            "score": 0.4469616413116455,
+            "parent_asin": "B0BBZKYRH8",
+            "title": "SAMSUNG Galaxy Z Flip 4 Cell Phone, Factory Unlocked Android Smartphone, 128GB, Flex Mode, Hands Free Camera, Compact, Foldable Design, Informative Cover Screen, US Version, Pink Gold",
+            "category": "Cell Phones & Accessories",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 8,
+            "score": 0.4455506205558777,
+            "parent_asin": "B0C7Q3X76Q",
+            "title": "Aioneus USB A to Type C Charger Cable 10ft 3Pack, Long USB C Fast Charging Cord Braided for Samsung Galaxy S22 S21 S20 S10 S9 A03s A12 A13 A20 A21 A32 A42 A50 A51 A53 A71 S10e A10e, Moto G7 G6, LG",
+            "category": "Cell Phones & Accessories",
+            "store": "Aioneus"
+          },
+          {
+            "rank": 9,
+            "score": 0.44327500462532043,
+            "parent_asin": "B07DW33DNN",
+            "title": "SAMSUNG Duo Plus 256GB - 400MB/s USB 3.1 Flash Drive (MUF-256DB/AM), Black/Sliver",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 10,
+            "score": 0.4429977834224701,
+            "parent_asin": "B008NCA73C",
+            "title": "Kingston Samsung Galazy S2 Cell Phone Memory Card 32GB microSDHC Memory Card with SD Adapter",
+            "category": "Cell Phones & Accessories",
+            "store": "Transcend"
+          }
+        ],
+        "embedding_latency_ms": 27.35,
+        "search_latency_ms": 0.875,
+        "total_latency_ms": 28.225
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5511473417282104,
+            "parent_asin": "B01HFD0XWE",
+            "title": "Samsung SM-G930UZKAXAA S7 Galaxy Smartphone Unlocked-32Gb, Water-resistant up to 5 Feet, US Warranty",
+            "category": "Cell Phones & Accessories",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 2,
+            "score": 0.5408749580383301,
+            "parent_asin": "B00GSPW478",
+            "title": "HP Slate S 7-3400US 7-Inch 16 GB Tablet (free T-Mobile 4G)",
+            "category": "Computers",
+            "store": "HP"
+          },
+          {
+            "rank": 3,
+            "score": 0.5401995778083801,
+            "parent_asin": "B00IXOOBWI",
+            "title": "32GB Samsung MicroSD HC MicroSDHC Class 10 Memory Card 32G Plus (32 Gigabyte) for Samsung S5 with SoCal Trade, Inc. MicroSD & SD USB Card Reader",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 4,
+            "score": 0.5400844216346741,
+            "parent_asin": "B09WNDX963",
+            "title": "Gigastone 512GB Micro SD Card, 4K Video Pro, GoPro, Surveillance, Security Camera, Action Camera, Drone, 100MB/s MicoSDXC Memory Card UHS-I V30 Class 10",
+            "category": "Computers",
+            "store": "Gigastone"
+          },
+          {
+            "rank": 5,
+            "score": 0.5383358597755432,
+            "parent_asin": "9966695001",
+            "title": "Professional Kingston MicroSDHC 32GB (32 Gigabyte) Card for Alcatel One Touch (OT) Pop Smartphone with custom formatting and Standard SD Adapter. (SDHC Class 4 Certified)",
+            "category": "Computers",
+            "store": "Kingston"
+          },
+          {
+            "rank": 6,
+            "score": 0.5374076962471008,
+            "parent_asin": "B0BSMX2BSB",
+            "title": "HP 256GB x5600c USB 3.2 Gen 1 Type-C Dual Flash Drive for Android Devices and Computers - External Mobile Storage for Photos, Videos, and More",
+            "category": "Computers",
+            "store": "HP"
+          },
+          {
+            "rank": 7,
+            "score": 0.5372883081436157,
+            "parent_asin": "B01273K15G",
+            "title": "Samsung Pro Plus 64GB Class 10 U3 UHS-1 SDXC Memory Card for Digital Camera, DSLR, Camcorder, Laptop, Up to 95MB/s Read, Up to 90MB/s Write Speed",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 8,
+            "score": 0.5354704856872559,
+            "parent_asin": "B07K758B4F",
+            "title": "Kootion Dual Flash Drive 128GB USB-C/Type-C/USB3.1 + USB 3.0 OTG Jump Drive for USB C Smartphones, Samsung Galaxy S9, Note9, S8, S8 Plus, LG G6, Google Pixel XL, Tablets and New MacBook, Red",
+            "category": "Computers",
+            "store": "KOOTION"
+          },
+          {
+            "rank": 9,
+            "score": 0.5348724126815796,
+            "parent_asin": "B07ZDGPC2J",
+            "title": "SAMSUNG Galaxy A20s, A207M, 32GB, GSM, Unlocked Phone, Dual-SIM, Blue",
+            "category": "Cell Phones & Accessories",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 10,
+            "score": 0.5348337888717651,
+            "parent_asin": "B07KLXX29N",
+            "title": "Samsung Galaxy Note 9, 512GB, Ocean Blue - Verizon (Renewed)",
+            "category": "Cell Phones & Accessories",
+            "store": "Amazon Renewed"
+          }
+        ],
+        "embedding_latency_ms": 46.994,
+        "search_latency_ms": 1.55,
+        "total_latency_ms": 48.543
+      }
+    },
+    {
+      "query_id": 13,
+      "query": "Tablets suitable for online classes",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.463752418756485,
+            "parent_asin": "B08RYHX61W",
+            "title": "GZ GZHISY Portable iPad Stand Holder, Adjustable Foldable Tablet Stands Holder for Desk Compatible with Microsoft Surface Series Tablets, iPad Pro 11/12.9, Mini Air 2/3/4, Kindle Fire, 4-12.9\"-Siliver",
+            "category": "Computers",
+            "store": "GZ GZHISY"
+          },
+          {
+            "rank": 2,
+            "score": 0.46232926845550537,
+            "parent_asin": "B078MN3M5P",
+            "title": "HUION Inspiroy H430P OSU Graphic Tablets Student Drawing Tablet with Glove and 4 Express Keys, Battery-Free Stylus, Compatible with Mac, PC or Android Mobile",
+            "category": "All Electronics",
+            "store": "HUION"
+          },
+          {
+            "rank": 3,
+            "score": 0.4412176012992859,
+            "parent_asin": "B07XYN3HDX",
+            "title": "UGEE Graphics Drawing Tablet, M708 V2 10x6 Inch Ultra Thin Large Graphics Drawing Tablets Art Pad with 8 Hot Keys 8192 Level Battery-Free Stylus for Win/Mac/Android, Creation Sketch, Online Teaching",
+            "category": "All Electronics",
+            "store": "UGEE"
+          },
+          {
+            "rank": 4,
+            "score": 0.43335726857185364,
+            "parent_asin": "B0BZSCKHK6",
+            "title": "LCD Writing Tablet, Electronic Writing Drawing Colorful Screen Magnetic Doodle Board, EooCoo 15\" Handwriting Drawing Tablet Gifts for 3 4 5 6 7 Years Old Kids and Adults at Home, School, Office, Blue",
+            "category": "Office Products",
+            "store": "EooCoo"
+          },
+          {
+            "rank": 5,
+            "score": 0.4237508475780487,
+            "parent_asin": "B07KYJDSWN",
+            "title": "Lamicall Gooseneck Tablet Holder, Tablet Mount : Flexible Arm Tablet Stand Compatible with iPad Mini, Pro, Air, Switch, Galaxy Tabs, More 4.7-10.5” Devices - Black",
+            "category": "Computers",
+            "store": "Lamicall"
+          },
+          {
+            "rank": 6,
+            "score": 0.4228782653808594,
+            "parent_asin": "B0B7159W8R",
+            "title": "2 Pack LCD Writing Tablet for Kids, Electronic Writing Pad,8.5 inche Colorful Doodle Board Drawing, Handwriting Boogie Tablet for Toddler Learning Toys Gift for 3 4 5 6 Years Old Boy Girl",
+            "category": "All Electronics",
+            "store": "AYIYAKE"
+          },
+          {
+            "rank": 7,
+            "score": 0.4219512343406677,
+            "parent_asin": "B07XYW29D4",
+            "title": "HUION Inspiroy Ink H320M Drawing Tablet, Dual-Purpose LCD Writing Tablet 8192 Pen Pressure Battery-Free Stylus Tilt Function Android Supported with Sleeve Bag (Quartz Black)",
+            "category": "All Electronics",
+            "store": "HUION"
+          },
+          {
+            "rank": 8,
+            "score": 0.41921016573905945,
+            "parent_asin": "B01CDIO4PS",
+            "title": "Sturdy Aluminum Arm Tablet Stand, Kasonic Hands Free Desk Holder 360 Swivel Foldable Easy-lock Padded Telescopic Rack Mount for iPad Air Mini, Samsung galaxy,Android All 7-10in Tab",
+            "category": "Cell Phones & Accessories",
+            "store": "Kasonic"
+          },
+          {
+            "rank": 9,
+            "score": 0.41784432530403137,
+            "parent_asin": "B0B4V9XTH7",
+            "title": "Kids Tablet 10.1 '' Android Toddler Tablet 2GB 32GB Tablet for Kids APP Preinstalled & Parent Control Kids Learning Education Tablet WiFi Camera,Netflix YouTube Hands-Free Watching(2022 Release),Blue",
+            "category": "Computers",
+            "store": "okulaku"
+          },
+          {
+            "rank": 10,
+            "score": 0.4161069095134735,
+            "parent_asin": "B072R2LGS1",
+            "title": "Lenovo Yoga Tab ZA0H0064US Tablet, 10.1\" (Slate Black)",
+            "category": "Computers",
+            "store": "Lenovo"
+          }
+        ],
+        "embedding_latency_ms": 29.474,
+        "search_latency_ms": 0.925,
+        "total_latency_ms": 30.4
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.648110032081604,
+            "parent_asin": "B0B4V9XTH7",
+            "title": "Kids Tablet 10.1 '' Android Toddler Tablet 2GB 32GB Tablet for Kids APP Preinstalled & Parent Control Kids Learning Education Tablet WiFi Camera,Netflix YouTube Hands-Free Watching(2022 Release),Blue",
+            "category": "Computers",
+            "store": "okulaku"
+          },
+          {
+            "rank": 2,
+            "score": 0.6351646184921265,
+            "parent_asin": "B078MN3M5P",
+            "title": "HUION Inspiroy H430P OSU Graphic Tablets Student Drawing Tablet with Glove and 4 Express Keys, Battery-Free Stylus, Compatible with Mac, PC or Android Mobile",
+            "category": "All Electronics",
+            "store": "HUION"
+          },
+          {
+            "rank": 3,
+            "score": 0.6304365396499634,
+            "parent_asin": "B00HDA0ZLY",
+            "title": "Ematic EGP008BL 8.0-Inch 8GB Pro Multi-Touch Tablet with Android 4.1 Jelly Bean (Black)",
+            "category": "Computers",
+            "store": "Ematic"
+          },
+          {
+            "rank": 4,
+            "score": 0.6299754977226257,
+            "parent_asin": "B06WLGJDX5",
+            "title": "Graphics Drawing Tablets, UGEE M708 10 x 6 inch Large Active Area Drawing Tablet with 8 Hot Keys 8192 Levels Pen Graphic Tablets for Computer Digital Art Creation Sketch for Windows Mac os and Linux",
+            "category": "All Electronics",
+            "store": "UGEE"
+          },
+          {
+            "rank": 5,
+            "score": 0.6298835277557373,
+            "parent_asin": "B072R2LGS1",
+            "title": "Lenovo Yoga Tab ZA0H0064US Tablet, 10.1\" (Slate Black)",
+            "category": "Computers",
+            "store": "Lenovo"
+          },
+          {
+            "rank": 6,
+            "score": 0.6286996006965637,
+            "parent_asin": "B09WTJVH78",
+            "title": "CWOWDEFU HD 8 Inch Tablet 2023 Kids Tablet Android 11 Tabletas 8\" HD Display, 32 GB, 2.4G / 5G WiFi Tablette Touchscreen Tablet Computer, Black",
+            "category": "Computers",
+            "store": "CWOWDEFU"
+          },
+          {
+            "rank": 7,
+            "score": 0.6286165714263916,
+            "parent_asin": "B00TKFCZW2",
+            "title": "Azpen A742 7\" 8GB HD LCD Android Tablet with Office Suite",
+            "category": "Computers",
+            "store": "Azpen"
+          },
+          {
+            "rank": 8,
+            "score": 0.6280876398086548,
+            "parent_asin": "B09Y8MCF9R",
+            "title": "Drawing Tablet XPPen G640 OSU Pad Graphic Drawing Tablet 6X4 Inch Computer Digital Tablet for OSU Game-Rev A(MAX 266 RPS for Game Play) Compatible with Window/Mac",
+            "category": "All Electronics",
+            "store": "XP-PEN"
+          },
+          {
+            "rank": 9,
+            "score": 0.6264622211456299,
+            "parent_asin": "B0B7159W8R",
+            "title": "2 Pack LCD Writing Tablet for Kids, Electronic Writing Pad,8.5 inche Colorful Doodle Board Drawing, Handwriting Boogie Tablet for Toddler Learning Toys Gift for 3 4 5 6 Years Old Boy Girl",
+            "category": "All Electronics",
+            "store": "AYIYAKE"
+          },
+          {
+            "rank": 10,
+            "score": 0.6262366771697998,
+            "parent_asin": "B07NNC2H6Z",
+            "title": "HUION HS610 10x6.25 Inch Graphics Drawing Tablet with 28 Express Keys, 8192 Battery-Free Stylus, Ideal Use for Distance Education and Wed Conference",
+            "category": "All Electronics",
+            "store": "HUION"
+          }
+        ],
+        "embedding_latency_ms": 50.159,
+        "search_latency_ms": 1.666,
+        "total_latency_ms": 51.825
+      }
+    },
+    {
+      "query_id": 14,
+      "query": "Digital cameras for professional photography",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.4746192693710327,
+            "parent_asin": "B0012Y1TR6",
+            "title": "Sony Cybershot DSCW150/B 8.1MP Digital Camera with 5x Optical Zoom with Super Steady Shot (Black)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 2,
+            "score": 0.4690166115760803,
+            "parent_asin": "B0BZHQCP44",
+            "title": "Digital Camera,4k 48 MP Mini Kid Camera,Video Camera 2.7inch Digital Zoom,Pocket Camera for Beginners",
+            "category": "Camera & Photo",
+            "store": "ZOLAMENTE"
+          },
+          {
+            "rank": 3,
+            "score": 0.46395599842071533,
+            "parent_asin": "B001O9ARD6",
+            "title": "Sony Cybershot DSC-W220 12.1MP Digital Camera with 4x Optical Zoom with Super Steady Shot Image Stabilization (Silver)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 4,
+            "score": 0.4606128931045532,
+            "parent_asin": "B0012XZQDU",
+            "title": "Sony Cybershot DSCW150/R 8.1MP Digital Camera with 5x Optical Zoom with Super Steady Shot (Red)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 5,
+            "score": 0.4579353332519531,
+            "parent_asin": "B00KDN70TI",
+            "title": "Sony DSC-RX100M III Cyber-shot Digital Still Camera Bundle with 32GB Card, 2 Spare Batteries, Rapid AC/DC Charger, SD Card Reader, Case, LCD Screen Protectors, and Table top Tripod",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 6,
+            "score": 0.4558921158313751,
+            "parent_asin": "B000M4KXK6",
+            "title": "Sony Cybershot DSC-H9 8MP Digital Camera with 15x Optical Image Stabilization Zoom (Discontinued by Manufacturer)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 7,
+            "score": 0.45555418729782104,
+            "parent_asin": "B0BLZ3S8DN",
+            "title": "Digital Camera for Kids Girls Boys- 48MP Kids Camera with 32GB SD Card, Full HD 1080P Front and Rear Cameras Rechargeable Mini Camera for Students, Teens, Kids - Purple",
+            "category": "Camera & Photo",
+            "store": "spturn"
+          },
+          {
+            "rank": 8,
+            "score": 0.4480865001678467,
+            "parent_asin": "B004GTN6RK",
+            "title": "Sony Cyber-shot DSC-W230 12.1 MP Digital Camera with 4x Optical Zoom and Super Steady Shot Image Stabilization (Black)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 9,
+            "score": 0.44191449880599976,
+            "parent_asin": "B077HS5PCX",
+            "title": "Sony Cyber-shot DSC-RX1 RII Digital Still Camera",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 10,
+            "score": 0.4411182105541229,
+            "parent_asin": "B0BYZHD7NS",
+            "title": "KODAK Mini Shot 2 Retro 4PASS 2-in-1 Instant Digital Camera and Photo Printer (2.1x3.4 inches) + 68 Sheets Bundle, White",
+            "category": "Camera & Photo",
+            "store": "KODAK"
+          }
+        ],
+        "embedding_latency_ms": 30.074,
+        "search_latency_ms": 0.979,
+        "total_latency_ms": 31.053
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6364909410476685,
+            "parent_asin": "B0012Y1TR6",
+            "title": "Sony Cybershot DSCW150/B 8.1MP Digital Camera with 5x Optical Zoom with Super Steady Shot (Black)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 2,
+            "score": 0.6305017471313477,
+            "parent_asin": "B0011ZK6ZM",
+            "title": "Fujifilm FinePix S Series S1000fd 10.0 MP Digital Camera - Black",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 3,
+            "score": 0.6295346021652222,
+            "parent_asin": "B001O9ARD6",
+            "title": "Sony Cybershot DSC-W220 12.1MP Digital Camera with 4x Optical Zoom with Super Steady Shot Image Stabilization (Silver)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 4,
+            "score": 0.6285302042961121,
+            "parent_asin": "B016X17MBY",
+            "title": "Sony Cyber-Shot DSC-H300 Digital Camera with 32GB Card + Batteries & Charger + Case + Tripod Kit",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 5,
+            "score": 0.6273465156555176,
+            "parent_asin": "B000M4KXK6",
+            "title": "Sony Cybershot DSC-H9 8MP Digital Camera with 15x Optical Image Stabilization Zoom (Discontinued by Manufacturer)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          },
+          {
+            "rank": 6,
+            "score": 0.6264501214027405,
+            "parent_asin": "B006HK1QAA",
+            "title": "FujiFilm FinePix S3280 14MP Digital Camera",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 7,
+            "score": 0.6255202293395996,
+            "parent_asin": "B016CLPPFA",
+            "title": "Canon PowerShot G9 X Digital Camera with 3x Optical Zoom, Built-in Wi-Fi and 3 inch LCD touch panel (Silver)",
+            "category": "Camera & Photo",
+            "store": "Canon"
+          },
+          {
+            "rank": 8,
+            "score": 0.6253342628479004,
+            "parent_asin": "B003ZHV70C",
+            "title": "Fujifilm FinePix J40 12.2 MP Digital Camera with 3x Optical Zoom and 3-Inch LCD (Includes 2 GB SD Memory Card)",
+            "category": "Camera & Photo",
+            "store": "Fujifilm"
+          },
+          {
+            "rank": 9,
+            "score": 0.6245124340057373,
+            "parent_asin": "B00AR5FJNQ",
+            "title": "Nikon COOLPIX S4200 16.0 MP Digital Camera (Red)",
+            "category": "Camera & Photo",
+            "store": "Nikon"
+          },
+          {
+            "rank": 10,
+            "score": 0.6227712631225586,
+            "parent_asin": "B004GTN6RK",
+            "title": "Sony Cyber-shot DSC-W230 12.1 MP Digital Camera with 4x Optical Zoom and Super Steady Shot Image Stabilization (Black)",
+            "category": "Camera & Photo",
+            "store": "Sony"
+          }
+        ],
+        "embedding_latency_ms": 47.776,
+        "search_latency_ms": 1.494,
+        "total_latency_ms": 49.27
+      }
+    },
+    {
+      "query_id": 15,
+      "query": "4K monitors for gaming",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5117497444152832,
+            "parent_asin": "B01N4ENDXR",
+            "title": "ASUS ROG Swift PG278QR 27” G-SYNC Gaming Monitor 165Hz 1440p 1ms with Eye Care DisplayPort HDMI USB",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 2,
+            "score": 0.49973422288894653,
+            "parent_asin": "B01M1LERDU",
+            "title": "Fusion4k DisplayPort Cable 1.3 - Professional Series Gaming Monitor DP Cable (10 Feet)",
+            "category": "Computers",
+            "store": "Fusion4k"
+          },
+          {
+            "rank": 3,
+            "score": 0.492628812789917,
+            "parent_asin": "B075RTTFDJ",
+            "title": "Plugable Thunderbolt 3 to Dual HDMI 2.0 Display Adapter for MacBook Pro Systems (2019 8 7), and Dell XPS. Project or Stream to Up to 2X 4K 60Hz Monitors (Thunderbolt 3 Certified)",
+            "category": "Computers",
+            "store": "Plugable"
+          },
+          {
+            "rank": 4,
+            "score": 0.48789575695991516,
+            "parent_asin": "B08LVDSW88",
+            "title": "HDMI to DisplayPort Adapter 4K 60Hz, Koopman HDMI to DP Converter Cable, Active HDMI 2.0 to Display Port Connector for Xbox PS4, Supports 1080P 144Hz Video Output",
+            "category": "All Electronics",
+            "store": "NerdEthos"
+          },
+          {
+            "rank": 5,
+            "score": 0.47647860646247864,
+            "parent_asin": "B07S5GWSZL",
+            "title": "MSI FHD non-Glare with Narrow Bezel 165Hz 1ms Height Adjustment AMD FreeSync HDMI/DP 1920 x 1080 27” Gaming Monitor (Optix MAG271R),Black",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 6,
+            "score": 0.4754514992237091,
+            "parent_asin": "B07TY37YG9",
+            "title": "MSI Non-Glare Narrow Bezel Screen 16: 9 Aspect Ratio 2560 X 1440 (QHD) 144Hz Refresh Rate 1ms 2K Resolution 32\" Freesync Curved Gaming Monitor (OPTIX MAG322CQRV), Black",
+            "category": "Computers",
+            "store": "MSI"
+          },
+          {
+            "rank": 7,
+            "score": 0.471809983253479,
+            "parent_asin": "B089NJ24WZ",
+            "title": "GIGABYTE G27QC 27\" 165Hz 1440P Curved Gaming Monitor, 2560 x 1440 VA 1500R Display, 1ms (MPRT) Response Time, 92% DCI-P3, HDR Ready, FreeSync Premium, 1x Display Port 1.4",
+            "category": "Computers",
+            "store": "Gigabyte"
+          },
+          {
+            "rank": 8,
+            "score": 0.4711601734161377,
+            "parent_asin": "B01H5KKVLK",
+            "title": "BenQ Zowie 27 inch 144Hz Esports Gaming Monitor, 1080p, 1ms Response Time, Black Equalizer, Color Vibrance, S-Switch, Height Adjustable (XL2720)",
+            "category": "Computers",
+            "store": "BenQ"
+          },
+          {
+            "rank": 9,
+            "score": 0.4686732888221741,
+            "parent_asin": "B0B4HZ5GWQ",
+            "title": "Fiodio 30in Curved Gaming Monitor 100Hz, Full HD 21:9 Ultrawide PC Computer Monitor Built-in Speakers, 2560 * 1080P HDMI DP Ports, VESA Wall Mount Ready 75 x 75mm (DP Cable Included)",
+            "category": "Computers",
+            "store": "Fiodio"
+          },
+          {
+            "rank": 10,
+            "score": 0.4636376202106476,
+            "parent_asin": "B095LCZKVR",
+            "title": "ASUS TUF Gaming 32\" 1440P HDR Curved Monitor (VG32VQ) - QHD (2560 x 1440), 144Hz, 1ms, Extreme Low Motion Blur, Speaker, Adaptive-Sync, FreeSync Premium, VESA Mountable, DisplayPort, HDMI",
+            "category": "Computers",
+            "store": "ASUS"
+          }
+        ],
+        "embedding_latency_ms": 28.751,
+        "search_latency_ms": 0.857,
+        "total_latency_ms": 29.608
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.622810423374176,
+            "parent_asin": "B01N4ENDXR",
+            "title": "ASUS ROG Swift PG278QR 27” G-SYNC Gaming Monitor 165Hz 1440p 1ms with Eye Care DisplayPort HDMI USB",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 2,
+            "score": 0.6219125390052795,
+            "parent_asin": "B07HGK5S9Z",
+            "title": "Viotek GN24CW 24-Inch Curved Gaming Monitor with Speakers, 1080P 144Hz Bezel-Less Samsung VA Panel, 2 x HDMI DisplayPort FreeSync – VESA (White)",
+            "category": "Computers",
+            "store": "Viotek"
+          },
+          {
+            "rank": 3,
+            "score": 0.6192035675048828,
+            "parent_asin": "B01M1LERDU",
+            "title": "Fusion4k DisplayPort Cable 1.3 - Professional Series Gaming Monitor DP Cable (10 Feet)",
+            "category": "Computers",
+            "store": "Fusion4k"
+          },
+          {
+            "rank": 4,
+            "score": 0.6190100908279419,
+            "parent_asin": "B08C77GMR7",
+            "title": "JSAUX 4K@60Hz DisplayPort to HDMI Cable 10FT, Display Port to HDMI 2.0/ DP to HDMI Uni-Directional UHD Support 4K@60Hz, 1080P@144Hz, Eyefinity Multi-Display for TV, Monitor, Display -Red",
+            "category": "Computers",
+            "store": "JSAUX"
+          },
+          {
+            "rank": 5,
+            "score": 0.6122153997421265,
+            "parent_asin": "B095LCZKVR",
+            "title": "ASUS TUF Gaming 32\" 1440P HDR Curved Monitor (VG32VQ) - QHD (2560 x 1440), 144Hz, 1ms, Extreme Low Motion Blur, Speaker, Adaptive-Sync, FreeSync Premium, VESA Mountable, DisplayPort, HDMI",
+            "category": "Computers",
+            "store": "ASUS"
+          },
+          {
+            "rank": 6,
+            "score": 0.6099454164505005,
+            "parent_asin": "B01H5KKVLK",
+            "title": "BenQ Zowie 27 inch 144Hz Esports Gaming Monitor, 1080p, 1ms Response Time, Black Equalizer, Color Vibrance, S-Switch, Height Adjustable (XL2720)",
+            "category": "Computers",
+            "store": "BenQ"
+          },
+          {
+            "rank": 7,
+            "score": 0.6088762879371643,
+            "parent_asin": "B08LVDSW88",
+            "title": "HDMI to DisplayPort Adapter 4K 60Hz, Koopman HDMI to DP Converter Cable, Active HDMI 2.0 to Display Port Connector for Xbox PS4, Supports 1080P 144Hz Video Output",
+            "category": "All Electronics",
+            "store": "NerdEthos"
+          },
+          {
+            "rank": 8,
+            "score": 0.6084712147712708,
+            "parent_asin": "B0BPKYYL89",
+            "title": "SAMSUNG UR59 Series 32-Inch ViewFinity 4K UHD (3840x2160) Curved Monitor, HDMI, DisplayPort, 3-Sided Border-Less, Eye Saver Mode (LU32R591CWNXZA), White",
+            "category": "Computers",
+            "store": "SAMSUNG"
+          },
+          {
+            "rank": 9,
+            "score": 0.6064152717590332,
+            "parent_asin": "B0BNX77MFL",
+            "title": "WJESOG HDMI to Displayport Adapter 4K@60Hz，HDMI 2.0 Male to DP 1.2 Female Converter for Xbox One/PS4/PS5/NS Compatible with VESA Dual-Mode DisplayPort 1.2",
+            "category": "All Electronics",
+            "store": "WJESOG"
+          },
+          {
+            "rank": 10,
+            "score": 0.6060986518859863,
+            "parent_asin": "B07N298QMJ",
+            "title": "Monoprice 35 Inch Curved Zero-G UWQHD Gaming Monitor | with AUO Glass Panel, AMD FreeSync Technology, 3440x1440p @ 100Hz, HDMI and DisplayPort, VESA 100x100",
+            "category": "Computers",
+            "store": "Monoprice"
+          }
+        ],
+        "embedding_latency_ms": 51.227,
+        "search_latency_ms": 1.637,
+        "total_latency_ms": 52.865
+      }
+    },
+    {
+      "query_id": 16,
+      "query": "Mechanical keyboards for programmers",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5746781826019287,
+            "parent_asin": "B09WZZ8SNT",
+            "title": "Keychron Q2 Custom Mechanical Keyboard Full Aluminum Wired Barebone Version, QMK/VIA Programmable Macro, Compatible with Mac Windows Linux, Hot-Swappable 65% Layout, Double-Gasket DIY Kit - Black",
+            "category": "Computers",
+            "store": "Keychron"
+          },
+          {
+            "rank": 2,
+            "score": 0.5371875762939453,
+            "parent_asin": "B0BFQFFMBN",
+            "title": "JOMKIZ PBT Keycaps,135 Keys Mecha Dye Sublimation Cherry Profile Keycaps with 7U Clear Spacebar Japanese Keycap Set for Cherry MX Switches US Layout Mechanical Keyboards",
+            "category": "Computers",
+            "store": "JOMKIZ"
+          },
+          {
+            "rank": 3,
+            "score": 0.5321264863014221,
+            "parent_asin": "B09TT67YM6",
+            "title": "GUAZI STORE 83-Key Mechanical Keyboard dot Retro Typewriter Mechanical Keyboard Wireless Bluetooth Keyboard, Keyboard Gaming Mechanical,Anti-ghosting Blue Switch Mechanical Keyboard (Wood Color)",
+            "category": "Unknown",
+            "store": "GUAZI STORE"
+          },
+          {
+            "rank": 4,
+            "score": 0.5224496126174927,
+            "parent_asin": "B081B4CDHR",
+            "title": "SurnQiee Large Print Computer Keyboard, Wired USB Visually Impaired Keyboard, High Contrast Black and Yellow Keys Makes Typing Easy, Perfect for Seniors and Those Just Learning to Type",
+            "category": "Computers",
+            "store": "SurnQiee"
+          },
+          {
+            "rank": 5,
+            "score": 0.5135470032691956,
+            "parent_asin": "B071W16NVZ",
+            "title": "VELOCIFIRE Tenkeyless Mechanical Keyboard Mini, 78-Key Compact Ergonomic, Outemu Brown Switches Backlit and Double-Shot ABS Keycaps for Copywriter, Typist and Programmer",
+            "category": "Computers",
+            "store": "VELOCIFIRE"
+          },
+          {
+            "rank": 6,
+            "score": 0.5043535828590393,
+            "parent_asin": "B01N5GYE3Z",
+            "title": "Mechanical Keyboard, LinDon-Tech Wired Mechanical Keyboard Brown Switches White Backlight with Retro Vintage Style Keycaps 68 Keys",
+            "category": "Computers",
+            "store": "LinDon-Tech"
+          },
+          {
+            "rank": 7,
+            "score": 0.5030789971351624,
+            "parent_asin": "B019HXIXPY",
+            "title": "KUL ES-87 Tenkeyless Mechanical Keyboard (Cherry MX Clear)",
+            "category": "Computers",
+            "store": "Keyed Up Labs"
+          },
+          {
+            "rank": 8,
+            "score": 0.4976055920124054,
+            "parent_asin": "B00K73IE1C",
+            "title": "Rosewill Mechanical Keyboard Rubber O-Rings, Switch Sound Dampener Compatible w/Cherry MX and Kailh Switches, 120 pcs - RO-100T, O Ring",
+            "category": "Computers",
+            "store": "Rosewill"
+          },
+          {
+            "rank": 9,
+            "score": 0.4928552210330963,
+            "parent_asin": "B09SP6R29Z",
+            "title": "X9 Performance Large Print Keyboard and Mouse Combo - Easy to See Lighted Big Print Letters - USB Wired Backlit Keyboard and Mouse - Light Up Key Keyboard for Elderly, Low Vision, Visually Impaired",
+            "category": "All Electronics",
+            "store": "X9 Performance"
+          },
+          {
+            "rank": 10,
+            "score": 0.4914562702178955,
+            "parent_asin": "B07TG78HNQ",
+            "title": "Macally USB Mac Wired Keyboard - Unibody Aluminum Frame with 107 Round Keys, 21 Shortcuts, and Numeric Keypad - Enhance your Workspace and Type Comfortably - Slim USB Keyboard for Mac | iMac | Macbook",
+            "category": "Computers",
+            "store": "Macally"
+          }
+        ],
+        "embedding_latency_ms": 30.326,
+        "search_latency_ms": 1.002,
+        "total_latency_ms": 31.328
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.63140869140625,
+            "parent_asin": "B09WZZ8SNT",
+            "title": "Keychron Q2 Custom Mechanical Keyboard Full Aluminum Wired Barebone Version, QMK/VIA Programmable Macro, Compatible with Mac Windows Linux, Hot-Swappable 65% Layout, Double-Gasket DIY Kit - Black",
+            "category": "Computers",
+            "store": "Keychron"
+          },
+          {
+            "rank": 2,
+            "score": 0.6184682250022888,
+            "parent_asin": "B01N5GYE3Z",
+            "title": "Mechanical Keyboard, LinDon-Tech Wired Mechanical Keyboard Brown Switches White Backlight with Retro Vintage Style Keycaps 68 Keys",
+            "category": "Computers",
+            "store": "LinDon-Tech"
+          },
+          {
+            "rank": 3,
+            "score": 0.6169663071632385,
+            "parent_asin": "B00USLL6FO",
+            "title": "SMALLElectric 104-Key Illuminated Mechanical Keyboard with White LED Backlighting",
+            "category": "Unknown",
+            "store": "WASD Keyboards"
+          },
+          {
+            "rank": 4,
+            "score": 0.6151420474052429,
+            "parent_asin": "B09Y8J6R2R",
+            "title": "MOTOSPEED 60% Mechanical Keyboard Portable 61 Keys RGB LED Backlit Type-C USB Wired Office/Gaming Keyboard for Mac, Android, Windows（Blue Switch）",
+            "category": "Computers",
+            "store": "MOTOSPEED"
+          },
+          {
+            "rank": 5,
+            "score": 0.6138068437576294,
+            "parent_asin": "B07DDHQ6N6",
+            "title": "G.SKILL RIPJAWS KM780R RGB On-the-Fly Macro Mechanical Gaming Keyboard, Cherry MX Blue",
+            "category": "Computers",
+            "store": "G.Skill"
+          },
+          {
+            "rank": 6,
+            "score": 0.6091256141662598,
+            "parent_asin": "B076XVQYNN",
+            "title": "iKBC CD108 Mechanical Keyboard with Cherry MX Brown Switch for Windows and Mac, Full Size Wired Computer Keyboards with PBT OEM Profile Keycaps for Desktop and Laptop, 108-Key, Black Color, ANSI/US",
+            "category": "Computers",
+            "store": "ikbc"
+          },
+          {
+            "rank": 7,
+            "score": 0.6084029674530029,
+            "parent_asin": "B071W16NVZ",
+            "title": "VELOCIFIRE Tenkeyless Mechanical Keyboard Mini, 78-Key Compact Ergonomic, Outemu Brown Switches Backlit and Double-Shot ABS Keycaps for Copywriter, Typist and Programmer",
+            "category": "Computers",
+            "store": "VELOCIFIRE"
+          },
+          {
+            "rank": 8,
+            "score": 0.6063629388809204,
+            "parent_asin": "B09TT67YM6",
+            "title": "GUAZI STORE 83-Key Mechanical Keyboard dot Retro Typewriter Mechanical Keyboard Wireless Bluetooth Keyboard, Keyboard Gaming Mechanical,Anti-ghosting Blue Switch Mechanical Keyboard (Wood Color)",
+            "category": "Unknown",
+            "store": "GUAZI STORE"
+          },
+          {
+            "rank": 9,
+            "score": 0.6049350500106812,
+            "parent_asin": "B087QF81LK",
+            "title": "MOTOSPEED K23 Mechanical Numeric Keypad Blue Switch Wired 21 Keys Mini Numpad Portable Keypad Backlight Gaming Keypad Extended Layout for Cashier",
+            "category": "Computers",
+            "store": "MOTOSPEED"
+          },
+          {
+            "rank": 10,
+            "score": 0.6034727692604065,
+            "parent_asin": "B0C58HFYQR",
+            "title": "Meidosa Wired Computer Keyboard, Dark Blue Typewriter Keyboards, Round Key Full Size Keyboard, Plug and Play USB Keyboard for PC, Laptop, Desktop, Windows",
+            "category": "Computers",
+            "store": "Meidosa"
+          }
+        ],
+        "embedding_latency_ms": 48.831,
+        "search_latency_ms": 1.533,
+        "total_latency_ms": 50.365
+      }
+    },
+    {
+      "query_id": 17,
+      "query": "Wireless mouse for office work",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.5771291255950928,
+            "parent_asin": "B087LQVH4Y",
+            "title": "WisFox Wireless Computer Mouse, 2.4G Wireless Ergonomic Mouse Portable Cordless Optical Mice for Laptop PC with USB Receiver, 3 Adjustable DPI Levels, 6 Buttons for Work, Study, Home, Travel (Grey)",
+            "category": "All Electronics",
+            "store": "WisFox"
+          },
+          {
+            "rank": 2,
+            "score": 0.5766141414642334,
+            "parent_asin": "B01BUS8J9E",
+            "title": "Habor Wireless Mouse, 2.4G USB Wireless Mice Optical PC Laptop Notebook Computer Cordless Mouse with Nano Receiver, 6 Buttons, 2400 DPI 5 Adjustment Levels, Home & Office for Windows Mac Linux",
+            "category": "Computers",
+            "store": "Burxoe"
+          },
+          {
+            "rank": 3,
+            "score": 0.5647267699241638,
+            "parent_asin": "B09MCK3YMM",
+            "title": "Bluetooth Ergonomic Mouse, 2.4G Wireless Bluetooth Vertical Mouse, Dual Mode Ergo Mouse, Wireless Vertical Mice with 3 DPI for Windows Mac Desktop Laptop - Black",
+            "category": "All Electronics",
+            "store": "waherfo"
+          },
+          {
+            "rank": 4,
+            "score": 0.5602368116378784,
+            "parent_asin": "B08GQCWW2H",
+            "title": "Iron Man Mouse, Ergonomic Wireless Mouse 2.4G Portable Mobile Computer Mouse with USB Receiver Click Silent Mouse for Computer, MacBook, Notebook, PC, Laptop (Black)",
+            "category": "Computers",
+            "store": "Fitzladd"
+          },
+          {
+            "rank": 5,
+            "score": 0.5589276552200317,
+            "parent_asin": "B08R94MYXB",
+            "title": "Wireless Mouse，Wireless Bluetooth Mouse for Laptop - LED Computer Mice (Bluetooth 5.1 +USB) - Rechargeable Mouse - 2.4G Portable Tpye-c Mouse - Wireless Mouse for PC, Mac OS , Android , Windows",
+            "category": "All Electronics",
+            "store": "HOTLIFE"
+          },
+          {
+            "rank": 6,
+            "score": 0.5564893484115601,
+            "parent_asin": "B07YQKYLXZ",
+            "title": "Microsoft Bluetooth Mouse - Arctic Camo. Compact, Comfortable Design, Right/Left Hand Use, 3-Buttons, Wireless Bluetooth Mouse for PC/Laptop/Desktop, Works with for Mac/Windows Computers",
+            "category": "Computers",
+            "store": "Microsoft"
+          },
+          {
+            "rank": 7,
+            "score": 0.5535749197006226,
+            "parent_asin": "B0B152SBHQ",
+            "title": "E-YOOSO Wireless Mouse, USB Cordless Computer Mouse, 18 Months Battery Life, 6 Button Wireless Mouse, 5 Adjustable DPI, 2.4G Portable Wireless Optical Mice for Windows, Mac, Linux, Chromebook(Gray)",
+            "category": "All Electronics",
+            "store": "E-YOOSO"
+          },
+          {
+            "rank": 8,
+            "score": 0.5531672239303589,
+            "parent_asin": "B0B8SJ66SG",
+            "title": "Micropack Wireless Mouse with USB Receiver for PC Computer & Laptops, 2.4G USB Computer Mice with Silent Clicks & Adjustable 800/1200/1600 DPI Battery Powered Travel-Friendly, Grey",
+            "category": "All Electronics",
+            "store": "MICROPACK Digitally Yours"
+          },
+          {
+            "rank": 9,
+            "score": 0.5530752539634705,
+            "parent_asin": "B0BXT57N3R",
+            "title": "Wireless Keyboard and Mouse Combo Rechargeable, EDJO 2.4GHz Compact Wireless Keyboard with Phone Holder and 3 Level DPI Adjustable Wireless Mouse for Windows, Mac OS PC/Desktops/Computer/Laptops",
+            "category": "All Electronics",
+            "store": "EDJO"
+          },
+          {
+            "rank": 10,
+            "score": 0.5515377521514893,
+            "parent_asin": "B07F2B6MP9",
+            "title": "INPHIC Wireless Mouse, Slim Silent Click Mouse 700mAh Rechargable 2.4G Cordless Mouse 1600 DPI USB Optical PC Computer Laptop Mice with USB Receiver for Windows Mac MacBook Office, White",
+            "category": "Computers",
+            "store": "INPHIC"
+          }
+        ],
+        "embedding_latency_ms": 30.392,
+        "search_latency_ms": 0.826,
+        "total_latency_ms": 31.218
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6802093386650085,
+            "parent_asin": "B087LQVH4Y",
+            "title": "WisFox Wireless Computer Mouse, 2.4G Wireless Ergonomic Mouse Portable Cordless Optical Mice for Laptop PC with USB Receiver, 3 Adjustable DPI Levels, 6 Buttons for Work, Study, Home, Travel (Grey)",
+            "category": "All Electronics",
+            "store": "WisFox"
+          },
+          {
+            "rank": 2,
+            "score": 0.6780456304550171,
+            "parent_asin": "B07F2B6MP9",
+            "title": "INPHIC Wireless Mouse, Slim Silent Click Mouse 700mAh Rechargable 2.4G Cordless Mouse 1600 DPI USB Optical PC Computer Laptop Mice with USB Receiver for Windows Mac MacBook Office, White",
+            "category": "Computers",
+            "store": "INPHIC"
+          },
+          {
+            "rank": 3,
+            "score": 0.6698328852653503,
+            "parent_asin": "B07DRK7HJS",
+            "title": "Microsoft Precision Mouse, Black - Comfortable Ergonomic Design, Thumb Rest, 3 programmable Buttons, Bluetooth, Wired, USB. Works with Bluetooth Enabled PCs/Laptops Windows/Mac/Chrome Computers",
+            "category": "Computers",
+            "store": "Microsoft"
+          },
+          {
+            "rank": 4,
+            "score": 0.6677619218826294,
+            "parent_asin": "B07SQ8BP6V",
+            "title": "V7 MW600-1N 6-Button Wireless Optical Mouse with Adjustable DPI, Deluxe, Black",
+            "category": "Computers",
+            "store": "V7"
+          },
+          {
+            "rank": 5,
+            "score": 0.6630303263664246,
+            "parent_asin": "B0B152SBHQ",
+            "title": "E-YOOSO Wireless Mouse, USB Cordless Computer Mouse, 18 Months Battery Life, 6 Button Wireless Mouse, 5 Adjustable DPI, 2.4G Portable Wireless Optical Mice for Windows, Mac, Linux, Chromebook(Gray)",
+            "category": "All Electronics",
+            "store": "E-YOOSO"
+          },
+          {
+            "rank": 6,
+            "score": 0.6606115698814392,
+            "parent_asin": "B08GQCWW2H",
+            "title": "Iron Man Mouse, Ergonomic Wireless Mouse 2.4G Portable Mobile Computer Mouse with USB Receiver Click Silent Mouse for Computer, MacBook, Notebook, PC, Laptop (Black)",
+            "category": "Computers",
+            "store": "Fitzladd"
+          },
+          {
+            "rank": 7,
+            "score": 0.6539629697799683,
+            "parent_asin": "B09MCK3YMM",
+            "title": "Bluetooth Ergonomic Mouse, 2.4G Wireless Bluetooth Vertical Mouse, Dual Mode Ergo Mouse, Wireless Vertical Mice with 3 DPI for Windows Mac Desktop Laptop - Black",
+            "category": "All Electronics",
+            "store": "waherfo"
+          },
+          {
+            "rank": 8,
+            "score": 0.6535797119140625,
+            "parent_asin": "B00CYX54C0",
+            "title": "Microsoft Sculpt Ergonomic Wireless Desktop Keyboard and Mouse - Black. Wireless , Comfortable, Ergonomic Keyboard and Mouse Combo with Split Design and Palm Rest.",
+            "category": "Computers",
+            "store": "Microsoft"
+          },
+          {
+            "rank": 9,
+            "score": 0.6534416675567627,
+            "parent_asin": "B08R94MYXB",
+            "title": "Wireless Mouse，Wireless Bluetooth Mouse for Laptop - LED Computer Mice (Bluetooth 5.1 +USB) - Rechargeable Mouse - 2.4G Portable Tpye-c Mouse - Wireless Mouse for PC, Mac OS , Android , Windows",
+            "category": "All Electronics",
+            "store": "HOTLIFE"
+          },
+          {
+            "rank": 10,
+            "score": 0.6520271301269531,
+            "parent_asin": "B096FBRBR8",
+            "title": "ELECOM -Japan Brand- Wired Connection, Basic 3D-CAD Mouse, No Scroll Wheel, 3 Button Computer Mouse with Smooth Optical Tracking, Blue LED, 600/1200 DPI, for Windows/Mac (M-CAD01UBBK)",
+            "category": "Computers",
+            "store": "ELECOM"
+          }
+        ],
+        "embedding_latency_ms": 48.412,
+        "search_latency_ms": 1.544,
+        "total_latency_ms": 49.956
+      }
+    },
+    {
+      "query_id": 18,
+      "query": "External hard drives for data backup",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.4881749153137207,
+            "parent_asin": "B009HQHPH4",
+            "title": "Seagate Backup Plus 500GB Portable External Hard Drive for Mac USB 3.0 (STBW500900)",
+            "category": "Computers",
+            "store": "Seagate"
+          },
+          {
+            "rank": 2,
+            "score": 0.48411181569099426,
+            "parent_asin": "B001H1NBMU",
+            "title": "Iomega eGo 500 GB USB 2.0/FireWire 400 Portable External Hard Drive 34421 (Jet Black)",
+            "category": "All Electronics",
+            "store": "Iomega"
+          },
+          {
+            "rank": 3,
+            "score": 0.47680240869522095,
+            "parent_asin": "B071RD9TFW",
+            "title": "Western Digital 1TB Black USB 3.0 My Passport Portable External Hard Drive (WDBYNN0010BBK-WESN) (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 4,
+            "score": 0.4704684019088745,
+            "parent_asin": "B0C7C7K4L9",
+            "title": "iDiskk Mfi Certified 1TB SSD External Hard Drive for iPhone and iPad (All Models) Android Mobile,MacBook and Windows PC, Photo Storage Photo Stick Drive to Bacukp Photos/Videos,Files,Photo Storage",
+            "category": "Computers",
+            "store": "iDiskk"
+          },
+          {
+            "rank": 5,
+            "score": 0.46596676111221313,
+            "parent_asin": "B005FVDS62",
+            "title": "Silverstone Dual Bay USB 3.0 SuperSpeed 3.5 Inch External Hard Drive Enclosure with RAID DS321B - Black",
+            "category": "All Electronics",
+            "store": "SilverStone Technology"
+          },
+          {
+            "rank": 6,
+            "score": 0.4633386731147766,
+            "parent_asin": "B01NCMSZCQ",
+            "title": "Yottamaster 3.5\" Hard Drive Enclosure, USB 3.0 to SATA III Tool-Free External Hard Drive Enclosure for 3.5 inch SATA HDD SSD [Supports UASP & 8TB]",
+            "category": "Computers",
+            "store": "Yottamaster"
+          },
+          {
+            "rank": 7,
+            "score": 0.4595453143119812,
+            "parent_asin": "B0BW7WYB4K",
+            "title": "WD 8TB My Book Desktop External Hard Drive, USB 3.0, External HDD with Password Protection and Backup Software - WDBBGB0080HBK-NESN",
+            "category": "Computers",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 8,
+            "score": 0.4585055708885193,
+            "parent_asin": "B001CZETXQ",
+            "title": "SimpleTech by Hitachi [re] Drive R500U 500 GB Turbo USB 2.0 External Hard Drive (Grey/Bamboo)",
+            "category": "All Electronics",
+            "store": "SimpleTech"
+          },
+          {
+            "rank": 9,
+            "score": 0.4566085934638977,
+            "parent_asin": "B0C6RF9QQG",
+            "title": "Seagate One Touch 1TB External Hard Drive HDD – Black USB 3.0 for PC Laptop and Mac, 1 year MylioCreate, 4 Months Adobe Creative Cloud Photography Plan (STKB1000410)",
+            "category": "Computers",
+            "store": "Seagate"
+          },
+          {
+            "rank": 10,
+            "score": 0.4520719647407532,
+            "parent_asin": "B00M1TGRX2",
+            "title": "HDE Hard Drive Enclosure 2.5 Inch SATA to USB 3.0 External Tool Free Case for SSD and Mechanical Drives",
+            "category": "All Electronics",
+            "store": "HDE"
+          }
+        ],
+        "embedding_latency_ms": 28.527,
+        "search_latency_ms": 0.832,
+        "total_latency_ms": 29.359
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6518927216529846,
+            "parent_asin": "B0BW7WYB4K",
+            "title": "WD 8TB My Book Desktop External Hard Drive, USB 3.0, External HDD with Password Protection and Backup Software - WDBBGB0080HBK-NESN",
+            "category": "Computers",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 2,
+            "score": 0.6380393505096436,
+            "parent_asin": "B009HQHPH4",
+            "title": "Seagate Backup Plus 500GB Portable External Hard Drive for Mac USB 3.0 (STBW500900)",
+            "category": "Computers",
+            "store": "Seagate"
+          },
+          {
+            "rank": 3,
+            "score": 0.636517345905304,
+            "parent_asin": "B071RD9TFW",
+            "title": "Western Digital 1TB Black USB 3.0 My Passport Portable External Hard Drive (WDBYNN0010BBK-WESN) (Renewed)",
+            "category": "Computers",
+            "store": "Amazon Renewed"
+          },
+          {
+            "rank": 4,
+            "score": 0.6333791017532349,
+            "parent_asin": "B00E6N9HEC",
+            "title": "WD 3TB My Book for Mac Desktop External Hard Drive - USB 3.0 - WDBYCC0030HBK-NESN",
+            "category": "Computers",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 5,
+            "score": 0.6325571537017822,
+            "parent_asin": "B00HZZQQ6A",
+            "title": "ADATA HD650 1TB Anti-Shock External Hard Drive, Red (AHD650-1TU3-CRD)",
+            "category": "Computers",
+            "store": "ADATA"
+          },
+          {
+            "rank": 6,
+            "score": 0.6264770030975342,
+            "parent_asin": "B007UUWWHM",
+            "title": "WD My Book Thunderbolt Duo 6TB External Dual Hard Drive Storage with RAID",
+            "category": "Computers",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 7,
+            "score": 0.6263769865036011,
+            "parent_asin": "B07CQRT3QH",
+            "title": "Storite 750GB 750 GB 2.5 inch USB 2.0 FAT32 Portable External Hard Drive - Black",
+            "category": "Computers",
+            "store": "Storite"
+          },
+          {
+            "rank": 8,
+            "score": 0.625150203704834,
+            "parent_asin": "B0002ER5B6",
+            "title": "Seagate Technology 200 GB USB 2.0 and FireWire External Drive (ST3200823A-RK)",
+            "category": "All Electronics",
+            "store": "Seagate"
+          },
+          {
+            "rank": 9,
+            "score": 0.6221126317977905,
+            "parent_asin": "B005ELBSWO",
+            "title": "WD My Passport Studio 1TB Mac Portable External Hard Drive Storage FireWire",
+            "category": "All Electronics",
+            "store": "Western Digital"
+          },
+          {
+            "rank": 10,
+            "score": 0.6198028326034546,
+            "parent_asin": "B0718SNS6M",
+            "title": "WD - Easystore 4TB External USB 3.0 Hard Drive - Black",
+            "category": "Computers",
+            "store": "Western Digital"
+          }
+        ],
+        "embedding_latency_ms": 48.061,
+        "search_latency_ms": 1.558,
+        "total_latency_ms": 49.619
+      }
+    },
+    {
+      "query_id": 19,
+      "query": "Power banks with high battery capacity",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.4330282211303711,
+            "parent_asin": "B06XTR18JF",
+            "title": "GoodQbuy FNB-83 FNB-V94 FNB-V57 1800mAh Ni-MH Two-Way Radio Battery Packs is Compatible with Yaesu/Vertex Radios FNB-64 FT-60R VX-150 VX-160 VX-170 VX-180 VX-410 VX-420 VX-420A FT-270",
+            "category": "All Electronics",
+            "store": "GoodQbuy"
+          },
+          {
+            "rank": 2,
+            "score": 0.3963099718093872,
+            "parent_asin": "B007BG84BS",
+            "title": "ExpertPower® 9.6v 1650mAh NiMh Radio Replacement Battery Compatible with Icom BP-196 IC-A4 IC-F3 IC-F4 IC-T2A IC-3FX IC-A4 IC-A4C IC-A4E IC-F3 IC-F3S IC-F4 IC-F4N IC-F4S IC-F4SW IC-F4TR",
+            "category": "Cell Phones & Accessories",
+            "store": "ExpertPower"
+          },
+          {
+            "rank": 3,
+            "score": 0.3953010141849518,
+            "parent_asin": "B08VJ35DQG",
+            "title": "Holders (12-Pack) Compatible with Dewalt Battery DCB200/DCB201/DCB202/DCB203/DCB204/DCB205/DCB206/DCB208/DCB606/DCB609/DCB612, Also For Milwaukee 18V M-18 Series Lithium Ion Battery, Keep Battery Held",
+            "category": "All Electronics",
+            "store": "Mrupoo"
+          },
+          {
+            "rank": 4,
+            "score": 0.3919401168823242,
+            "parent_asin": "B07JN5CD8N",
+            "title": "2Pcs 3S 11.1V 12.6V 25A W/Balance 18650 Li ion Lithium Battery PCB Protection Board",
+            "category": "All Electronics",
+            "store": "daier"
+          },
+          {
+            "rank": 5,
+            "score": 0.3916534185409546,
+            "parent_asin": "B0CCVWTKL9",
+            "title": "Deleepow AA Rechargeable Batteries Ni-MH 3300mAh 1200 Cycles (8Pcs) with LCD Smart Battery Charger for Rechargeable AA AAA Batteries",
+            "category": "All Electronics",
+            "store": "Deleepow"
+          },
+          {
+            "rank": 6,
+            "score": 0.3905732035636902,
+            "parent_asin": "B07DZTPQBX",
+            "title": "GEILIENERGY 2.4V 300mAh Battery Compatible with AT&T BT162342 BT-162342 BT166342 BT-166342 BT266342 BT-266342 BT183342 BT-183342 BT283342 BT-283342 CS6719-2 Cordless Phone(Pack of 2)",
+            "category": "All Electronics",
+            "store": "GEILIENERGY"
+          },
+          {
+            "rank": 7,
+            "score": 0.38897836208343506,
+            "parent_asin": "B0BGJJ4YXR",
+            "title": "Discharge Integrated Charging Protection Module :6pcs 2A 5V Module 3.7V 4.2V for 186 50 Lithium Battery Charging Boost Mobile Power Protection PCB Board",
+            "category": "All Electronics",
+            "store": "TAHULU"
+          },
+          {
+            "rank": 8,
+            "score": 0.3887042999267578,
+            "parent_asin": "B01M7WS2VR",
+            "title": "Powerex 8-Cell Smart Charger for AA / AAA NiMH / NiCD MH-C800S & NiMH AA Batteries 1.2V 8pk MH-8AAPRO-BH Rechargeable",
+            "category": "Home Audio & Theater",
+            "store": "Powerex"
+          },
+          {
+            "rank": 9,
+            "score": 0.3885079622268677,
+            "parent_asin": "B01FX22B74",
+            "title": "BULL-TECH RI04 RI06XL Laptop Battery for HP 805294-001 811063-421 805047-851 P3G15AA HSTNN-DB7B HSTNN-PB6Q; ProBook 450 455 470 G3 Envy 15-Q001TX Series Notebook Batteries",
+            "category": "All Electronics",
+            "store": "BULL-TECH"
+          },
+          {
+            "rank": 10,
+            "score": 0.38831108808517456,
+            "parent_asin": "B0BZBQZQD2",
+            "title": "Battery Organizer Storage Case Holder with Tester BT-168, Batteries Variety Pack Bag, Holds 140+ AA, AAA, C, D, 9V, Lithium 3V Button Batteries, Battery Caddy Container(Not Includes Batteries)(Grey)",
+            "category": "Industrial & Scientific",
+            "store": "PAIYULE"
+          }
+        ],
+        "embedding_latency_ms": 29.507,
+        "search_latency_ms": 0.83,
+        "total_latency_ms": 30.337
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.6038720607757568,
+            "parent_asin": "B00MHNQIR2",
+            "title": "TalentCell Rechargeable 12V DC Output Lithium ion Battery Pack for LED Strip/Light/Panel/Amplifier and CCTV Camera with Charger, Multi-led Indicator Black (3000mAh)",
+            "category": "Camera & Photo",
+            "store": "Talentcell"
+          },
+          {
+            "rank": 2,
+            "score": 0.5954209566116333,
+            "parent_asin": "B01ARJTD0Q",
+            "title": "Power Bank Case, X-DRAGON Weatherproof External Battery Bag (Inner Size: 18 x 8 x 2.5cm) Universal Travel Case for Smartphone, iPhone, and Other External Battery Pack",
+            "category": "Computers",
+            "store": "X-DRAGON"
+          },
+          {
+            "rank": 3,
+            "score": 0.5891972780227661,
+            "parent_asin": "B002609YB8",
+            "title": "High Capacity InfoLithium NP-BD1 / NP-FD1 Replacement Lithium-Ion Battery for Sony Cybershot DSC-T90 / DCS-T90/B/DSC-T90/P/DSC-T90/L/DSC-T90/T",
+            "category": "Camera & Photo",
+            "store": "Kastar"
+          },
+          {
+            "rank": 4,
+            "score": 0.5834107398986816,
+            "parent_asin": "B078K62FRX",
+            "title": "12V 9Ah SLA Battery Replacement for BB SH1228W",
+            "category": "All Electronics",
+            "store": "Mighty Max Battery"
+          },
+          {
+            "rank": 5,
+            "score": 0.5830298066139221,
+            "parent_asin": "B0042L5H1A",
+            "title": "Wasabi Power Battery for Panasonic VW-VBG260 (3000mAh)",
+            "category": "Camera & Photo",
+            "store": "Wasabi Power"
+          },
+          {
+            "rank": 6,
+            "score": 0.5801717638969421,
+            "parent_asin": "B00S0571HM",
+            "title": "CWK High Performance Battery for HP 480385-001 Laptop Notebook Computer PC - 14.4V 8cells 5200mAh (4400mAh Compatible) 24 Months Warranty",
+            "category": "Computers",
+            "store": "CWK®"
+          },
+          {
+            "rank": 7,
+            "score": 0.5747682452201843,
+            "parent_asin": "B00CPUTFYU",
+            "title": "LB1 High Performance Extended Life Battery for Dell XPS L702x Laptop Notebook Computer PC [73wHr 9-Cell 6600mAh]",
+            "category": "Computers",
+            "store": "LB1 High Performance"
+          },
+          {
+            "rank": 8,
+            "score": 0.5721622705459595,
+            "parent_asin": "B00K8MZAIM",
+            "title": "Mighty Max Battery ML5-12 - 12V 5AH Replacement Battery for NP4-12 NP5-12 NPH5-12 NPX-25",
+            "category": "All Electronics",
+            "store": "Mighty Max Battery"
+          },
+          {
+            "rank": 9,
+            "score": 0.5704814195632935,
+            "parent_asin": "B00P43UBPM",
+            "title": "YTX12-BS 12V 10AH Battery for Piaggio (Vespa) LX150 4T 2012",
+            "category": "All Electronics",
+            "store": "Mighty Max Battery"
+          },
+          {
+            "rank": 10,
+            "score": 0.5676226615905762,
+            "parent_asin": "B07TMCVN7W",
+            "title": "ULANZI BG-2 6800mAh Power Bank Hand Grip for Sony RX100 VII Canon G7X Mark III Compact Digital Cameras, GoPro 10 9 8 Action Cameras, DJI OSMO Pocket, and iPhone 13 Samsung Google OnePlus Smartphones",
+            "category": "Camera & Photo",
+            "store": "ULANZI"
+          }
+        ],
+        "embedding_latency_ms": 49.018,
+        "search_latency_ms": 1.528,
+        "total_latency_ms": 50.546
+      }
+    },
+    {
+      "query_id": 20,
+      "query": "Smartwatches with fitness tracking features",
+      "MiniLM": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.636188268661499,
+            "parent_asin": "B0BFQJWWYW",
+            "title": "Smart Watch, 2022 Fitness Tracker for Men Women, 1.69 Inch Fitness Watch with Heart Rate Blood Oxygen Sleep Monitor, Step Counter, Activity Tracker, IP68 Waterproof Smartwatch for Android iOS Phones",
+            "category": "Cell Phones & Accessories",
+            "store": "dotn"
+          },
+          {
+            "rank": 2,
+            "score": 0.6149839758872986,
+            "parent_asin": "B09J7M5LWV",
+            "title": "Smart Watch, Fitness Tracker Watches for Men Women, IP68 Waterproof HD Touch Screen Smartwatch for Android/iOS Phones, 24 Sports, Activity Tracker with Sleep/Heart Rate Monitor, Pedometer, Stopwatch",
+            "category": "All Electronics",
+            "store": "Srichpk"
+          },
+          {
+            "rank": 3,
+            "score": 0.613917350769043,
+            "parent_asin": "B087J97T9T",
+            "title": "MorePro Fitness Activity Tracker Heart Rate Blood Pressure Monitor, IP68 Wateproof Smart Watch with Blood Oxygen HRV Health Sleep Tracking, Smartwatch Calorie Counter Pedometer for Women Men",
+            "category": "Sports & Outdoors",
+            "store": "MorePro"
+          },
+          {
+            "rank": 4,
+            "score": 0.6112983226776123,
+            "parent_asin": "B01E01IUBK",
+            "title": "Smart Fitness Tracker Watch",
+            "category": "Cell Phones & Accessories",
+            "store": "321OU"
+          },
+          {
+            "rank": 5,
+            "score": 0.6033005714416504,
+            "parent_asin": "B0C5RH4XWD",
+            "title": "Military Smart Watch for Men with Call (Answer/Make) Outdoor Tactical Sports Watch Rugged 1.85\" HD Big Screen Fitness Tracker Heart Rate Sleep Monitor Smartwatch Compatible with Android iPhone Samsung",
+            "category": "Cell Phones & Accessories",
+            "store": "EIGIIS"
+          },
+          {
+            "rank": 6,
+            "score": 0.5994181632995605,
+            "parent_asin": "B0CH817Z21",
+            "title": "Smart Watch, 44mm Fitness Tracker Watch with 24 Sports Modes, 5ATM Swimming Waterproof, Sleep Monitor Step Calorie Counter, 1.7\" HD Touchscreen Smartwatch for Men Women iPhone iOS Android Compatiable",
+            "category": "Cell Phones & Accessories",
+            "store": "tamispit"
+          },
+          {
+            "rank": 7,
+            "score": 0.5978835821151733,
+            "parent_asin": "B07VTP927C",
+            "title": "RUNDOING Smart Watch for Android Phones, 1.3 Inch Color Screen Fitness Tracker Activity Tracker, Heart Rate Monitor Fitness Watch,Compatible with iOS and Android",
+            "category": "All Electronics",
+            "store": "RUNDOING"
+          },
+          {
+            "rank": 8,
+            "score": 0.596757709980011,
+            "parent_asin": "B0BCPZ2D8G",
+            "title": "Iaret Smart Watch for Women(Call Receive/Dial), Fitness Tracker Waterproof Smartwatch for Android iOS Phones 1.7\" HD Full Touch Screen Digital Watches with Heart Rate Sleep Monitor Pedometer, White",
+            "category": "All Electronics",
+            "store": "Iaret"
+          },
+          {
+            "rank": 9,
+            "score": 0.5876396298408508,
+            "parent_asin": "B09J83WPPW",
+            "title": "Smart Watch for Men Fitness Tracker: (Answer/Make Call) IP68 Waterproof Smartwatch for Android iOS Phone Sport Running Digital Watches with Heart Rate Blood Pressure Sleep Monitor Step Counter Round",
+            "category": "All Electronics",
+            "store": "niizero"
+          },
+          {
+            "rank": 10,
+            "score": 0.584138035774231,
+            "parent_asin": "B092C9VNJV",
+            "title": "ELEXUS Smart Watch Fitness Tracker for Men Women,Heart Rate Activity Tracking Sport Smartwatches, Waterproof Pedometer Watches with Sleep Monitor Smartwatch Compatible iPhone and Android Phones",
+            "category": "Cell Phones & Accessories",
+            "store": "ELEXUS"
+          }
+        ],
+        "embedding_latency_ms": 121.907,
+        "search_latency_ms": 0.868,
+        "total_latency_ms": 122.775
+      },
+      "BGE": {
+        "results": [
+          {
+            "rank": 1,
+            "score": 0.7325938940048218,
+            "parent_asin": "B0BFQJWWYW",
+            "title": "Smart Watch, 2022 Fitness Tracker for Men Women, 1.69 Inch Fitness Watch with Heart Rate Blood Oxygen Sleep Monitor, Step Counter, Activity Tracker, IP68 Waterproof Smartwatch for Android iOS Phones",
+            "category": "Cell Phones & Accessories",
+            "store": "dotn"
+          },
+          {
+            "rank": 2,
+            "score": 0.7275359630584717,
+            "parent_asin": "B09J7M5LWV",
+            "title": "Smart Watch, Fitness Tracker Watches for Men Women, IP68 Waterproof HD Touch Screen Smartwatch for Android/iOS Phones, 24 Sports, Activity Tracker with Sleep/Heart Rate Monitor, Pedometer, Stopwatch",
+            "category": "All Electronics",
+            "store": "Srichpk"
+          },
+          {
+            "rank": 3,
+            "score": 0.724995493888855,
+            "parent_asin": "B0CH817Z21",
+            "title": "Smart Watch, 44mm Fitness Tracker Watch with 24 Sports Modes, 5ATM Swimming Waterproof, Sleep Monitor Step Calorie Counter, 1.7\" HD Touchscreen Smartwatch for Men Women iPhone iOS Android Compatiable",
+            "category": "Cell Phones & Accessories",
+            "store": "tamispit"
+          },
+          {
+            "rank": 4,
+            "score": 0.7186046838760376,
+            "parent_asin": "B09J83WPPW",
+            "title": "Smart Watch for Men Fitness Tracker: (Answer/Make Call) IP68 Waterproof Smartwatch for Android iOS Phone Sport Running Digital Watches with Heart Rate Blood Pressure Sleep Monitor Step Counter Round",
+            "category": "All Electronics",
+            "store": "niizero"
+          },
+          {
+            "rank": 5,
+            "score": 0.7173016667366028,
+            "parent_asin": "B092C9VNJV",
+            "title": "ELEXUS Smart Watch Fitness Tracker for Men Women,Heart Rate Activity Tracking Sport Smartwatches, Waterproof Pedometer Watches with Sleep Monitor Smartwatch Compatible iPhone and Android Phones",
+            "category": "Cell Phones & Accessories",
+            "store": "ELEXUS"
+          },
+          {
+            "rank": 6,
+            "score": 0.7072598934173584,
+            "parent_asin": "B01E01IUBK",
+            "title": "Smart Fitness Tracker Watch",
+            "category": "Cell Phones & Accessories",
+            "store": "321OU"
+          },
+          {
+            "rank": 7,
+            "score": 0.7054715156555176,
+            "parent_asin": "B07VTP927C",
+            "title": "RUNDOING Smart Watch for Android Phones, 1.3 Inch Color Screen Fitness Tracker Activity Tracker, Heart Rate Monitor Fitness Watch,Compatible with iOS and Android",
+            "category": "All Electronics",
+            "store": "RUNDOING"
+          },
+          {
+            "rank": 8,
+            "score": 0.700434148311615,
+            "parent_asin": "B07X1SK5BV",
+            "title": "Smart Watch UMIDIGI Uwatch2 Fitness Tracker with All-Day Heart Rate & Activity Tracking, Sleep Monitoring, IP67, Ultra-Long Battery Life, Smartwatch for Men Women Compatible with iPhone Samsung(Gold)",
+            "category": "Cell Phones & Accessories",
+            "store": "UMIDIGI"
+          },
+          {
+            "rank": 9,
+            "score": 0.6936975121498108,
+            "parent_asin": "B0BCPZ2D8G",
+            "title": "Iaret Smart Watch for Women(Call Receive/Dial), Fitness Tracker Waterproof Smartwatch for Android iOS Phones 1.7\" HD Full Touch Screen Digital Watches with Heart Rate Sleep Monitor Pedometer, White",
+            "category": "All Electronics",
+            "store": "Iaret"
+          },
+          {
+            "rank": 10,
+            "score": 0.6927816867828369,
+            "parent_asin": "B087J97T9T",
+            "title": "MorePro Fitness Activity Tracker Heart Rate Blood Pressure Monitor, IP68 Wateproof Smart Watch with Blood Oxygen HRV Health Sleep Tracking, Smartwatch Calorie Counter Pedometer for Women Men",
+            "category": "Sports & Outdoors",
+            "store": "MorePro"
+          }
+        ],
+        "embedding_latency_ms": 125.297,
+        "search_latency_ms": 1.539,
+        "total_latency_ms": 126.837
+      }
+    }
+  ]
+}

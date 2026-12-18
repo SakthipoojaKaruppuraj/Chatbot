@@ -40,47 +40,107 @@ class AnswerabilityValidator:
     def extract_requirements(self, user_query):
 
         prompt = f"""
-You are a strict product attribute extraction component.
+You are a semantic product requirement understanding component.
 
-Analyze the user's query and identify ONLY product attributes
-whose information or values the user explicitly requests.
+Understand the user's request and identify explicit product
+specifications that must be verified against product information.
 
 USER QUERY:
 {user_query}
 
+IMPORTANT DISTINCTION:
+
+Understand the complete meaning of the request.
+
+Intended use, goals, and suitability describe what the user
+wants to accomplish. They are semantic relevance requirements.
+They are not mandatory measurable product specifications.
+
+Examples:
+- A laptop for programming:
+  No mandatory hardware specification.
+- A laptop suitable for programming with 16GB RAM:
+  RAM capacity is an explicit specification.
+  Programming suitability is a semantic relevance requirement.
+- A laptop for gaming with an SSD:
+  Storage type is an explicit specification.
+  Gaming suitability is a semantic relevance requirement.
+- A laptop with at least 512GB SSD:
+  Storage type and capacity are explicit specifications.
+
+Extract specifications only when the user explicitly requests
+them or gives a measurable condition.
+
+Specifications may include:
+- RAM capacity
+- Storage capacity
+- Storage type
+- Processor
+- Screen size
+- Battery capacity or battery life
+- Weight
+- Dimensions
+- Power
+- Price
+- Rating
+- Review count
+- Connectivity
+- Waterproof rating
+- Other objectively verifiable product properties
+
+Do not turn intended use, goals, or suitability into mandatory
+specifications.
+
+Determine whether the user is asking for a comparison or ranking.
+This includes requests to identify the highest-rated, lowest-priced,
+most popular, best, or otherwise ranked products.
+
 Return ONLY valid JSON in this structure:
 
 {{
+    "is_comparison_query": false,
     "requested_attributes": [
         {{
-            "attribute": "price",
-            "evidence_terms": ["price", "cost"],
+            "attribute": "ram",
+            "evidence_terms": ["RAM", "memory"],
             "condition": {{
-                "operator": "<",
-                "value": 50,
-                "unit": "currency"
+                "operator": ">=",
+                "value": 16,
+                "unit": "GB"
+            }}
+        }},
+        {{
+            "attribute": "storage_type",
+            "evidence_terms": ["SSD", "HDD", "NVMe"],
+            "condition": {{
+                "operator": "==",
+                "value": "SSD",
+                "unit": null
             }}
         }}
     ]
 }}
 
 Rules:
-1. Extract only explicitly requested attributes.
-2. Product names and categories alone are not attributes.
+1. Extract only explicit product specifications.
+2. Product names and product categories alone are not specifications.
 3. Do not infer specifications from product types.
-4. Recognize price, rating, battery life, storage, RAM,
-   weight, dimensions, power, waterproofing and other requested attributes.
-5. Include alternative evidence terms.
-6. Extract numerical conditions using >, <, >=, <=, or ==.
+4. Understand the semantic meaning of the complete query.
+5. Preserve explicit numerical conditions.
+6. Supported operators are >, <, >=, <=, and ==.
 7. Use null when no numerical condition exists.
 8. Do not invent attributes, values, or conditions.
-9. Return an empty list when no attributes are requested.
-10. Return valid JSON only.
-11. For RAM, use unit GB or TB.
-12. For storage, recognize SSD, HDD, NVMe and storage capacity.
+9. Return an empty list when no specifications are requested.
+10. For RAM, use GB or TB.
+11. For storage, distinguish storage capacity from storage type.
+12. SSD, HDD, and NVMe are storage types, not numerical capacities.
 13. Do not confuse graphics card memory with system RAM.
-14. For waterproofing, recognize waterproof, water-resistant,
-    splashproof and IP water-resistance ratings.
+14. Recognize waterproofing and water-resistance ratings.
+15. Set is_comparison_query to true when the request asks for
+    a comparison or ranking.
+16. For storage type, use operator == and the requested type
+    as a string value, such as SSD or HDD.
+17. Return valid JSON only.
 """
 
         try:
@@ -134,6 +194,9 @@ Rules:
                 })
 
             return {
+                "is_comparison_query": (
+                    result.get("is_comparison_query") is True
+                ),
                 "requested_attributes": valid_attributes
             }
 
@@ -199,8 +262,8 @@ Rules:
     def _normalize_attribute(attribute):
 
         return re.sub(
-            r"[_\-]+",
-            " ",
+            r"[\s\-]+",
+            "_",
             str(attribute).lower().strip()
         )
 
@@ -219,194 +282,348 @@ Rules:
         return True
 
     # --------------------------------------------------
-    # WATERPROOF DETECTION
+    # PRODUCT SPECIFICATION EXTRACTION
     # --------------------------------------------------
 
-    
-    @staticmethod
-    def _resolve_waterproof(product):
-        """
-        Detect explicit waterproof evidence from product title and text.
-        Exclude accessory products such as cases, covers and chargers.
-        """
+    def _extract_product_attributes(self, products, requested_attributes):
 
-        data = AnswerabilityValidator._get_product_data(product)
+        extracted = {}
+        batch_size = 10
 
-        title = str(data.get("title") or "").lower()
-        product_text = AnswerabilityValidator._get_product_text(product)
+        for start in range(0, len(products), batch_size):
 
-        # Check accessories first so that a waterproof speaker mentioned
-        # in an accessory title is not treated as a waterproof speaker.
-        accessory_patterns = [
-            r"\bcase\b",
-            r"\bpouch\b",
-            r"\bsleeve\b",
-            r"\bcover\b",
-            r"\bcarrying\s+bag\b",
-            r"\bcharger\b",
-            r"\badapter\b",
-            r"\bpower\s+supply\b",
-            r"\breplacement\b"
-        ]
+            batch = products[start:start + batch_size]
+            product_details = []
 
-        if any(
-            re.search(pattern, title, re.IGNORECASE)
-            for pattern in accessory_patterns
-        ):
-            return {
-                "available": False,
-                "value": None,
-                "source": None
-            }
+            for index, product in enumerate(batch, start=start):
 
-        waterproof_patterns = [
-            r"\bwaterproof\b",
-            r"\bwater[\s-]+proof\b",
-            r"\bwater[\s-]+resistant\b",
-            r"\bwater-resistant\b",
-            r"\bsplashproof\b",
-            r"\bsplash[\s-]+proof\b",
-            r"\bsplash[\s-]+resistant\b",
-            r"\bwater[\s-]+repellent\b",
-            r"\bwater[\s-]+tight\b",
-            r"\bipx[4-8]\b",
-            r"\bip[0-6][4-8]\b"
-        ]
+                data = self._get_product_data(product)
 
-        for pattern in waterproof_patterns:
-            if re.search(pattern, product_text, re.IGNORECASE):
-                return {
-                    "available": True,
-                    "value": True,
-                    "source": "waterproof_text"
-                }
+                product_details.append({
+                    "index": index,
+                    "title": str(data.get("title") or ""),
+                    "product_text": self._get_product_text(product)[:1500]
+                })
 
-        return {
-            "available": False,
-            "value": None,
-            "source": None
-        }
+            prompt = f"""
+You are a strict product specification extraction engine.
 
-    # --------------------------------------------------
-    # CAPACITY EXTRACTION
-    # --------------------------------------------------
+Extract requested specifications only when they are explicitly
+supported by the supplied product information.
 
-    @staticmethod
-    def _capacity_to_gb(value, unit):
-        """
-        Convert capacity to MB, matching _convert_to_base().
-        """
+REQUESTED ATTRIBUTES:
+{json.dumps(requested_attributes, ensure_ascii=False)}
 
-        value = float(value)
-        unit = unit.lower()
+PRODUCTS:
+{json.dumps(product_details, ensure_ascii=False)}
 
-        if unit == "tb":
-            return value * (1024 ** 2)
+RULES:
+1. Extract only requested attributes.
+2. Never infer specifications from a product category or model name.
+3. Do not confuse GPU memory with system RAM.
+4. Distinguish RAM from storage capacity.
+5. Preserve numerical values and their units.
+6. Distinguish storage type from storage capacity.
+7. For storage type, return the explicitly supported type:
+   SSD, HDD, NVMe, or another stated type.
+8. For waterproofing, return true only when explicit evidence exists.
+9. If information is unavailable, return available=false.
+10. Every extracted value must include an exact supporting evidence
+    phrase copied from the supplied product information.
+11. Do not invent values or evidence.
+12. Preserve the supplied product indices.
+13. Use the exact attribute names supplied in REQUESTED ATTRIBUTES.
+14. When storage type is requested, return it as a top-level
+    attribute named "storage_type", not nested inside "storage".
+15. Return storage capacity separately under "storage".
+16. For categorical attributes such as storage_type and connectivity:
+    - Return the extracted category as a top-level string value.
+    - Include an exact evidence phrase from the product title or description.
+    - Example: {{"value": "Bluetooth", "evidence": "Bluetooth wireless headphones"}}
+    - Do not return categorical values inside the numeric values array.
+17. BATTERY LIFE EXTRACTION:
+    - Treat "Hrs", "Hours", "Hr", and "Playtime" as battery-life evidence.
+    - Extract numerical values directly from product titles and descriptions.
+    - Examples:
+      "40Hrs Battery Life" → 40 hours
+      "42Hrs Playtime" → 42 hours
+      "30 Hrs Battery Life" → 30 hours
+      "48Hrs Playtime" → 48 hours
+    - Do not mark battery_life unavailable when an explicit duration is present.
+    - Include the exact matching text as evidence.
+    - Do not confuse charging time with battery runtime.
 
-        if unit == "gb":
-            return value * 1024
+Return ONLY valid JSON:
 
-        if unit == "mb":
-            return value
+{{
+    "products": [
+        {{
+            "index": 0,
+            "attributes": {{
+                "ram": {{
+                    "available": true,
+                    "values": [
+                        {{
+                            "value": 16,
+                            "unit": "GB",
+                            "evidence": "16GB RAM"
+                        }}
+                    ]
+                }},
+                "storage": {{
+                    "available": true,
+                    "values": [
+                        {{
+                            "value": 512,
+                            "unit": "GB",
+                            "evidence": "512GB SSD"
+                        }}
+                    ]
+                }},
+                "storage_type": {{
+                    "available": true,
+                    "value": "SSD",
+                    "evidence": "512GB SSD"
+                }},
+                "connectivity": {{
+                    "available": true,
+                    "value": "Bluetooth",
+                    "evidence": "Bluetooth wireless headphones"
+                }},
+                "waterproof": {{
+                    "available": false,
+                    "value": null,
+                    "evidence": null
+                }}
+            }}
+        }}
+    ]
+}}
+"""
 
-        return None
+            try:
 
-    @staticmethod
-    def _extract_capacity_matches(text, attribute):
-        """
-        Extract RAM and storage capacities independently.
-        """
+                response = generate_response(prompt)
 
-        text = str(text).lower()
-        attribute = AnswerabilityValidator._normalize_attribute(attribute)
+                print("\nDEBUG - RAW GEMINI ATTRIBUTE RESPONSE:")
+                print(response)
 
-        matches = []
+                if not response:
+                    raise ValueError("Empty Gemini response.")
 
-        capacity_pattern = (
-            r"(?<![\w.])"
-            r"(\d+(?:\.\d+)?)\s*(tb|gb|mb)\b"
-        )
+                response = re.sub(
+                    r"```(?:json)?|```",
+                    "",
+                    response
+                ).strip()
 
-        clauses = re.split(r"[,;\n|]+|\s+\+\s+", text)
+                result = json.loads(response)
 
-        for clause in clauses:
+                if not isinstance(result, dict):
+                    raise ValueError("Invalid response structure.")
 
-            for match in re.finditer(capacity_pattern, clause):
+                for item in result.get("products", []):
 
-                number, unit = match.groups()
+                    if not isinstance(item, dict):
+                        continue
 
-                if attribute in {"ram", "memory"}:
+                    index = item.get("index")
 
-                    if re.search(
-                        r"\b(gddr\d*|vram|video memory|graphics memory|gpu)\b",
-                        clause
+                    if (
+                        not isinstance(index, int)
+                        or isinstance(index, bool)
+                        or index not in range(start, start + len(batch))
                     ):
                         continue
 
-                    if not re.search(
-                        r"\b(ram|system memory|ddr[3-5])\b",
-                        clause
-                    ):
+                    product_data = self._get_product_data(products[index])
+
+                    product_text = " ".join([
+                        str(product_data.get("title") or ""),
+                        self._get_product_text(products[index])
+                    ])
+
+                    attributes = item.get("attributes", {})
+
+                    if not isinstance(attributes, dict):
                         continue
 
-                    if re.search(
-                        r"\b(ssd|hdd|nvme|storage|hard drive)\b",
-                        clause
-                    ):
-                        continue
+                    extracted[index] = {}
 
-                elif attribute == "storage":
+                    for attribute, details in attributes.items():
 
-                    if not re.search(
-                        r"\b(ssd|hdd|nvme|storage|hard drive)\b",
-                        clause
-                    ):
-                        continue
+                        if not isinstance(details, dict):
+                            continue
 
-                else:
-                    continue
+                        normalized = self._normalize_attribute(attribute)
 
-                converted = AnswerabilityValidator._capacity_to_gb(
-                    number,
-                    unit
+                        normalized = {
+                            "memory": "ram",
+                            "water_resistant": "waterproof",
+                            "water_resistance": "waterproof",
+                            "waterproofing": "waterproof"
+                        }.get(normalized, normalized)
+
+                        if details.get("available") is not True:
+                            continue
+
+                        # ----------------------------------
+                        # CATEGORICAL ATTRIBUTE EXTRACTION
+                        # ----------------------------------
+
+                        if normalized in {"storage_type", "connectivity"}:
+
+                            categorical_value = details.get("value")
+                            evidence = details.get("evidence")
+
+                            normalized_product_text = re.sub(
+                                r"\s+",
+                                " ",
+                                product_text.lower()
+                            ).strip()
+
+                            normalized_evidence = (
+                                re.sub(
+                                    r"\s+",
+                                    " ",
+                                    evidence.lower()
+                                ).strip()
+                                if isinstance(evidence, str)
+                                else ""
+                            )
+
+                            if (
+                                isinstance(categorical_value, str)
+                                and categorical_value.strip()
+                                and normalized_evidence
+                                and normalized_evidence in normalized_product_text
+                            ):
+
+                                extracted[index][normalized] = {
+                                    "available": True,
+                                    "value": categorical_value.strip(),
+                                    "numeric_value": None,
+                                    "numeric_values": [],
+                                    "source": "gemini_verified_evidence"
+                                }
+
+                            continue
+
+                        # ----------------------------------
+                        # WATERPROOF EXTRACTION
+                        # ----------------------------------
+
+                        if normalized == "waterproof":
+
+                            evidence = details.get("evidence")
+
+                            normalized_product_text = re.sub(
+                                r"\s+",
+                                " ",
+                                product_text.lower()
+                            ).strip()
+
+                            normalized_evidence = (
+                                re.sub(
+                                    r"\s+",
+                                    " ",
+                                    evidence.lower()
+                                ).strip()
+                                if isinstance(evidence, str)
+                                else ""
+                            )
+
+                            if (
+                                not normalized_evidence
+                                or normalized_evidence not in normalized_product_text
+                                or details.get("value") is not True
+                            ):
+                                continue
+
+                            extracted[index][normalized] = {
+                                "available": True,
+                                "value": True,
+                                "numeric_value": None,
+                                "numeric_values": [],
+                                "source": "gemini_verified_evidence"
+                            }
+
+                            continue
+
+                        # ----------------------------------
+                        # NUMERIC ATTRIBUTE EXTRACTION
+                        # ----------------------------------
+
+                        values = details.get("values", [])
+
+                        if not isinstance(values, list):
+                            values = []
+
+                        numeric_values = []
+                        verified_evidence = []
+
+                        for entry in values:
+
+                            if not isinstance(entry, dict):
+                                continue
+
+                            evidence = entry.get("evidence")
+                            value = entry.get("value")
+                            unit = entry.get("unit")
+
+                            normalized_product_text = re.sub(
+                                r"\s+",
+                                " ",
+                                product_text.lower()
+                            ).strip()
+
+                            normalized_evidence = (
+                                re.sub(
+                                    r"\s+",
+                                    " ",
+                                    evidence.lower()
+                                ).strip()
+                                if isinstance(evidence, str)
+                                else ""
+                            )
+
+                            if (
+                                not normalized_evidence
+                                or normalized_evidence not in normalized_product_text
+                            ):
+                                continue
+
+                            try:
+                                number = float(value)
+                            except (TypeError, ValueError):
+                                continue
+
+                            converted = self._convert_to_base(number, unit)
+
+                            if converted is None:
+                                continue
+
+                            numeric_values.append(converted)
+                            verified_evidence.append(evidence)
+
+                        if numeric_values:
+
+                            extracted[index][normalized] = {
+                                "available": True,
+                                "value": verified_evidence,
+                                "numeric_value": numeric_values[0],
+                                "numeric_values": numeric_values,
+                                "source": "gemini_verified_evidence"
+                            }
+
+            except Exception as error:
+
+                print(
+                    "Gemini Product Attribute Extraction Error:",
+                    error
                 )
 
-                if converted is not None:
-                    matches.append(converted)
-
-        return matches
-    
-    
-    @staticmethod
-    def _extract_battery_life_values(text):
-        """
-        Extract explicit battery-life/playtime values.
-        Returns values in minutes.
-        """
-
-        text = str(text).lower()
-
-        pattern = (
-            r"(?<![\w.])"
-            r"(\d+(?:\.\d+)?)"
-            r"\s*(?:hours?|hrs?|hr|h)\b"
-        )
-
-        matches = re.findall(pattern, text, re.IGNORECASE)
-
-        values = []
-
-        for match in matches:
-            try:
-                minutes = float(match) * 60
-
-                if minutes not in values:
-                    values.append(minutes)
-
-            except (TypeError, ValueError):
-                continue
-
-        return values
+        return extracted
 
     # --------------------------------------------------
     # GENERIC ATTRIBUTE RESOLVER
@@ -415,82 +632,15 @@ Rules:
     def _resolve_attribute(self, attribute, evidence_terms, product):
 
         data = self._get_product_data(product)
-
         normalized_attribute = self._normalize_attribute(attribute)
 
-        product_text = self._get_product_text(product)
+        normalized_attribute = {
+            "memory": "ram",
+            "water_resistant": "waterproof",
+            "water_resistance": "waterproof",
+            "waterproofing": "waterproof"
+        }.get(normalized_attribute, normalized_attribute)
 
-        # WATERPROOF
-        if normalized_attribute in {
-            "waterproof",
-            "water resistance",
-            "water resistant",
-            "waterproofing"
-        }:
-            return self._resolve_waterproof(product)
-
-        # RAM AND STORAGE
-        if normalized_attribute in {"ram", "memory", "storage"}:
-
-            capacity_values = self._extract_capacity_matches(
-                product_text,
-                normalized_attribute
-            )
-
-            if capacity_values:
-                return {
-                    "available": True,
-                    "value": capacity_values,
-                    "numeric_value": None,
-                    "numeric_values": capacity_values,
-                    "source": "capacity_text"
-                }
-
-            return {
-                "available": False,
-                "value": None,
-                "numeric_value": None,
-                "numeric_values": [],
-                "source": None
-            }
-
-        # BATTERY LIFE
-        if normalized_attribute == "battery life":
-
-            battery_text = product_text
-
-            for field in [
-                "battery_life",
-                "playtime",
-                "battery_duration"
-            ]:
-                value = data.get(field)
-
-                if value is not None:
-                    battery_text += " " + str(value).lower()
-
-            battery_values = self._extract_battery_life_values(
-                battery_text
-            )
-
-            if battery_values:
-                return {
-                    "available": True,
-                    "value": battery_values,
-                    "numeric_value": battery_values[0],
-                    "numeric_values": battery_values,
-                    "source": "battery_text"
-                }
-
-            return {
-                "available": False,
-                "value": None,
-                "numeric_value": None,
-                "numeric_values": [],
-                "source": None
-            }
-
-        # OTHER STRUCTURED ATTRIBUTES
         field_candidates = self.ATTRIBUTE_FIELD_MAP.get(
             normalized_attribute,
             []
@@ -537,26 +687,6 @@ Rules:
                     "source": field
                 }
 
-        terms = [
-            str(term).lower().strip()
-            for term in evidence_terms
-            if term
-        ]
-
-        if normalized_attribute:
-            terms.append(normalized_attribute)
-
-        terms = list(set(terms))
-
-        if any(term in product_text for term in terms):
-            return {
-                "available": True,
-                "value": None,
-                "numeric_value": None,
-                "numeric_values": [],
-                "source": "product_text"
-            }
-
         return {
             "available": False,
             "value": None,
@@ -564,6 +694,7 @@ Rules:
             "numeric_values": [],
             "source": None
         }
+
     # --------------------------------------------------
     # UNIT NORMALIZATION
     # --------------------------------------------------
@@ -574,46 +705,34 @@ Rules:
         aliases = {
             "hour": "hours", "hours": "hours",
             "hr": "hours", "hrs": "hours", "h": "hours",
-
             "minute": "minutes", "minutes": "minutes",
             "min": "minutes", "mins": "minutes",
-
             "gb": "gb", "gigabyte": "gb", "gigabytes": "gb",
             "tb": "tb", "terabyte": "tb", "terabytes": "tb",
             "mb": "mb", "megabyte": "mb", "megabytes": "mb",
-
             "w": "watts", "watt": "watts", "watts": "watts",
             "kw": "kilowatts", "kilowatt": "kilowatts",
             "kilowatts": "kilowatts",
-
             "mah": "mah", "milliamp hours": "mah",
             "milliamp-hours": "mah",
-
             "ah": "ah", "amp hours": "ah", "amp-hours": "ah",
-
             "g": "grams", "gram": "grams", "grams": "grams",
             "kg": "kilograms", "kilogram": "kilograms",
             "kilograms": "kilograms",
             "mg": "milligrams", "milligram": "milligrams",
             "milligrams": "milligrams",
-
             "mm": "mm", "millimeter": "mm",
             "millimeters": "mm", "millimetre": "mm",
             "millimetres": "mm",
-
             "cm": "cm", "centimeter": "cm",
             "centimeters": "cm", "centimetre": "cm",
             "centimetres": "cm",
-
             "m": "meters", "meter": "meters", "meters": "meters",
             "metre": "meters", "metres": "meters",
-
             "in": "inches", "inch": "inches", "inches": "inches",
             "ft": "feet", "foot": "feet", "feet": "feet",
-
             "%": "percent", "percent": "percent",
             "v": "volts", "volt": "volts", "volts": "volts",
-
             "currency": "currency", "dollar": "currency",
             "dollars": "currency", "usd": "currency"
         }
@@ -631,27 +750,21 @@ Rules:
         conversions = {
             "hours": ("time", 60),
             "minutes": ("time", 1),
-
             "mb": ("storage", 1),
             "gb": ("storage", 1024),
             "tb": ("storage", 1024 ** 2),
-
             "watts": ("power", 1),
             "kilowatts": ("power", 1000),
-
             "mah": ("capacity", 1),
             "ah": ("capacity", 1000),
-
             "grams": ("weight", 1),
             "kilograms": ("weight", 1000),
             "milligrams": ("weight", 0.001),
-
             "mm": ("length", 1),
             "cm": ("length", 10),
             "meters": ("length", 1000),
             "inches": ("length", 25.4),
             "feet": ("length", 304.8),
-
             "percent": ("percentage", 1),
             "volts": ("voltage", 1),
             "currency": ("currency", 1)
@@ -786,10 +899,10 @@ Rules:
             return "UNVERIFIABLE"
 
         unit = condition.get("unit")
-
         normalized_unit = AnswerabilityValidator._normalize_unit(unit)
 
         if normalized_unit:
+
             expected_value = AnswerabilityValidator._convert_to_base(
                 expected_value,
                 normalized_unit
@@ -803,26 +916,25 @@ Rules:
             if operator == ">" and value > expected_value:
                 return "SATISFIED"
 
-            elif operator == "<" and value < expected_value:
+            if operator == "<" and value < expected_value:
                 return "SATISFIED"
 
-            elif operator == ">=" and value >= expected_value:
+            if operator == ">=" and value >= expected_value:
                 return "SATISFIED"
 
-            elif operator == "<=" and value <= expected_value:
+            if operator == "<=" and value <= expected_value:
                 return "SATISFIED"
 
-            elif operator == "==" and value == expected_value:
+            if operator == "==" and value == expected_value:
                 return "SATISFIED"
 
         return "NOT_SATISFIED"
-    
-    
+
+    # --------------------------------------------------
+    # PRODUCT RELEVANCE VALIDATION
+    # --------------------------------------------------
+
     def validate_product_relevance(self, user_query, products):
-        """
-        Use Gemini to identify products that genuinely match
-        the user's requested product type.
-        """
 
         if not products:
             return {
@@ -836,17 +948,22 @@ Rules:
         for index, product in enumerate(products):
 
             data = self._get_product_data(product)
+            categories = data.get("categories") or ""
 
             product_details.append({
                 "index": index,
                 "title": str(data.get("title") or ""),
-                "category": str(data.get("main_category") or ""),
-                "store": str(data.get("store") or "")
+                "main_category": str(data.get("main_category") or ""),
+                "product_categories": (
+                    json.dumps(categories, ensure_ascii=False)
+                    if isinstance(categories, (list, dict))
+                    else str(categories)
+                ),
+                "brand": str(data.get("store") or data.get("brand") or "")
             })
 
         prompt = f"""
-You are a strict product relevance evaluator for a product
-recommendation system.
+You are a product relevance evaluator.
 
 USER REQUEST:
 {user_query}
@@ -854,42 +971,42 @@ USER REQUEST:
 PRODUCT CANDIDATES:
 {json.dumps(product_details, ensure_ascii=False)}
 
-TASK:
-Evaluate whether each candidate genuinely matches the
-product type and intent expressed in the user's request.
+Determine whether each candidate genuinely matches the product
+type and semantic intent of the user's request.
 
-CLASSIFICATION RULES:
+Evaluate the actual product identity using its title, main category,
+and detailed product categories.
 
-1. Include products that directly match the requested product type.
-2. Exclude accessories, replacement parts, and products that
-   merely mention compatibility with the requested product.
-3. Exclude products that are related but are actually a
-   different product type.
-4. Treat novelty products and unusual alternative uses as
-   lower relevance. Exclude them when they do not represent
-   a normal example of the requested product.
-5. Do not exclude a genuine product merely because its brand
-   is unfamiliar or its rating is low.
-6. Do not use rating, popularity, or price to determine
-   product-type relevance.
-7. Evaluate the actual product represented by its title
-   and category, not isolated matching words.
-8. Preserve the original candidate indices.
+Include products that directly match the requested product type
+and intended use.
+
+Exclude accessories, replacement parts, and products that only
+mention compatibility with the requested product.
+
+Do not rely on isolated matching words. Understand the product
+identity and the complete user request.
+
+Do not use rating, popularity, or price to determine product-type
+relevance.
+
+Preserve every original candidate index.
 
 Return ONLY valid JSON:
 
 {{
-    "relevant_product_indices": [0, 2, 4],
+    "relevant_product_indices": [0, 2],
     "excluded_products": [
         {{
             "index": 1,
-            "reason": "Novelty product rather than a conventional product."
+            "reason": "Accessory rather than the requested product."
         }}
     ]
 }}
 
-Include every candidate in either the relevant or excluded list.
-Do not invent product indices.
+Include every candidate exactly once.
+Do not duplicate or omit indices.
+Do not invent indices.
+Return valid JSON only.
 """
 
         try:
@@ -910,52 +1027,84 @@ Do not invent product indices.
             if not isinstance(result, dict):
                 raise ValueError("Invalid response structure.")
 
-            relevant_indices = result.get(
-                "relevant_product_indices"
-            )
+            relevant_indices = result.get("relevant_product_indices")
+            excluded_products = result.get("excluded_products")
 
             if not isinstance(relevant_indices, list):
-                raise ValueError("Missing relevant product indices.")
-
-            relevant_indices = list(dict.fromkeys(
-                index
-                for index in relevant_indices
-                if isinstance(index, int)
-                and not isinstance(index, bool)
-                and 0 <= index < len(products)
-            ))
-
-            excluded_products = result.get(
-                "excluded_products", []
-            )
+                raise ValueError("Invalid relevant product indices.")
 
             if not isinstance(excluded_products, list):
-                excluded_products = []
+                raise ValueError("Invalid excluded products.")
+
+            valid_relevant = []
+            valid_excluded = []
+
+            for index in relevant_indices:
+
+                if (
+                    not isinstance(index, int)
+                    or isinstance(index, bool)
+                    or index < 0
+                    or index >= len(products)
+                ):
+                    raise ValueError("Invalid relevant product index.")
+
+                valid_relevant.append(index)
+
+            for item in excluded_products:
+
+                if not isinstance(item, dict):
+                    raise ValueError("Invalid excluded product entry.")
+
+                index = item.get("index")
+
+                if (
+                    not isinstance(index, int)
+                    or isinstance(index, bool)
+                    or index < 0
+                    or index >= len(products)
+                ):
+                    raise ValueError("Invalid excluded product index.")
+
+                valid_excluded.append({
+                    "index": index,
+                    "reason": str(
+                        item.get("reason") or "Not relevant to the request."
+                    )
+                })
+
+            all_indices = valid_relevant + [
+                item["index"] for item in valid_excluded
+            ]
+
+            expected_indices = list(range(len(products)))
+
+            if (
+                len(all_indices) != len(expected_indices)
+                or sorted(all_indices) != expected_indices
+            ):
+                raise ValueError(
+                    "Gemini classification is incomplete or contains duplicates."
+                )
 
             return {
                 "status": "SUCCESS",
-                "relevant_product_indices": relevant_indices,
-                "excluded_products": excluded_products
+                "relevant_product_indices": valid_relevant,
+                "excluded_products": valid_excluded
             }
 
         except Exception as error:
 
-            print(
-                f"Product Relevance Validation Error: {error}"
-            )
+            print(f"Product Relevance Validation Error: {error}")
 
-            # Fail open: do not discard products if Gemini fails.
             return {
                 "status": "ERROR",
-                "relevant_product_indices": list(
-                    range(len(products))
-                ),
+                "relevant_product_indices": list(range(len(products))),
                 "excluded_products": []
             }
 
-
     # --------------------------------------------------
-    # MANDATORY-CONDITION FILTERING
+    # MANDATORY CONDITION VALIDATION
     # --------------------------------------------------
 
     def validate_answerability(self, user_query, products):
@@ -986,35 +1135,43 @@ Do not invent product indices.
             }
 
         requested_attributes = requirements["requested_attributes"]
+        comparison_query = requirements["is_comparison_query"]
 
-        if not requested_attributes:
+        if comparison_query:
+
             return {
                 **empty_result,
                 "status": "ANSWERABLE",
-                "reason": "No specific attributes require validation.",
-                "matching_products": 
-                    [
-                        self._get_product_data(product).get(
-                            "title", "Unknown"
-                        )
-                        for product in products
-                    ],
+                "reason": "Comparison query: products retained for comparison.",
+                "is_comparison_query": True,
+                "requested_attributes": [
+                    item.get("attribute")
+                    for item in requested_attributes
+                ],
+                "matching_products": [
+                    self._get_product_data(product).get("title", "Unknown")
+                    for product in products
+                ],
                 "matching_product_indices": list(range(len(products)))
             }
 
-        # Detect comparative questions.
-        # Detect comparative and ranking questions.
-        comparison_query = bool(
-            re.search(
-                r"\b(highest|lowest|longest|shortest|"
-                r"most|least|maximum|minimum|best|worst|"
-                r"cheapest|cheap|affordable|"
-                r"top[- ]rated|highest[- ]rated|best[- ]rated|"
-                r"most[- ]popular|most[- ]reviewed|"
-                r"best[- ]selling|bestselling)\b",
-                user_query,
-                re.IGNORECASE
-            )
+        if not requested_attributes:
+
+            return {
+                **empty_result,
+                "status": "ANSWERABLE",
+                "reason": "No explicit product specifications require validation.",
+                "is_comparison_query": False,
+                "matching_products": [
+                    self._get_product_data(product).get("title", "Unknown")
+                    for product in products
+                ],
+                "matching_product_indices": list(range(len(products)))
+            }
+
+        gemini_extracted_attributes = self._extract_product_attributes(
+            products,
+            requested_attributes
         )
 
         product_coverage = []
@@ -1036,32 +1193,54 @@ Do not invent product indices.
             for attribute_info in requested_attributes:
 
                 attribute = attribute_info.get("attribute", "")
-
-                evidence_terms = attribute_info.get(
-                    "evidence_terms",
-                    []
-                )
+                evidence_terms = attribute_info.get("evidence_terms", [])
 
                 if not isinstance(evidence_terms, list):
                     evidence_terms = []
 
-                resolved = self._resolve_attribute(
-                    attribute,
-                    evidence_terms,
-                    product
+                normalized_attribute = self._normalize_attribute(attribute)
+
+                normalized_attribute = {
+                    "memory": "ram",
+                    "water_resistant": "waterproof",
+                    "water_resistance": "waterproof",
+                    "waterproofing": "waterproof"
+                }.get(normalized_attribute, normalized_attribute)
+
+                gemini_resolved = (
+                    gemini_extracted_attributes
+                    .get(product_index, {})
+                    .get(normalized_attribute)
                 )
 
-                normalized_attribute = self._normalize_attribute(
-                    attribute
-                )
+                if normalized_attribute in {
+                    "storage_type",
+                    "ram",
+                    "storage",
+                    "battery_life",
+                    "waterproof",
+                    "connectivity"
+                }:
 
-                numeric_values = resolved.get(
-                    "numeric_values", []
-                )
+                    resolved = gemini_resolved or {
+                        "available": False,
+                        "value": None,
+                        "numeric_value": None,
+                        "numeric_values": [],
+                        "source": None
+                    }
 
+                else:
+
+                    resolved = self._resolve_attribute(
+                        attribute,
+                        evidence_terms,
+                        product
+                    )
+
+                numeric_values = resolved.get("numeric_values", [])
                 extracted_values[attribute] = numeric_values
 
-                # Missing information is recorded, not invented.
                 if not resolved["available"]:
 
                     missing.append(attribute)
@@ -1072,32 +1251,57 @@ Do not invent product indices.
 
                 condition = attribute_info.get("condition")
 
-                # Comparative questions should not be treated as
-                # numerical mandatory-condition filters.
-                if comparison_query:
-                    condition_results[attribute] = "AVAILABLE"
-                    continue
-
                 if condition is None:
+
                     condition_results[attribute] = "AVAILABLE"
                     continue
 
-                # Boolean waterproofing.
-                if normalized_attribute in {
-                    "waterproof",
-                    "water resistance",
-                    "water resistant",
-                    "waterproofing"
-                }:
+                if normalized_attribute == "waterproof":
 
-                    if resolved.get("value") is True:
-                        condition_results[attribute] = "SATISFIED"
+                    condition_results[attribute] = (
+                        "SATISFIED"
+                        if resolved.get("value") is True
+                        else "NOT_SATISFIED"
+                    )
+
+                    continue
+
+                # ----------------------------------
+                # CATEGORICAL CONDITION VALIDATION
+                # ----------------------------------
+
+                if normalized_attribute in {"storage_type", "connectivity"}:
+
+                    if not isinstance(condition, dict):
+
+                        condition_results[attribute] = "UNVERIFIABLE"
+                        continue
+
+                    operator = condition.get("operator")
+
+                    if operator in {"=", "=="}:
+
+                        requested_value = str(
+                            condition.get("value") or ""
+                        ).strip().lower()
+
+                        actual_value = str(
+                            resolved.get("value") or ""
+                        ).strip().lower()
+
+                        condition_results[attribute] = (
+                            "SATISFIED"
+                            if requested_value == actual_value
+                            else "NOT_SATISFIED"
+                        )
+
                     else:
-                        condition_results[attribute] = "NOT_SATISFIED"
+                        condition_results[attribute] = "UNVERIFIABLE"
 
                     continue
 
                 if not isinstance(condition, dict):
+
                     condition_results[attribute] = "UNVERIFIABLE"
                     continue
 
@@ -1108,25 +1312,9 @@ Do not invent product indices.
                     values = [resolved["numeric_value"]]
 
                 else:
-                    if normalized_attribute in {
-                        "ram", "memory", "storage",
-                        "battery life",
-                        "waterproof", "water resistance",
-                        "water resistant", "waterproofing"
-                    }:
-                        values = []
+                    values = []
 
-                    else:
-                        values = self._extract_numeric_values(
-                            self._get_product_text(product),
-                            condition.get("unit")
-                        )
-
-                result = self._evaluate_condition(
-                    values,
-                    condition
-                )
-
+                result = self._evaluate_condition(values, condition)
                 condition_results[attribute] = result
 
             product_result = {
@@ -1141,15 +1329,6 @@ Do not invent product indices.
             product_coverage.append(product_result)
 
             results = list(condition_results.values())
-
-            # Comparison: retain all previously retrieved products.
-            # The LLM can compare known values and report unknown values.
-            if comparison_query:
-
-                matching_products.append(title)
-                matching_product_indices.append(product_index)
-
-                continue
 
             if results and all(
                 result in {"AVAILABLE", "SATISFIED"}
@@ -1189,36 +1368,28 @@ Do not invent product indices.
             else:
                 missing_attributes.append(attribute)
 
-        has_unverified = bool(unverifiable_products)
-
-        has_missing_product_data = any(
-            item["missing_attributes"]
-            for item in product_coverage
-        )
-
         if not available_attributes:
             status = "NOT_ANSWERABLE"
 
-        elif (
-            missing_attributes
-            or has_missing_product_data
-            or has_unverified
-        ):
+        elif missing_attributes:
             status = "PARTIALLY_ANSWERABLE"
 
-        else:
+        elif matching_products:
             status = "ANSWERABLE"
+
+        else:
+            status = "PARTIALLY_ANSWERABLE"
 
         return {
             "status": status,
-            "reason": (
-                "Comparative query: products retained for comparison."
-                if comparison_query
-                else "All mandatory conditions were evaluated."
-            ),
-            "is_comparison_query": comparison_query,
+            "reason": "All explicit product specifications were evaluated.",
+            "is_comparison_query": False,
             "has_numerical_conditions": any(
                 isinstance(item.get("condition"), dict)
+                and isinstance(
+                    item.get("condition", {}).get("value"),
+                    (int, float)
+                )
                 for item in requested_attributes
             ),
             "requested_attributes": [
@@ -1233,5 +1404,3 @@ Do not invent product indices.
             "unverifiable_products": unverifiable_products,
             "product_coverage": product_coverage
         }
-        
-    

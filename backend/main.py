@@ -26,6 +26,9 @@ from backend.retrieval_systems.answerability_validator import (
     AnswerabilityValidator
 )
 
+from backend.retrieval_systems.category_searcher import CategorySearcher
+from backend.retrieval_systems.category_selector import CategorySelector
+
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -49,6 +52,8 @@ class ProductChatbot:
         print("\nLoading retrieval components...")
 
         self.query_processor = QueryProcessor()
+        self.category_searcher = CategorySearcher(self.query_processor)
+        self.category_selector = CategorySelector()
         self.semantic_searcher = SemanticSearcher()
         self.metadata_retriever = MetadataRetriever()
         self.context_builder = ContextBuilder()
@@ -603,6 +608,10 @@ class ProductChatbot:
         structured_data = None
         context = ""
         answerability_result = None
+        execution_branch = "UNSET"
+        category_candidates = []
+        selected_categories = []
+        category_filtered_count = 0
 
         if intent_type == "PRODUCT_COMPARISON":
 
@@ -632,143 +641,193 @@ class ProductChatbot:
                     "Ask the user to search for products first."
                 )
 
-        elif intent_type == "CATEGORY_LIST":
-
-            print("\nStep 7: Retrieving Product Categories")
-
-            structured_data = (
-                self.structured_retriever.get_category_summary()
-            )
-
-            context = (
-                f"Available product categories: "
-                f"{structured_data['total_categories']}\n\n"
-            )
-
-            for item in structured_data["categories"]:
-
-                context += (
-                    f"- {item['category']}: "
-                    f"{item['product_count']} products\n"
-                )
-
-            print("Category information retrieved successfully!")
-
         
-        elif intent_type == "CATALOG_REQUEST":
+        elif intent_type in {"CATALOG_REQUEST", "CATEGORY_LIST"}:
+            
+            execution_branch = "CATALOGUE_INTELLIGENCE"
 
-            print("\nStep 7: Semantic Product Catalogue Retrieval")
+            print("\nStep 7: Intelligent Product Catalogue Retrieval")
 
             semantic_description = query_analysis.get(
                 "semantic_description",
                 rewritten_query
             )
 
-            # Retrieve a larger candidate pool for catalogue requests.
-            candidate_limit = min(
-                max(top_k * 100, 1000),
-                self.semantic_searcher.index.ntotal
+            # 1. Retrieve relevant category paths using BGE.
+            category_candidates = self.category_searcher.search(
+                semantic_description,
+                top_k=30
             )
 
-            print("Semantic description:", semantic_description)
-            print("Candidate limit:", candidate_limit)
+            print("Category candidates:", len(category_candidates))
 
-            # Reuse the existing BGE + FAISS retrieval pipeline.
-            semantic_result = self.retrieve(
-                user_query=rewritten_query,
-                top_k=candidate_limit,
-                semantic_description=semantic_description
+            # 2. Select relevant categories using Gemini.
+            selected_categories = self.category_selector.select_categories(
+                user_query,
+                category_candidates
             )
 
-            search_results = semantic_result["search_results"]
-            semantic_products = semantic_result["products"]
+            if not selected_categories:
 
-            # Extract unique product IDs and preserve semantic order.
-            product_ids = []
-            semantic_scores = {}
+                print(
+                    "Category selection failed or returned no categories."
+                )
 
-            for product, result in zip(
-                semantic_products,
-                search_results
-            ):
+                context = (
+                    "No sufficiently relevant product categories "
+                    "were identified for this catalogue request."
+                )
 
-                metadata = product.get("metadata") or {}
-                parent_asin = metadata.get("parent_asin")
+                products = []
 
-                if not parent_asin:
-                    continue
+            else:
 
-                product_id = str(parent_asin)
+                print("\nSelected category paths:")
 
-                if product_id not in semantic_scores:
-                    product_ids.append(product_id)
+                for category in selected_categories:
+                    print("-", category)
 
-                semantic_scores[product_id] = max(
-                    semantic_scores.get(
+                # 3. Retrieve semantic product candidates.
+                candidate_limit = min(
+                    max(top_k * 100, 1000),
+                    self.semantic_searcher.index.ntotal
+                )
+
+                semantic_result = self.retrieve(
+                    user_query=rewritten_query,
+                    top_k=candidate_limit,
+                    semantic_description=semantic_description
+                )
+
+                search_results = semantic_result["search_results"]
+                semantic_products = semantic_result["products"]
+
+                product_ids = []
+                semantic_scores = {}
+
+                for product, result in zip(
+                    semantic_products,
+                    search_results
+                ):
+
+                    metadata = product.get("metadata") or {}
+                    parent_asin = metadata.get("parent_asin")
+
+                    if not parent_asin:
+                        continue
+
+                    product_id = str(parent_asin)
+
+                    if product_id not in semantic_scores:
+                        product_ids.append(product_id)
+
+                    semantic_scores[product_id] = max(
+                        semantic_scores.get(
+                            product_id,
+                            float("-inf")
+                        ),
+                        float(result.get("similarity_score", 0.0))
+                    )
+
+                print(
+                    "\nUnique semantic catalogue candidates:",
+                    len(product_ids)
+                )
+
+                # 4. Apply exact category paths and semantic product IDs.
+                structured_data = (
+                    self.structured_retriever.filter_products(
+                        product_ids=product_ids,
+                        category_paths=selected_categories,
+                        limit=len(product_ids)
+                    )
+                )
+
+                products = structured_data["products"]
+                category_filtered_count = structured_data["total_matches"]
+
+                print(
+                    "Products after category filtering:",
+                    structured_data["total_matches"]
+                )
+
+                # 5. Preserve semantic retrieval order.
+                semantic_order = {
+                    product_id: position
+                    for position, product_id in enumerate(product_ids)
+                }
+
+                products.sort(
+                    key=lambda product: semantic_order.get(
+                        str(product.get("parent_asin", "")),
+                        len(semantic_order)
+                    )
+                )
+
+                for product in products:
+
+                    product_id = str(product.get("parent_asin", ""))
+
+                    product["semantic_score"] = semantic_scores.get(
                         product_id,
-                        float("-inf")
-                    ),
-                    float(result.get("similarity_score", 0.0))
-                )
+                        0.0
+                    )
 
-            print(
-                "Unique semantic catalogue candidates:",
-                len(product_ids)
-            )
+                # 6. Build catalogue response context.
 
-            # Retrieve complete product information from the CSV.
-            structured_data = (
-                self.structured_retriever.filter_products(
-                    product_ids=product_ids,
-                    limit=len(product_ids)
-                )
-            )
+                if intent_type == "CATEGORY_LIST":
 
-            products = structured_data["products"]
+                    candidate_counts = {
+                        item["category_path"]: item["product_count"]
+                        for item in category_candidates
+                    }
 
-            # Restore BGE semantic ranking.
-            semantic_order = {
-                product_id: position
-                for position, product_id in enumerate(product_ids)
-            }
+                    context = (
+                        "AVAILABLE PRODUCT CATEGORY PATHS:\n\n"
+                        "The following are the exact category paths selected "
+                        "from the product catalogue:\n\n"
+                    )
 
-            products.sort(
-                key=lambda product: semantic_order.get(
-                    str(product.get("parent_asin", "")),
-                    len(semantic_order)
-                )
-            )
+                    for index, category in enumerate(
+                        selected_categories,
+                        start=1
+                    ):
 
-            # Attach semantic scores.
-            for product in products:
+                        context += (
+                            f"{index}. {category}\n"
+                            f"Products in category: "
+                            f"{candidate_counts.get(category, 'Unknown')}\n\n"
+                        )
 
-                product_id = str(product.get("parent_asin", ""))
+                    context += (
+                        f"Total selected category paths: "
+                        f"{len(selected_categories)}\n"
+                        "Report these detailed category paths to the user. "
+                        "Do not replace them with broad main_category labels."
+                    )
 
-                product["semantic_score"] = semantic_scores.get(
-                    product_id,
-                    0.0
-                )
+                else:
 
-            # Present the first 20 products in the catalogue context.
-            display_products = products[:20]
+                    display_products = products[:20]
 
-            context = (
-                "Semantically retrieved product catalogue candidates\n"
-                f"Matching retrieved products: {len(products)}\n"
-                f"Showing {len(display_products)} products:\n\n"
-            )
+                    context = (
+                        "Semantically retrieved and category-validated "
+                        "product catalogue\n"
+                        f"Matching retrieved products: {len(products)}\n"
+                        f"Showing {len(display_products)} products:\n\n"
+                    )
 
-            for index, product in enumerate(
-                display_products,
-                start=1
-            ):
+                    for index, product in enumerate(
+                        display_products,
+                        start=1
+                    ):
 
-                context += (
-                    f"{index}. {product['title']} "
-                    f"({product['main_category']})\n"
-                )
+                        context += (
+                            f"{index}. {product['title']} "
+                            f"({product['main_category']})\n"
+                        )
+            print("\nIntelligent catalogue retrieval completed!")
 
-            print("Semantic catalogue retrieval completed!")
 
         elif intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH", "FOLLOW_UP"}:
 
@@ -1514,7 +1573,12 @@ class ProductChatbot:
             "answer": answer,
             "conversation_history": conversation_history,
             "scope_status": scope_status,
-            "answerability": answerability_result
+            "answerability": answerability_result,
+            "execution_branch": execution_branch,
+            "category_candidates": len(category_candidates),
+            "selected_categories": selected_categories,
+            "category_filtered_count": category_filtered_count,
+            "memory_product_count": len(products),
         }
 
         print(
@@ -1575,10 +1639,27 @@ def main():
 
             print(result["answer"])
 
-        except Exception as error:
+            print("\n" + "=" * 60)
+            print("DEBUG SUMMARY")
+            print("=" * 60)
 
-            print("\nError processing your question:")
-            print(error)
+            print("Detected Intent:", result.get("intent"))
+            print("Detailed Intent:", result.get("intent_type"))
+            print("Execution Branch:", result.get("execution_branch"))
+            print("Category Candidates:", result.get("category_candidates"))
+            print("Selected Categories:", result.get("selected_categories"))
+            print("Products After Category Filtering:", result.get("category_filtered_count"))
+            print("Products Retained in Memory:", result.get("memory_product_count"))
+
+            print("ANSWERABILITY:", result.get("answerability"))
+            print("PRODUCTS AFTER FILTERING:", len(result.get("products") or []))
+            print("COVERAGE SAMPLE:", (result.get("product_coverage") or [])[:3])
+
+            print("=" * 60)
+
+        except Exception as error:
+            import traceback
+            traceback.print_exc()
 
 
 if __name__ == "__main__":

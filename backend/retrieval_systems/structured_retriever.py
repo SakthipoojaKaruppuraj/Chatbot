@@ -93,10 +93,20 @@ class StructuredRetriever:
         min_price_inclusive=True,
         max_price_inclusive=True,
         product_ids=None,
+        category_paths=None,
         limit=20
     ):
 
         filtered_df = self.df.copy()
+
+        # Restrict results to Gemini-selected exact category paths.
+        if category_paths is not None:
+
+            filtered_df = filtered_df[
+                filtered_df["categories"].fillna("").astype(str).isin(
+                    category_paths
+                )
+            ]
 
         # Restrict results to FAISS-retrieved or previous products.
         if product_ids is not None:
