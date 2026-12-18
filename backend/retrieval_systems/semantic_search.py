@@ -7,7 +7,7 @@ import numpy as np
 
 # Project data directory
 BASE_DIR = Path(__file__).resolve().parents[2]
-INDEX_PATH = BASE_DIR / "data" / "product_index.faiss"
+INDEX_PATH = BASE_DIR / "data" / "bge_product_index.faiss"
 
 
 class SemanticSearcher:
@@ -76,7 +76,7 @@ class SemanticSearcher:
 if __name__ == "__main__":
 
     # Import the query processor for standalone testing
-    from query_processor import QueryProcessor
+    from backend.retrieval_systems.query_processor import QueryProcessor
 
     processor = QueryProcessor()
     searcher = SemanticSearcher()

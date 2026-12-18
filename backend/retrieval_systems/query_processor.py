@@ -6,21 +6,30 @@ import numpy as np
 class QueryProcessor:
 
     def __init__(self):
-        self.model_name = "sentence-transformers/all-MiniLM-L6-v2"
 
-        print("Loading query embedding model...")
+        self.model_name = "BAAI/bge-base-en-v1.5"
+        self.query_prefix = (
+            "Represent this sentence for searching relevant passages: "
+        )
 
-        self.model = SentenceTransformer(self.model_name)
+        print("Loading BGE query embedding model...")
 
-        print("Query embedding model loaded successfully!")
+        self.model = SentenceTransformer(
+            self.model_name,
+            device="mps"
+        )
+
+        print("BGE query embedding model loaded successfully!")
 
     def process_query(self, query):
 
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Query cannot be empty.")
 
+        prepared_query = self.query_prefix + query.strip()
+
         query_embedding = self.model.encode(
-            query,
+            prepared_query,
             normalize_embeddings=True,
             convert_to_numpy=True
         )
@@ -29,6 +38,11 @@ class QueryProcessor:
             query_embedding,
             dtype=np.float32
         )
+
+        if query_embedding.shape != (768,):
+            raise ValueError(
+                f"Expected (768,) embedding, got {query_embedding.shape}"
+            )
 
         return query_embedding
 

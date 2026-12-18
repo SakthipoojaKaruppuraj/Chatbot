@@ -32,7 +32,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 
 REQUIRED_FILES = [
-    DATA_DIR / "product_index.faiss",
+    DATA_DIR / "bge_product_index.faiss",
     DATA_DIR / "metadata_offsets.npy",
     DATA_DIR / "embedding_metadata.jsonl"
 ]
@@ -654,27 +654,112 @@ class ProductChatbot:
 
             print("Category information retrieved successfully!")
 
+        
         elif intent_type == "CATALOG_REQUEST":
 
-            print("\nStep 7: Retrieving Product Catalogue")
+            print("\nStep 7: Semantic Product Catalogue Retrieval")
 
+            semantic_description = query_analysis.get(
+                "semantic_description",
+                rewritten_query
+            )
+
+            # Retrieve a larger candidate pool for catalogue requests.
+            candidate_limit = min(
+                max(top_k * 100, 1000),
+                self.semantic_searcher.index.ntotal
+            )
+
+            print("Semantic description:", semantic_description)
+            print("Candidate limit:", candidate_limit)
+
+            # Reuse the existing BGE + FAISS retrieval pipeline.
+            semantic_result = self.retrieve(
+                user_query=rewritten_query,
+                top_k=candidate_limit,
+                semantic_description=semantic_description
+            )
+
+            search_results = semantic_result["search_results"]
+            semantic_products = semantic_result["products"]
+
+            # Extract unique product IDs and preserve semantic order.
+            product_ids = []
+            semantic_scores = {}
+
+            for product, result in zip(
+                semantic_products,
+                search_results
+            ):
+
+                metadata = product.get("metadata") or {}
+                parent_asin = metadata.get("parent_asin")
+
+                if not parent_asin:
+                    continue
+
+                product_id = str(parent_asin)
+
+                if product_id not in semantic_scores:
+                    product_ids.append(product_id)
+
+                semantic_scores[product_id] = max(
+                    semantic_scores.get(
+                        product_id,
+                        float("-inf")
+                    ),
+                    float(result.get("similarity_score", 0.0))
+                )
+
+            print(
+                "Unique semantic catalogue candidates:",
+                len(product_ids)
+            )
+
+            # Retrieve complete product information from the CSV.
             structured_data = (
-                self.structured_retriever.get_product_catalog(
-                    limit=20,
-                    offset=0
+                self.structured_retriever.filter_products(
+                    product_ids=product_ids,
+                    limit=len(product_ids)
                 )
             )
 
+            products = structured_data["products"]
+
+            # Restore BGE semantic ranking.
+            semantic_order = {
+                product_id: position
+                for position, product_id in enumerate(product_ids)
+            }
+
+            products.sort(
+                key=lambda product: semantic_order.get(
+                    str(product.get("parent_asin", "")),
+                    len(semantic_order)
+                )
+            )
+
+            # Attach semantic scores.
+            for product in products:
+
+                product_id = str(product.get("parent_asin", ""))
+
+                product["semantic_score"] = semantic_scores.get(
+                    product_id,
+                    0.0
+                )
+
+            # Present the first 20 products in the catalogue context.
+            display_products = products[:20]
+
             context = (
-                "Product catalogue\n"
-                f"Total distinct products: "
-                f"{structured_data['total_products']}\n"
-                f"Showing first {len(structured_data['products'])} "
-                "products:\n\n"
+                "Semantically retrieved product catalogue candidates\n"
+                f"Matching retrieved products: {len(products)}\n"
+                f"Showing {len(display_products)} products:\n\n"
             )
 
             for index, product in enumerate(
-                structured_data["products"],
+                display_products,
                 start=1
             ):
 
@@ -683,7 +768,7 @@ class ProductChatbot:
                     f"({product['main_category']})\n"
                 )
 
-            print("Product catalogue retrieved successfully!")
+            print("Semantic catalogue retrieval completed!")
 
         elif intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH", "FOLLOW_UP"}:
 
@@ -809,32 +894,25 @@ class ProductChatbot:
             # semantic product relevance. Apply only explicit
             # structured constraints extracted from the query.
             structured_filter_keys = [
-                "brand",
                 "min_rating",
                 "max_rating",
                 "min_rating_inclusive",
                 "max_rating_inclusive",
                 "min_price",
                 "max_price",
-                "min_ram_gb",
-                "max_ram_gb",
-                "min_storage_gb",
-                "max_storage_gb",
-                "min_ram_inclusive",
-                "max_ram_inclusive",
-                "min_storage_inclusive",
-                "max_storage_inclusive"
+                "min_price_inclusive",
+                "max_price_inclusive"
             ]
 
-            structured_filters = {}
-
-            if intent_type == "FILTER_SEARCH":
-
-                structured_filters = {
-                    key: filters[key]
-                    for key in structured_filter_keys
-                    if key in filters
-                }
+            structured_filters = {
+                key: filters[key]
+                for key in structured_filter_keys
+                if key in filters
+                and (
+                    key.endswith("_inclusive")
+                    or filters[key] is not None
+                )
+            }
 
             print("\nApplying Explicit Structured Constraints:")
             print(structured_filters)
