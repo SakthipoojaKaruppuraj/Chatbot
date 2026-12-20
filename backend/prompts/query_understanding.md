@@ -201,7 +201,16 @@ Do not claim that a product exists before retrieval and validation.
 
 ## 12. Output Requirements
 
-Return ONLY valid JSON.
+Return ONLY one valid JSON object.
+
+STRICT JSON STRUCTURE RULES:
+1. Every field must have a quoted property name.
+2. Never output standalone arrays or values between object properties.
+3. The "preferences" field must always be present as a named property.
+4. Do not omit, rename, or add fields to the required structure.
+5. Ensure every property is separated by a comma.
+6. Ensure the output can be parsed directly using Python json.loads().
+7. Do not include Markdown, explanations, or text outside the JSON object.
 
 Use exactly this structure:
 

@@ -853,13 +853,18 @@ class ProductChatbot:
                 max(top_k * 20, 100),
                 self.semantic_searcher.index.ntotal
             )
+            
+            print("\nMEMORY HISTORY DEBUG:")
+            for i, turn in enumerate(session_memory.conversation_history):
+                print(
+                    f"Turn {i}: Query={turn.get('user')!r}, "
+                    f"Products={len(turn.get('products', []))}"
+                )
 
-            previous_products = (
-                session_memory.get_candidate_products()
-            )
+            previous_products = session_memory.get_latest_products()
 
             if not previous_products:
-                previous_products = session_memory.get_latest_products()
+                previous_products = session_memory.get_candidate_products()
 
             product_ids = None
             semantic_result = None
@@ -1099,7 +1104,8 @@ class ProductChatbot:
             answerability_result = (
                 self.answerability_validator.validate_answerability(
                     user_query=user_query,
-                    products=products
+                    products=products,
+                    ranking_preference=query_analysis.get("ranking_preference")
                 )
             )
 
@@ -1653,7 +1659,12 @@ def main():
 
             print("ANSWERABILITY:", result.get("answerability"))
             print("PRODUCTS AFTER FILTERING:", len(result.get("products") or []))
-            print("COVERAGE SAMPLE:", (result.get("product_coverage") or [])[:3])
+            answerability = result.get("answerability") or {}
+
+            print(
+                "COVERAGE SAMPLE:",
+                (answerability.get("product_coverage") or [])[:3]
+            )
 
             print("=" * 60)
 

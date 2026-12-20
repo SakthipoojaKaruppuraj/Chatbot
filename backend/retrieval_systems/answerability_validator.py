@@ -37,7 +37,7 @@ class AnswerabilityValidator:
     # REQUIREMENT EXTRACTION
     # --------------------------------------------------
 
-    def extract_requirements(self, user_query):
+    def extract_requirements(self, user_query, ranking_preference=None):
 
         prompt = f"""
 You are a semantic product requirement understanding component.
@@ -91,9 +91,63 @@ Specifications may include:
 Do not turn intended use, goals, or suitability into mandatory
 specifications.
 
-Determine whether the user is asking for a comparison or ranking.
+Determine whether the user explicitly requests a comparison
+between products. Ranking and sorting requests are separate
+from comparison.
 This includes requests to identify the highest-rated, lowest-priced,
 most popular, best, or otherwise ranked products.
+
+RANKING VS MANDATORY REQUIREMENTS:
+
+Ranking attributes must not be treated as mandatory product conditions.
+
+Examples:
+
+1. "Show the cheapest products"
+   - Do not create a mandatory price condition.
+   - Price is used for ascending ranking.
+
+2. "Show the highest-rated products"
+   - Do not create a mandatory rating condition.
+   - Rating is used for descending ranking.
+
+3. "Show the most popular products"
+   - Do not create a mandatory rating or review-count condition.
+   - Popularity is used for ranking.
+
+4. "Show products rated at least 4.5"
+   - This is an explicit mandatory rating condition.
+   - Extract operator >= and value 4.5.
+
+5. "Show products under $50"
+   - This is an explicit mandatory price condition.
+   - Extract the specified price threshold.
+
+For ranking-only requests, return:
+"requested_attributes": []
+
+Never generate a condition with a null numerical value.
+
+RANKING PREFERENCES ARE NOT MANDATORY CONDITIONS
+
+Do not extract ranking requests as mandatory product attributes.
+
+Examples:
+- "Show the cheapest products" → requested_attributes: []
+- "Show the highest-rated products" → requested_attributes: []
+- "Show the most popular products" → requested_attributes: []
+
+These requests only determine sorting. They do not impose
+a numerical threshold or mandatory condition.
+
+Only extract an attribute when the user explicitly specifies
+a requirement or threshold.
+
+Examples:
+- "Rating at least 4.5" → mandatory rating condition >= 4.5
+- "Price under $50" → mandatory price condition < 50
+
+Never generate a numerical condition with a null value.
 
 Return ONLY valid JSON in this structure:
 
@@ -136,8 +190,14 @@ Rules:
 12. SSD, HDD, and NVMe are storage types, not numerical capacities.
 13. Do not confuse graphics card memory with system RAM.
 14. Recognize waterproofing and water-resistance ratings.
-15. Set is_comparison_query to true when the request asks for
-    a comparison or ranking.
+15. Set is_comparison_query to true ONLY when the user explicitly
+    asks to compare two or more products or evaluate their
+    differences.
+
+    Ranking and sorting requests must NOT be classified as
+    comparison queries. This includes requests handled through
+    ranking preferences such as HIGHEST_RATED, MOST_POPULAR,
+    and LOWEST_PRICE.
 16. For storage type, use operator == and the requested type
     as a string value, such as SSD or HDD.
 17. Return valid JSON only.
@@ -145,6 +205,9 @@ Rules:
 
         try:
             response = generate_response(prompt)
+
+            print("\nDEBUG - RAW GEMINI REQUIREMENT RESPONSE:")
+            print(response)
 
             if not response:
                 return None
@@ -184,7 +247,11 @@ Rules:
 
                 condition = item.get("condition")
 
-                if not isinstance(condition, dict):
+                if (
+                    not isinstance(condition, dict)
+                    or not isinstance(condition.get("value"), (int, float))
+                    or isinstance(condition.get("value"), bool)
+                ):
                     condition = None
 
                 valid_attributes.append({
@@ -304,6 +371,12 @@ Rules:
                     "title": str(data.get("title") or ""),
                     "product_text": self._get_product_text(product)[:1500]
                 })
+                
+            print("\nDEBUG - BATTERY EXTRACTION INPUT:")
+            for item in product_details:
+                print(f"\nIndex: {item['index']}")
+                print(f"Title: {item['title']}")
+                print(f"Product text: {item['product_text']}")
 
             prompt = f"""
 You are a strict product specification extraction engine.
@@ -335,23 +408,89 @@ RULES:
 13. Use the exact attribute names supplied in REQUESTED ATTRIBUTES.
 14. When storage type is requested, return it as a top-level
     attribute named "storage_type", not nested inside "storage".
-15. Return storage capacity separately under "storage".
+15. Set is_comparison_query to true ONLY when the user explicitly
+    asks to compare two or more products or evaluate their
+    differences.
+    Ranking requests such as highest-rated, lowest-priced,
+    cheapest, most popular, or best products are NOT comparison
+    queries. They should remain normal product filtering requests.
 16. For categorical attributes such as storage_type and connectivity:
     - Return the extracted category as a top-level string value.
     - Include an exact evidence phrase from the product title or description.
     - Example: {{"value": "Bluetooth", "evidence": "Bluetooth wireless headphones"}}
     - Do not return categorical values inside the numeric values array.
+
 17. BATTERY LIFE EXTRACTION:
-    - Treat "Hrs", "Hours", "Hr", and "Playtime" as battery-life evidence.
-    - Extract numerical values directly from product titles and descriptions.
-    - Examples:
-      "40Hrs Battery Life" → 40 hours
-      "42Hrs Playtime" → 42 hours
-      "30 Hrs Battery Life" → 30 hours
-      "48Hrs Playtime" → 48 hours
-    - Do not mark battery_life unavailable when an explicit duration is present.
-    - Include the exact matching text as evidence.
-    - Do not confuse charging time with battery runtime.
+
+- Extract every explicitly stated battery runtime, playback,
+  playtime, operating time, or talk time.
+- Interpret the semantic meaning of each duration.
+- Never use the user's requested threshold to determine
+  whether a duration is available.
+- Preserve the distinction between these claim types:
+
+  EXACT:
+  A specific stated duration.
+  Example: "24 hours battery life".
+
+  RANGE:
+  A duration with both lower and upper bounds.
+  Example: "Lasts 8-10 Hours".
+
+  MINIMUM:
+  A guaranteed lower-bound claim.
+  Example: "18+ hours", "at least 18 hours".
+
+  MAXIMUM:
+  An upper-bound claim.
+  Example: "up to 10 hours", "maximum 10 hours".
+
+- Return the following fields for every duration:
+  claim_type, value, min_value, max_value, unit, evidence.
+
+- EXACT: populate value.
+- RANGE: populate min_value and max_value.
+- MINIMUM: populate value as the lower bound.
+- MAXIMUM: populate value as the upper bound.
+- Set unused numerical fields to null.
+
+- Preserve the original unit: hours or minutes.
+- Do not convert units.
+- Evidence must be an exact phrase from the supplied
+  product information.
+- Extract all distinct supported runtime claims.
+- Never interpret a maximum as a minimum.
+- Never interpret a range's upper bound as its guaranteed
+  runtime.
+- Do not infer runtime from battery capacity or product type.
+- Set available=false only when no explicit runtime exists.
+
+ADDITIONAL EXTRACTION RELIABILITY RULES:
+
+- Evaluate every product independently. Never skip a product
+  because its information appears less prominent or is written
+  in an unusual format.
+
+- Read the complete supplied title and product description
+  before determining attribute availability.
+
+- Treat explicit runtime statements as valid regardless of
+  whether they appear in the title, feature description,
+  specification text, or marketing description.
+
+- Understand expressions such as "up to 12 hours",
+  "18+ hour battery", "10 hr battery", and
+  "24-hour wireless streaming" as explicit runtime claims.
+
+- Do not require the words "battery life" when the context
+  clearly establishes playback or operating duration.
+
+- Before returning available=false, verify that no explicit
+  runtime claim exists anywhere in the supplied product text.
+
+- Do not infer a runtime from battery capacity, product category,
+  or another product's specifications.
+
 
 Return ONLY valid JSON:
 
@@ -476,18 +615,24 @@ Return ONLY valid JSON:
                             categorical_value = details.get("value")
                             evidence = details.get("evidence")
 
-                            normalized_product_text = re.sub(
-                                r"\s+",
-                                " ",
-                                product_text.lower()
-                            ).strip()
+                            def normalize_battery_text(text):
+                                text = str(text).lower()
+
+                                # Normalize equivalent hour expressions.
+                                text = re.sub(
+                                    r"(\d+(?:\.\d+)?)\s*[- ]?\s*(?:hrs?|hours?)\b",
+                                    r"\1 hours",
+                                    text
+                                )
+
+                                text = re.sub(r"\s+", " ", text).strip()
+                                return text
+
+
+                            normalized_product_text = normalize_battery_text(product_text)
 
                             normalized_evidence = (
-                                re.sub(
-                                    r"\s+",
-                                    " ",
-                                    evidence.lower()
-                                ).strip()
+                                normalize_battery_text(evidence)
                                 if isinstance(evidence, str)
                                 else ""
                             )
@@ -518,14 +663,14 @@ Return ONLY valid JSON:
                             evidence = details.get("evidence")
 
                             normalized_product_text = re.sub(
-                                r"\s+",
+                                r"[\W_]+",
                                 " ",
                                 product_text.lower()
                             ).strip()
 
                             normalized_evidence = (
                                 re.sub(
-                                    r"\s+",
+                                    r"[\W_]+",
                                     " ",
                                     evidence.lower()
                                 ).strip()
@@ -561,6 +706,7 @@ Return ONLY valid JSON:
 
                         numeric_values = []
                         verified_evidence = []
+                        battery_claims = []
 
                         for entry in values:
 
@@ -568,20 +714,19 @@ Return ONLY valid JSON:
                                 continue
 
                             evidence = entry.get("evidence")
-                            value = entry.get("value")
                             unit = entry.get("unit")
 
                             normalized_product_text = re.sub(
-                                r"\s+",
+                                r"[\W_]+",
                                 " ",
-                                product_text.lower()
+                                product_text.casefold()
                             ).strip()
 
                             normalized_evidence = (
                                 re.sub(
-                                    r"\s+",
+                                    r"[\W_]+",
                                     " ",
-                                    evidence.lower()
+                                    evidence.casefold()
                                 ).strip()
                                 if isinstance(evidence, str)
                                 else ""
@@ -593,8 +738,84 @@ Return ONLY valid JSON:
                             ):
                                 continue
 
+                            # Battery life: preserve Gemini's semantic claim type.
+                            if normalized == "battery_life":
+
+                                claim_type = str(
+                                    entry.get("claim_type", "")
+                                ).upper()
+
+                                if claim_type not in {
+                                    "EXACT", "RANGE", "MINIMUM", "MAXIMUM"
+                                }:
+                                    continue
+
+                                claim = {
+                                    "claim_type": claim_type,
+                                    "evidence": evidence
+                                }
+
+                                if claim_type == "RANGE":
+
+                                    min_value = entry.get("min_value")
+                                    max_value = entry.get("max_value")
+
+                                    try:
+                                        min_value = float(min_value)
+                                        max_value = float(max_value)
+                                    except (TypeError, ValueError):
+                                        continue
+
+                                    if (
+                                        not math.isfinite(min_value)
+                                        or not math.isfinite(max_value)
+                                        or min_value > max_value
+                                    ):
+                                        continue
+
+                                    min_base = self._convert_to_base(
+                                        min_value, unit
+                                    )
+                                    max_base = self._convert_to_base(
+                                        max_value, unit
+                                    )
+
+                                    if min_base is None or max_base is None:
+                                        continue
+
+                                    claim["min_value"] = min_base
+                                    claim["max_value"] = max_base
+                                    numeric_values.extend([
+                                        min_base, max_base
+                                    ])
+
+                                else:
+
+                                    try:
+                                        number = float(entry.get("value"))
+                                    except (TypeError, ValueError):
+                                        continue
+
+                                    if not math.isfinite(number):
+                                        continue
+
+                                    converted = self._convert_to_base(
+                                        number, unit
+                                    )
+
+                                    if converted is None:
+                                        continue
+
+                                    claim["value"] = converted
+                                    numeric_values.append(converted)
+
+                                battery_claims.append(claim)
+                                verified_evidence.append(evidence)
+                                continue
+
+                            # Existing numeric extraction for other attributes.
                             try:
-                                number = float(value)
+                                number = float(entry.get("value"))
                             except (TypeError, ValueError):
                                 continue
 
@@ -606,7 +827,18 @@ Return ONLY valid JSON:
                             numeric_values.append(converted)
                             verified_evidence.append(evidence)
 
-                        if numeric_values:
+                        if normalized == "battery_life" and battery_claims:
+
+                            extracted[index][normalized] = {
+                                "available": True,
+                                "value": verified_evidence,
+                                "numeric_value": numeric_values[0],
+                                "numeric_values": numeric_values,
+                                "battery_claims": battery_claims,
+                                "source": "gemini_verified_evidence"
+                            }
+
+                        elif numeric_values:
 
                             extracted[index][normalized] = {
                                 "available": True,
@@ -615,7 +847,7 @@ Return ONLY valid JSON:
                                 "numeric_values": numeric_values,
                                 "source": "gemini_verified_evidence"
                             }
-
+                            
             except Exception as error:
 
                 print(
@@ -866,6 +1098,118 @@ Return ONLY valid JSON:
                     continue
 
         return values
+    
+    @staticmethod
+    def _evaluate_battery_condition(claims, condition):
+
+        if not claims or not isinstance(condition, dict):
+            return "UNVERIFIABLE"
+
+        operator = condition.get("operator")
+
+        if operator == "=":
+            operator = "=="
+
+        if operator not in {">", "<", ">=", "<=", "=="}:
+            return "UNVERIFIABLE"
+
+        try:
+            expected = float(condition.get("value"))
+        except (TypeError, ValueError):
+            return "UNVERIFIABLE"
+
+        if not math.isfinite(expected):
+            return "UNVERIFIABLE"
+
+        unit = AnswerabilityValidator._normalize_unit(
+            condition.get("unit")
+        )
+
+        if unit:
+            expected = AnswerabilityValidator._convert_to_base(
+                expected, unit
+            )
+
+            if expected is None:
+                return "UNVERIFIABLE"
+
+        results = []
+
+        for claim in claims:
+
+            claim_type = claim.get("claim_type")
+
+            if claim_type == "EXACT":
+                lower = upper = claim.get("value")
+
+            elif claim_type == "RANGE":
+                lower = claim.get("min_value")
+                upper = claim.get("max_value")
+
+            elif claim_type == "MINIMUM":
+                lower = claim.get("value")
+                upper = math.inf
+
+            elif claim_type == "MAXIMUM":
+                lower = -math.inf
+                upper = claim.get("value")
+
+            else:
+                continue
+
+            if lower is None or upper is None:
+                continue
+
+            if operator == ">=":
+                if lower >= expected:
+                    results.append("SATISFIED")
+                elif upper < expected:
+                    results.append("NOT_SATISFIED")
+                else:
+                    results.append("UNVERIFIABLE")
+
+            elif operator == ">":
+                if lower > expected:
+                    results.append("SATISFIED")
+                elif upper <= expected:
+                    results.append("NOT_SATISFIED")
+                else:
+                    results.append("UNVERIFIABLE")
+
+            elif operator == "<=":
+                if upper <= expected:
+                    results.append("SATISFIED")
+                elif lower > expected:
+                    results.append("NOT_SATISFIED")
+                else:
+                    results.append("UNVERIFIABLE")
+
+            elif operator == "<":
+                if upper < expected:
+                    results.append("SATISFIED")
+                elif lower >= expected:
+                    results.append("NOT_SATISFIED")
+                else:
+                    results.append("UNVERIFIABLE")
+
+            elif operator == "==":
+                if lower == upper == expected:
+                    results.append("SATISFIED")
+                elif expected < lower or expected > upper:
+                    results.append("NOT_SATISFIED")
+                else:
+                    results.append("UNVERIFIABLE")
+
+        if not results:
+            return "UNVERIFIABLE"
+
+        if "SATISFIED" in results:
+            return "SATISFIED"
+
+        if all(result == "NOT_SATISFIED" for result in results):
+            return "NOT_SATISFIED"
+
+        return "UNVERIFIABLE"
 
     # --------------------------------------------------
     # CONDITION EVALUATION
@@ -1107,7 +1451,9 @@ Return valid JSON only.
     # MANDATORY CONDITION VALIDATION
     # --------------------------------------------------
 
-    def validate_answerability(self, user_query, products):
+    def validate_answerability(
+        self, user_query, products, ranking_preference=None
+    ):
 
         empty_result = {
             "status": "NOT_ANSWERABLE",
@@ -1125,7 +1471,10 @@ Return valid JSON only.
         if not products:
             return empty_result
 
-        requirements = self.extract_requirements(user_query)
+        requirements = self.extract_requirements(
+            user_query,
+            ranking_preference=ranking_preference
+        )
 
         if requirements is None:
             return {
@@ -1303,6 +1652,17 @@ Return valid JSON only.
                 if not isinstance(condition, dict):
 
                     condition_results[attribute] = "UNVERIFIABLE"
+                    continue
+                
+                if normalized_attribute == "battery_life":
+
+                    condition_results[attribute] = (
+                        self._evaluate_battery_condition(
+                            resolved.get("battery_claims", []),
+                            condition
+                        )
+                    )
+
                     continue
 
                 if numeric_values:

@@ -116,6 +116,9 @@ LATEST USER MESSAGE:
         try:
 
             response = generate_response(prompt)
+            
+            print("\nDEBUG - RAW QUERY UNDERSTANDING RESPONSE:")
+            print(response)
 
             if not response or not isinstance(response, str):
                 return self._fallback_result(query)
