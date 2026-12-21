@@ -906,7 +906,21 @@ class ProductChatbot:
                     "\nRetrieving semantic candidates:",
                     candidate_limit
                 )
+                
+                debug_text = (
+                    "\n========== RETRIEVAL QUERY DEBUG ==========\n"
+                    f"Original User Query: {user_query}\n"
+                    f"Rewritten Query: {rewritten_query}\n"
+                    f"Intent: {intent_type}\n"
+                    f"Semantic Description: {query_analysis.get('semantic_description')}\n"
+                    "==========================================\n"
+                )
 
+                print(debug_text)
+
+                with open("retrieval_debug.txt", "w") as f:
+                    f.write(debug_text)
+                    
                 semantic_result = self.retrieve(
                     user_query=rewritten_query,
                     top_k=candidate_limit,
@@ -1160,6 +1174,22 @@ class ProductChatbot:
                     "Requirement extraction failed. "
                     "Original products retained."
                 )
+                
+        print("\n========== DEBUG: CANDIDATES BEFORE RELEVANCE VALIDATION ==========")
+        print("Original User Query:", user_query)
+        print("Intent:", intent_type)
+        print("Candidate Count:", len(products))
+
+        for i, product in enumerate(products[:15]):
+            data = self.answerability_validator._get_product_data(product)
+
+            print(
+                f"\n{i} | Title: {data.get('title')}"
+                f"\n  Main Category: {data.get('main_category')}"
+                f"\n  Categories: {data.get('categories')}"
+            )
+
+        print("===================================================================\n")
 
         
         # Step 7.5.1: Product Relevance Validation.

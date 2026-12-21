@@ -1,7 +1,8 @@
+
 import React from "react";
 import "./Sidebar.css";
 
-function Sidebar({ onClearHistory }) {
+function Sidebar({ onClearHistory, onShowHistory }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -13,7 +14,10 @@ function Sidebar({ onClearHistory }) {
       </div>
 
       <div className="sidebar-menu">
-        <button className="sidebar-menu-item active">
+        <button
+          className="sidebar-menu-item active"
+          onClick={onShowHistory}
+        >
           <span>◷</span>
           <span>Chat History</span>
         </button>

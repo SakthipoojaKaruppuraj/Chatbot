@@ -13,6 +13,11 @@ from backend.api.schemas import (
     HealthResponse
 )
 
+from backend.api.schemas import (
+    ConversationTurn,
+    ChatHistoryResponse
+)
+
 
 router = APIRouter()
 
@@ -122,4 +127,37 @@ def clear_memory(request: ClearMemoryRequest):
     return ClearMemoryResponse(
         session_id=request.session_id,
         message="Conversation memory cleared successfully."
+    )
+
+@router.get(
+    "/history/{session_id}",
+    response_model=ChatHistoryResponse
+)
+def get_chat_history(session_id: str):
+
+    with session_lock:
+
+        memory = session_memories.get(session_id)
+
+        if memory is None:
+            return ChatHistoryResponse(
+                session_id=session_id,
+                history=[],
+                total_turns=0
+            )
+
+        history = memory.get_history()
+
+    conversation = [
+        ConversationTurn(
+            user=turn["user"],
+            assistant=turn["assistant"]
+        )
+        for turn in history
+    ]
+
+    return ChatHistoryResponse(
+        session_id=session_id,
+        history=conversation,
+        total_turns=len(conversation)
     )

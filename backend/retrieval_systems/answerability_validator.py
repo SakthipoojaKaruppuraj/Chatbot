@@ -246,14 +246,28 @@ Rules:
                     evidence = []
 
                 condition = item.get("condition")
+                attribute_name = attribute.strip().lower().replace("-", "_")
 
-                if (
-                    not isinstance(condition, dict)
-                    or not isinstance(condition.get("value"), (int, float))
-                    or isinstance(condition.get("value"), bool)
-                ):
+                if not isinstance(condition, dict):
                     condition = None
 
+                else:
+                    value = condition.get("value")
+
+                    is_numeric = (
+                        isinstance(value, (int, float))
+                        and not isinstance(value, bool)
+                    )
+
+                    is_categorical = (
+                        attribute_name in {"storage_type", "connectivity"}
+                        and isinstance(value, str)
+                        and bool(value.strip())
+                    )
+
+                    if not (is_numeric or is_categorical):
+                        condition = None
+                            
                 valid_attributes.append({
                     "attribute": attribute.strip(),
                     "evidence_terms": evidence,
@@ -1315,8 +1329,22 @@ USER REQUEST:
 PRODUCT CANDIDATES:
 {json.dumps(product_details, ensure_ascii=False)}
 
-Determine whether each candidate genuinely matches the product
-type and semantic intent of the user's request.
+Determine the primary product type requested by the user.
+
+IMPORTANT:
+- Identify the main product separately from its requested specifications.
+- Specifications such as SSD storage, RAM, battery life, screen size,
+  and processor describe the requested product. They are NOT separate
+  product types.
+
+For example:
+- "Suggest laptops with SSD storage"
+  Main product type: Laptop
+  Specification: SSD storage
+
+- A laptop containing an SSD is relevant.
+- A standalone SSD or external SSD is NOT a laptop.
+- Do not classify a specification as the requested product type.
 
 Evaluate the actual product identity using its title, main category,
 and detailed product categories.

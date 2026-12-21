@@ -47,3 +47,21 @@ export const clearChatHistory = async (sessionId) => {
     throw error;
   }
 };
+
+export const getChatHistory = async (sessionId) => {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/history/${encodeURIComponent(sessionId)}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Unable to retrieve conversation history.");
+    }
+
+    return await response.json();
+
+  } catch (error) {
+    console.error("Get History API Error:", error);
+    throw error;
+  }
+};

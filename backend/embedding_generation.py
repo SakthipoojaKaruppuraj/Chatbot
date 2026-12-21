@@ -18,7 +18,7 @@ EMBEDDING_FILE = BASE_DIR / "data" / "product_embeddings.npy"
 
 METADATA_FILE = BASE_DIR / "data" / "embedding_metadata.jsonl"
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_NAME = "BAAI/bge-large-en-v1.5"
 
 BATCH_SIZE = 64
 

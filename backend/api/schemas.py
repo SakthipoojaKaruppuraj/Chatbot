@@ -67,3 +67,13 @@ class HealthResponse(BaseModel):
     status: str
 
     message: str
+    
+class ConversationTurn(BaseModel):
+    user: str
+    assistant: str
+
+
+class ChatHistoryResponse(BaseModel):
+    session_id: str
+    history: List[ConversationTurn]
+    total_turns: int

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 
 import Sidebar from "./components/Sidebar/Sidebar";
@@ -8,7 +9,8 @@ import ChatInput from "./components/ChatInput/ChatInput";
 
 import {
   sendChatMessage,
-  clearChatHistory
+  clearChatHistory,
+  getChatHistory
 } from "./services/chatService";
 
 import "./App.css";
@@ -17,11 +19,11 @@ function App() {
   const [messages, setMessages] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Maintain one session ID throughout this browser session.
   const [sessionId] = useState(
     () => `sago_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
   );
 
+  // Send a message to SAGO
   const handleSendMessage = async (text) => {
     const trimmedMessage = text.trim();
 
@@ -41,10 +43,7 @@ function App() {
     setIsLoading(true);
 
     try {
-      const response = await sendChatMessage(
-        trimmedMessage,
-        sessionId
-      );
+      const response = await sendChatMessage(trimmedMessage, sessionId);
 
       const assistantMessage = {
         id: `${Date.now()}_assistant`,
@@ -58,15 +57,16 @@ function App() {
       ]);
 
     } catch (error) {
-      const errorMessage = {
-        id: `${Date.now()}_error`,
-        role: "assistant",
-        content: "Sorry, I couldn't connect to SAGO right now. Please check whether the backend is running and try again."
-      };
+      console.error("Chat API Error:", error);
 
       setMessages((previousMessages) => [
         ...previousMessages,
-        errorMessage
+        {
+          id: `${Date.now()}_error`,
+          role: "assistant",
+          content:
+            "Sorry, I couldn't connect to SAGO right now. Please check whether the backend is running and try again."
+        }
       ]);
 
     } finally {
@@ -74,37 +74,82 @@ function App() {
     }
   };
 
+  // Retrieve conversation history
+  const handleShowHistory = async () => {
+    if (isLoading) return;
+
+    try {
+      const response = await getChatHistory(sessionId);
+
+      const historyMessages = (response.history || []).flatMap(
+        (turn, index) => [
+          {
+            id: `history_${index}_user`,
+            role: "user",
+            content: turn.user
+          },
+          {
+            id: `history_${index}_assistant`,
+            role: "assistant",
+            content: turn.assistant
+          }
+        ]
+      );
+
+      setMessages(historyMessages);
+
+    } catch (error) {
+      console.error("Unable to retrieve chat history:", error);
+      window.alert(
+        "Unable to retrieve conversation history. Please try again."
+      );
+    }
+  };
+
+  // Clear conversation history
   const handleClearHistory = async () => {
     if (isLoading) return;
 
     try {
       await clearChatHistory(sessionId);
       setMessages([]);
+
     } catch (error) {
       console.error("Unable to clear chat history:", error);
-      window.alert("Unable to clear conversation history. Please try again.");
+      window.alert(
+        "Unable to clear conversation history. Please try again."
+      );
     }
   };
 
   return (
     <div className="app-container">
-      <Sidebar onClearHistory={handleClearHistory} />
+
+      <Sidebar
+        onClearHistory={handleClearHistory}
+        onShowHistory={handleShowHistory}
+      />
 
       <main className="main-content">
+
         <ChatHeader />
 
-        {messages.length === 0 ? (
+        {/* Welcome section with three suggestion cards */}
+        {messages.length === 0 && (
           <WelcomeSection
             onSuggestionClick={handleSendMessage}
           />
-        ) : (
-          <ChatWindow
-            messages={messages}
-            isLoading={isLoading}
-          />
         )}
 
+        {/* Chat messages */}
+        <ChatWindow
+          messages={messages}
+          isLoading={isLoading}
+        />
+
+        {/* Chat input */}
         <div className="chat-input-wrapper">
+
           <ChatInput
             onSendMessage={handleSendMessage}
             disabled={isLoading}
@@ -113,7 +158,9 @@ function App() {
           <p className="input-footer">
             SAGO provides product insights to help you make informed decisions.
           </p>
+
         </div>
+
       </main>
     </div>
   );
