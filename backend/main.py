@@ -29,6 +29,9 @@ from backend.retrieval_systems.answerability_validator import (
 from backend.retrieval_systems.category_searcher import CategorySearcher
 from backend.retrieval_systems.category_selector import CategorySelector
 
+from backend.cache.retrieval_cache import RetrievalCache
+from backend.retrieval_systems.semantic_search import INDEX_PATH
+
 
 # Project paths
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -55,6 +58,10 @@ class ProductChatbot:
         self.category_searcher = CategorySearcher(self.query_processor)
         self.category_selector = CategorySelector()
         self.semantic_searcher = SemanticSearcher()
+        self.retrieval_cache = RetrievalCache(
+            max_size=100,
+            ttl_seconds=1800
+        )
         self.metadata_retriever = MetadataRetriever()
         self.context_builder = ContextBuilder()
 
@@ -374,12 +381,15 @@ class ProductChatbot:
 
         return context
 
+    
     def retrieve(
         self,
         user_query,
         top_k=5,
         semantic_description=None
     ):
+
+        from copy import deepcopy
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("Query cannot be empty.")
@@ -388,8 +398,6 @@ class ProductChatbot:
         print("QUERY SENT FOR RETRIEVAL")
         print("=" * 60)
         print(user_query)
-
-        print("\nStep 1: Query Processing")
 
         semantic_query = (
             semantic_description.strip()
@@ -401,16 +409,48 @@ class ProductChatbot:
         print("\nSemantic Query Used for Embedding:")
         print(semantic_query)
 
-        query_embedding = self.query_processor.process_query(
-            semantic_query
+        # Index-aware cache key.
+        index_stat = INDEX_PATH.stat()
+        index_version = (
+            f"{index_stat.st_size}:"
+            f"{index_stat.st_mtime_ns}:"
+            f"{self.semantic_searcher.index.ntotal}"
         )
-
-        print("\nStep 2: Semantic Search")
 
         candidate_k = min(
             max(top_k * 5, 25),
             self.semantic_searcher.index.ntotal
         )
+
+        cache_key = self.retrieval_cache.create_key(
+            semantic_query=semantic_query,
+            top_k=candidate_k,
+            index_version=index_version
+        )
+
+        # Step 1: Check retrieval cache.
+        cached_result = self.retrieval_cache.get(cache_key)
+
+        if cached_result is not None:
+
+            print("\n[RETRIEVAL CACHE] Using cached semantic results.")
+
+            return {
+                "query": user_query,
+                "search_results": cached_result["search_results"],
+                "products": cached_result["products"],
+                "context": cached_result["context"]
+            }
+
+        # Step 2: Query embedding.
+        print("\nStep 1: Query Processing")
+
+        query_embedding = self.query_processor.process_query(
+            semantic_query
+        )
+
+        # Step 3: FAISS search.
+        print("\nStep 2: Semantic Search")
 
         search_results = self.semantic_searcher.search(
             query_embedding,
@@ -425,6 +465,7 @@ class ProductChatbot:
             reverse=True
         )
 
+        # Step 4: Metadata retrieval.
         print("\nStep 3: Metadata Retrieval")
 
         vector_ids = [
@@ -436,7 +477,7 @@ class ProductChatbot:
             vector_ids
         )
 
-        # Deduplicate chunks belonging to the same product.
+        # Step 5: Deduplicate product chunks.
         unique_products = {}
 
         for product, result in zip(products, search_results):
@@ -462,7 +503,7 @@ class ProductChatbot:
             unique_products.values(),
             key=lambda item: item["similarity_score"],
             reverse=True
-        )[:top_k]
+        )[:candidate_k]
 
         products = [
             item["product"]
@@ -478,6 +519,7 @@ class ProductChatbot:
             f"\nUnique products after deduplication: {len(products)}"
         )
 
+        # Step 6: Context preparation.
         print("\nStep 4: Context Preparation")
 
         context = self.context_builder.build_context(
@@ -492,12 +534,24 @@ class ProductChatbot:
 
         print("\nSemantic retrieval ranking completed!")
 
-        return {
+        result = {
             "query": user_query,
             "search_results": search_results,
             "products": products,
             "context": context
         }
+
+        # Step 7: Store a defensive copy.
+        self.retrieval_cache.set(
+            cache_key,
+            {
+                "search_results": search_results,
+                "products": products,
+                "context": context
+            }
+        )
+
+        return deepcopy(result)
 
     def chat(self, user_query, top_k=5, memory=None):
 

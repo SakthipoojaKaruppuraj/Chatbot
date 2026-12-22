@@ -82,3 +82,9 @@ uvicorn==0.56.0
 websockets==17.4
 xxhash==4.1.0
 yarl==1.25.1
+
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+
+pwdlib[argon2]==0.2.1
+PyJWT==2.10.1
