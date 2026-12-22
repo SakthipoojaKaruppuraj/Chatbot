@@ -2,13 +2,36 @@
 from datetime import datetime
 from typing import Optional, List
 
-from pydantic import BaseModel, Field
+from pydantic import (
+    BaseModel,
+    Field,
+    EmailStr,
+    field_validator,
+)
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1)
-    session_id: str = Field(..., min_length=1)
+    message: str = Field(
+        ...,
+        strict=True,
+        min_length=1,
+        max_length=2000
+    )
+    session_id: str = Field(
+        ...,
+        strict=True,
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$"
+    )
     owner_id: Optional[str] = None
+
+    @field_validator("message", "session_id")
+    @classmethod
+    def reject_whitespace_only(cls, value):
+        if not value.strip():
+            raise ValueError("Field cannot contain only whitespace.")
+        return value
 
 
 class ChatResponse(BaseModel):
@@ -21,8 +44,21 @@ class ChatResponse(BaseModel):
 
 
 class ClearMemoryRequest(BaseModel):
-    session_id: str = Field(..., min_length=1)
+    session_id: str = Field(
+        ...,
+        strict=True,
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$"
+    )
     owner_id: Optional[str] = None
+
+    @field_validator("session_id")
+    @classmethod
+    def reject_whitespace_only(cls, value):
+        if not value.strip():
+            raise ValueError("Session ID cannot contain only whitespace.")
+        return value
 
 
 class ClearMemoryResponse(BaseModel):
@@ -57,16 +93,48 @@ class ConversationItem(BaseModel):
 class ConversationListResponse(BaseModel):
     conversations: List[ConversationItem]
     total_conversations: int
-    
+
 
 class RegisterRequest(BaseModel):
-    email: str = Field(..., min_length=5, max_length=255)
-    password: str = Field(..., min_length=8, max_length=128)
+    email: EmailStr = Field(
+        ...,
+        min_length=5,
+        max_length=255
+    )
+    password: str = Field(
+        ...,
+        strict=True,
+        min_length=8,
+        max_length=128
+    )
+
+    @field_validator("password")
+    @classmethod
+    def reject_whitespace_password(cls, value):
+        if not value.strip():
+            raise ValueError("Password cannot contain only whitespace.")
+        return value
 
 
 class LoginRequest(BaseModel):
-    email: str = Field(..., min_length=5, max_length=255)
-    password: str = Field(..., min_length=1, max_length=128)
+    email: EmailStr = Field(
+        ...,
+        min_length=5,
+        max_length=255
+    )
+    password: str = Field(
+        ...,
+        strict=True,
+        min_length=1,
+        max_length=128
+    )
+
+    @field_validator("password")
+    @classmethod
+    def reject_whitespace_password(cls, value):
+        if not value.strip():
+            raise ValueError("Password cannot contain only whitespace.")
+        return value
 
 
 class AuthResponse(BaseModel):
@@ -74,4 +142,3 @@ class AuthResponse(BaseModel):
     email: str
     access_token: str
     token_type: str = "bearer"
-

@@ -122,10 +122,22 @@ class HistoryRepository:
         db: Session,
         user_id: int,
         limit: int = 50,
+        offset: int = 0,
     ):
         return db.scalars(
             select(Conversation)
             .where(Conversation.user_id == user_id)
             .order_by(Conversation.updated_at.desc())
             .limit(limit)
+            .offset(offset)
         ).all()
+
+    @staticmethod
+    def count_conversations(
+        db: Session,
+        user_id: int,
+    ):
+        return db.scalar(
+            select(func.count(Conversation.id))
+            .where(Conversation.user_id == user_id)
+        ) or 0

@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 
 from backend.api.main import app
 from backend.api import routes
+from backend.auth.dependencies import get_current_user
 
 
 @pytest.fixture
@@ -11,12 +12,17 @@ def client():
     routes.session_memories.clear()
     routes.chatbot = None
 
+    app.dependency_overrides[get_current_user] = lambda: {
+        "id": 1,
+        "email": "test@example.com"
+    }
+
     with TestClient(app) as test_client:
         yield test_client
 
+    app.dependency_overrides.clear()
     routes.session_memories.clear()
     routes.chatbot = None
-
 
 class MockChatbot:
 
@@ -168,9 +174,8 @@ def test_clear_nonexistent_session(client):
         }
     )
 
-    assert response.status_code == 200
-    assert response.json()["session_id"] == "unknown-session"
-
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Conversation not found."
 
 def test_sessions_have_independent_memory(client, monkeypatch):
     monkeypatch.setattr(

@@ -108,18 +108,30 @@ class HistoryService:
     def list_conversations(
         user_id: int,
         limit: int = 50,
+        offset: int = 0,
     ):
         with SessionLocal() as db:
             conversations = HistoryRepository.list_conversations(
-                db, user_id, limit
+                db=db,
+                user_id=user_id,
+                limit=limit,
+                offset=offset,
             )
 
-            return [
-                {
-                    "session_id": conversation.session_id,
-                    "title": conversation.title or "New Chat",
-                    "created_at": conversation.created_at,
-                    "updated_at": conversation.updated_at,
-                }
-                for conversation in conversations
-            ]
+            total = HistoryRepository.count_conversations(
+                db=db,
+                user_id=user_id,
+            )
+
+            return {
+                "conversations": [
+                    {
+                        "session_id": conversation.session_id,
+                        "title": conversation.title or "New Chat",
+                        "created_at": conversation.created_at,
+                        "updated_at": conversation.updated_at,
+                    }
+                    for conversation in conversations
+                ],
+                "total_conversations": total,
+            }

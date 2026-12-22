@@ -1,8 +1,7 @@
 
 from threading import Lock
 
-from fastapi import APIRouter, Depends, HTTPException
-
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from backend.main import ProductChatbot
 from backend.memory import ConversationMemory
 from backend.auth.dependencies import get_current_user
@@ -144,7 +143,12 @@ def clear_memory(
 
 @router.get("/history/{session_id}", response_model=ChatHistoryResponse)
 def get_chat_history(
-    session_id: str,
+    session_id: str = Path(
+        ...,
+        min_length=1,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9_-]+$"
+    ),
     current_user: dict = Depends(get_current_user),
 ):
     user_id = current_user["id"]
@@ -189,6 +193,9 @@ def get_chat_history(
             total_turns=len(conversation),
         )
 
+    except HTTPException:
+        raise
+
     except Exception as error:
         print(f"API History Error: {error}")
         raise HTTPException(
@@ -199,13 +206,16 @@ def get_chat_history(
 
 @router.get("/conversations", response_model=ConversationListResponse)
 def get_conversations(
+    limit: int = Query(default=50, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     current_user: dict = Depends(get_current_user),
 ):
     user_id = current_user["id"]
 
-    conversations = HistoryService.list_conversations(user_id)
-
-    return ConversationListResponse(
-        conversations=conversations,
-        total_conversations=len(conversations),
+    result = HistoryService.list_conversations(
+        user_id=user_id,
+        limit=limit,
+        offset=offset,
     )
+
+    return ConversationListResponse(**result)
