@@ -3,6 +3,11 @@ import json
 import math
 from pathlib import Path
 
+import time
+import threading
+from collections import OrderedDict
+from copy import deepcopy
+
 from backend.llm.llm_client import generate_response
 
 
@@ -81,6 +86,81 @@ class ConversationalQueryRewriter:
         self.instructions = self.prompt_path.read_text(
             encoding="utf-8"
         )
+        # Cache for independent Gemini query interpretations
+        self._analysis_cache = OrderedDict()
+        self._analysis_cache_lock = threading.Lock()
+        self._analysis_cache_max_size = 100
+        self._analysis_cache_ttl = 1800
+        
+    @staticmethod
+    def _normalize_cache_query(query):
+        return " ".join(query.lower().split())
+
+    def _get_cached_analysis(self, query, conversation_history):
+
+        normalized_query = self._normalize_cache_query(query)
+
+        cache_key = (
+            normalized_query,
+            conversation_history.strip()
+        )
+
+        with self._analysis_cache_lock:
+
+            entry = self._analysis_cache.get(cache_key)
+
+            if entry is None:
+                print("[QUERY CACHE] MISS")
+                return None
+
+            cached_at, result = entry
+
+            if time.monotonic() - cached_at >= self._analysis_cache_ttl:
+                del self._analysis_cache[cache_key]
+                print("[QUERY CACHE] EXPIRED")
+                return None
+
+            self._analysis_cache.move_to_end(cache_key)
+
+            print("[QUERY CACHE] HIT")
+            return deepcopy(result)
+    
+    def _save_analysis(self, query, conversation_history, result):
+
+        # Cache only Gemini-confirmed independent product searches.
+        if (
+            result["intent_type"] not in {
+                "PRODUCT_SEARCH",
+                "FILTER_SEARCH"
+            }
+            or result["scope_status"] != "IN_SCOPE"
+            or result["uses_previous_products"]
+            or result["clarification_needed"]
+        ):
+            print("[QUERY CACHE] SKIPPED | Context-dependent or non-search")
+            return
+
+        cache_key = (
+            self._normalize_cache_query(query),
+            conversation_history.strip()
+        )
+
+        with self._analysis_cache_lock:
+
+            self._analysis_cache[cache_key] = (
+                time.monotonic(),
+                deepcopy(result)
+            )
+
+            self._analysis_cache.move_to_end(cache_key)
+
+            while len(self._analysis_cache) > self._analysis_cache_max_size:
+                self._analysis_cache.popitem(last=False)
+
+            print(
+                f"[QUERY CACHE] SAVED | Entries: "
+                f"{len(self._analysis_cache)}"
+            )
 
     def analyze_query(self, user_query, conversation_history):
 
@@ -88,6 +168,15 @@ class ConversationalQueryRewriter:
             raise ValueError("User query cannot be empty.")
 
         query = user_query.strip()
+
+        # Reuse previously validated standalone interpretations.
+        cached_result = self._get_cached_analysis(
+            query,
+            conversation_history
+        )
+
+        if cached_result is not None:
+            return cached_result
 
         prompt = f"""
 {self.instructions}
@@ -233,7 +322,7 @@ LATEST USER MESSAGE:
             print("Semantic Description:", semantic_description)
             print("Extracted Filters:", filters)
 
-            return self._build_result(
+            analysis = self._build_result(
                 intent_type=intent_type,
                 scope_status=scope_status,
                 search_query=search_query.strip(),
@@ -245,6 +334,14 @@ LATEST USER MESSAGE:
                 clarification_needed=clarification_needed,
                 clarification_message=clarification_message
             )
+
+            self._save_analysis(
+                query,
+                conversation_history,
+                result
+            )
+
+            return analysis
 
         except Exception as error:
 

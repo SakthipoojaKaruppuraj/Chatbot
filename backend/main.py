@@ -439,7 +439,11 @@ class ProductChatbot:
                 "query": user_query,
                 "search_results": cached_result["search_results"],
                 "products": cached_result["products"],
-                "context": cached_result["context"]
+                "context": cached_result["context"],
+                "cache": {
+                    "status": "HIT",
+                    "result_count": len(cached_result["products"])
+                }
             }
 
         # Step 2: Query embedding.
@@ -538,7 +542,11 @@ class ProductChatbot:
             "query": user_query,
             "search_results": search_results,
             "products": products,
-            "context": context
+            "context": context,
+            "cache": {
+                "status": "MISS",
+                "result_count": len(products)
+            }
         }
 
         # Step 7: Store a defensive copy.
@@ -558,6 +566,7 @@ class ProductChatbot:
         session_memory = (
             memory if memory is not None else self.memory
         )
+        cache_info = None
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("User query cannot be empty.")
@@ -752,6 +761,7 @@ class ProductChatbot:
                     top_k=candidate_limit,
                     semantic_description=semantic_description
                 )
+                cache_info = semantic_result.get("cache")
 
                 search_results = semantic_result["search_results"]
                 semantic_products = semantic_result["products"]
@@ -908,12 +918,7 @@ class ProductChatbot:
                 self.semantic_searcher.index.ntotal
             )
             
-            print("\nMEMORY HISTORY DEBUG:")
-            for i, turn in enumerate(session_memory.conversation_history):
-                print(
-                    f"Turn {i}: Query={turn.get('user')!r}, "
-                    f"Products={len(turn.get('products', []))}"
-                )
+            
 
             previous_products = session_memory.get_latest_products()
 
@@ -923,9 +928,6 @@ class ProductChatbot:
             product_ids = None
             semantic_result = None
             semantic_scores = {}
-            
-            print("Uses Previous Products:", query_analysis.get("uses_previous_products"))
-            print("Previous Products Count:", len(previous_products))
 
             # Reuse prior products only for an explicit follow-up.
             if (
@@ -982,6 +984,7 @@ class ProductChatbot:
                         "semantic_description"
                     )
                 )
+                cache_info = semantic_result.get("cache")
 
                 search_results = semantic_result["search_results"]
 
@@ -1137,6 +1140,7 @@ class ProductChatbot:
                     "semantic_description"
                 )
             )
+            cache_info = semantic_result.get("cache")
 
             search_results = semantic_result["search_results"]
 
@@ -1669,6 +1673,7 @@ class ProductChatbot:
             "selected_categories": selected_categories,
             "category_filtered_count": category_filtered_count,
             "memory_product_count": len(products),
+            "cache": cache_info
         }
 
         print(

@@ -84,6 +84,7 @@ def chat(
             bot_response=result["answer"],
             intent=result["intent"],
             rewritten_query=result["rewritten_query"],
+            cache=result.get("cache")
         )
 
     except PermissionError:

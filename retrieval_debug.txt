@@ -1,7 +1,7 @@
 
 ========== RETRIEVAL QUERY DEBUG ==========
-Original User Query: Suggest Bluetooth speakers
-Rewritten Query: Suggest Bluetooth speakers
+Original User Query: Suggest laptops
+Rewritten Query: laptops
 Intent: PRODUCT_SEARCH
-Semantic Description: Bluetooth speakers suitable for portable wireless audio playback
+Semantic Description: Laptops for general use and computing needs
 ==========================================

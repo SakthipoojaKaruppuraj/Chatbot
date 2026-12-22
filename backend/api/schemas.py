@@ -17,6 +17,7 @@ class ChatResponse(BaseModel):
     bot_response: str
     intent: str
     rewritten_query: str
+    cache: Optional[dict] = None
 
 
 class ClearMemoryRequest(BaseModel):
