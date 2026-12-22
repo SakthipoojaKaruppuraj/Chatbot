@@ -1223,15 +1223,17 @@ class ProductChatbot:
 
                     print(
                         "Matching product indices unavailable. "
-                        "Original products retained."
+                        "Failing closed."
                     )
+                    products = []
 
             else:
 
                 print(
                     "Requirement extraction failed. "
-                    "Original products retained."
+                    "Failing closed."
                 )
+                products = []
                 
         print("\n========== DEBUG: CANDIDATES BEFORE RELEVANCE VALIDATION ==========")
         print("Original User Query:", user_query)
@@ -1282,11 +1284,12 @@ class ProductChatbot:
                     if index in relevant_indices
                 ]
 
-            else:
-                print(
-                    "Product relevance validation failed. "
-                    "Original products retained."
-                )
+        else:
+            print(
+                "Product relevance validation failed. "
+                "Failing closed: all candidates rejected."
+            )
+            products = []
 
             print(
                 "Products after relevance validation: "

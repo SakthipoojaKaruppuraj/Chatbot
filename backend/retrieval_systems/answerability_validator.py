@@ -233,30 +233,39 @@ Rules:
             for item in attributes:
 
                 if not isinstance(item, dict):
-                    continue
+                    return None
 
                 attribute = item.get("attribute")
 
                 if not isinstance(attribute, str) or not attribute.strip():
-                    continue
+                    return None
 
                 evidence = item.get("evidence_terms", [])
 
-                if not isinstance(evidence, list):
-                    evidence = []
+                if (
+                    not isinstance(evidence, list)
+                    or not all(
+                        isinstance(term, str) and term.strip()
+                        for term in evidence
+                    )
+                ):
+                    return None
 
                 condition = item.get("condition")
-                attribute_name = attribute.strip().lower().replace("-", "_")
+                attribute_name = self._normalize_attribute(attribute)
 
-                if not isinstance(condition, dict):
-                    condition = None
+                if condition is not None:
 
-                else:
+                    if not isinstance(condition, dict):
+                        return None
+
                     value = condition.get("value")
+                    operator = condition.get("operator")
 
                     is_numeric = (
                         isinstance(value, (int, float))
                         and not isinstance(value, bool)
+                        and math.isfinite(value)
                     )
 
                     is_categorical = (
@@ -265,19 +274,28 @@ Rules:
                         and bool(value.strip())
                     )
 
-                    if not (is_numeric or is_categorical):
-                        condition = None
-                            
+                    valid_operator = (
+                        operator in {">", "<", ">=", "<=", "==", "="}
+                        if is_numeric
+                        else operator in {"==", "="}
+                    )
+
+                    if not (is_numeric or is_categorical) or not valid_operator:
+                        return None
+                                            
                 valid_attributes.append({
                     "attribute": attribute.strip(),
                     "evidence_terms": evidence,
                     "condition": condition
                 })
 
+            is_comparison_query = result.get("is_comparison_query")
+
+            if not isinstance(is_comparison_query, bool):
+                return None
+
             return {
-                "is_comparison_query": (
-                    result.get("is_comparison_query") is True
-                ),
+                "is_comparison_query": is_comparison_query,
                 "requested_attributes": valid_attributes
             }
 
@@ -1466,12 +1484,11 @@ Return valid JSON only.
             }
 
         except Exception as error:
-
             print(f"Product Relevance Validation Error: {error}")
 
             return {
                 "status": "ERROR",
-                "relevant_product_indices": list(range(len(products))),
+                "relevant_product_indices": [],
                 "excluded_products": []
             }
 
