@@ -57,9 +57,9 @@ def generate_chatbot_response(
 
         return response
 
-    except Exception as error:
+    except Exception:
 
-        print(f"Response Generation Error: {error}")
+        print(f"Response Generation Error")
 
         return "Sorry, something went wrong while generating the response."
 
