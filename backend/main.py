@@ -2,6 +2,7 @@ import re
 import math
 from pathlib import Path
 
+
 from backend.retrieval_systems import (
     QueryProcessor,
     SemanticSearcher,
@@ -20,8 +21,6 @@ from backend.retrieval_systems.structured_retriever import (
 from backend.memory import ConversationMemory
 from backend.llm import generate_chatbot_response
 
-from backend.retrieval_systems.filter_extractor import FilterExtractor
-
 from backend.retrieval_systems.answerability_validator import (
     AnswerabilityValidator
 )
@@ -31,6 +30,8 @@ from backend.retrieval_systems.category_selector import CategorySelector
 
 from backend.cache.retrieval_cache import RetrievalCache
 from backend.retrieval_systems.semantic_search import INDEX_PATH
+
+from backend.rag_integrity import verify_manifest
 
 
 # Project paths
@@ -68,8 +69,6 @@ class ProductChatbot:
         print("\nLoading structured product dataset...")
 
         self.structured_retriever = StructuredRetriever()
-        self.filter_extractor = FilterExtractor()
-
         print("\nInitializing conversational query analyzer...")
 
         self.query_rewriter = ConversationalQueryRewriter()
@@ -110,6 +109,10 @@ class ProductChatbot:
             )
 
         print("\nAll required files are available!")
+        
+        print("\nVerifying RAG data integrity...")
+
+        verify_manifest()
 
     @staticmethod
     def _normalize_terms(text):
@@ -409,12 +412,25 @@ class ProductChatbot:
         print("\nSemantic Query Used for Embedding:")
         print(semantic_query)
 
-        # Index-aware cache key.
-        index_stat = INDEX_PATH.stat()
+        # Cache version based on all semantic retrieval data files.
+        retrieval_files = (
+            INDEX_PATH,
+            DATA_DIR / "embedding_metadata.jsonl",
+            DATA_DIR / "metadata_offsets.npy"
+        )
+
+        file_versions = []
+
+        for file_path in retrieval_files:
+            file_stat = file_path.stat()
+
+            file_versions.append(
+                f"{file_stat.st_size}:{file_stat.st_mtime_ns}"
+            )
+
         index_version = (
-            f"{index_stat.st_size}:"
-            f"{index_stat.st_mtime_ns}:"
-            f"{self.semantic_searcher.index.ntotal}"
+            "|".join(file_versions)
+            + f"|{self.semantic_searcher.index.ntotal}"
         )
 
         candidate_k = min(
@@ -1253,8 +1269,7 @@ class ProductChatbot:
 
         
         # Step 7.5.1: Product Relevance Validation.
-        # Remove products that are not genuinely relevant to the query.
-
+        
         if intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}:
 
             print("\nStep 7.5.1: Product Relevance Validation")
@@ -1266,9 +1281,6 @@ class ProductChatbot:
                 )
             )
 
-            print("\nProduct Relevance Result:")
-            print(relevance_result)
-
             if relevance_result.get("status") == "SUCCESS":
 
                 relevant_indices = set(
@@ -1277,25 +1289,18 @@ class ProductChatbot:
                     )
                 )
 
-                # Preserve the original FAISS order.
                 products = [
                     product
                     for index, product in enumerate(products)
                     if index in relevant_indices
                 ]
 
-        else:
-            print(
-                "Product relevance validation failed. "
-                "Failing closed: all candidates rejected."
-            )
-            products = []
-
-            print(
-                "Products after relevance validation: "
-                f"{len(products)}"
-            )
-            
+            else:
+                print(
+                    "Product relevance validation failed. "
+                    "Failing closed: all candidates rejected."
+                )
+                products = []    
         
 
         

@@ -1,0 +1,18 @@
+{
+    "manifest_version": 2,
+    "embedding_model": "BAAI/bge-base-en-v1.5",
+    "embedding_dimension": 768,
+    "index_type": "IndexFlatIP",
+    "vector_count": 250001,
+    "metadata_record_count": 250001,
+    "source_sha256": "3f5316ba76f324e8b972e454bc2c655ded30ccfa4ee6ca0e866e9b3afa3b45e2",
+    "index_sha256": "558e66bc0332d34c8e2361a618001a58726a50b03bd6ed726d6a101169613208",
+    "metadata_sha256": "3f5316ba76f324e8b972e454bc2c655ded30ccfa4ee6ca0e866e9b3afa3b45e2",
+    "offsets_sha256": "4f797c3edbfa0245914cc3c722bc6006740103fc756fe3f56ccfdf646f3807c6",
+    "products_sha256": "6c79860b62053720a76027ca78d0e67e6084ce158a605524bb2d2313baea36df",
+    "category_index_sha256": "1d1faf92ddd7fccdfffab77384390d548876a985d8925f2e327391dc7479069b",
+    "category_metadata_sha256": "be9667b6082c0734099eefb7de06d260af3ce031b5072e6c023c1ce3e0b1141f",
+    "category_embedding_dimension": 768,
+    "category_vector_count": 1112,
+    "category_index_type": "IndexFlatIP"
+}

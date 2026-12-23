@@ -1,4 +1,3 @@
-
 from sentence_transformers import SentenceTransformer
 import numpy as np
 
@@ -34,14 +33,31 @@ class QueryProcessor:
             convert_to_numpy=True
         )
 
-        query_embedding = np.asarray(
-            query_embedding,
-            dtype=np.float32
-        )
+        try:
+            query_embedding = np.asarray(
+                query_embedding,
+                dtype=np.float32
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError(
+                "Model returned an invalid embedding."
+            ) from exc
 
         if query_embedding.shape != (768,):
             raise ValueError(
                 f"Expected (768,) embedding, got {query_embedding.shape}"
+            )
+
+        if not np.all(np.isfinite(query_embedding)):
+            raise ValueError(
+                "Embedding contains NaN or infinite values."
+            )
+
+        norm = np.linalg.norm(query_embedding)
+
+        if not np.isfinite(norm) or norm == 0:
+            raise ValueError(
+                "Embedding must have a finite, non-zero norm."
             )
 
         return query_embedding

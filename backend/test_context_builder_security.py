@@ -92,6 +92,58 @@ class TestContextBuilderSecurity(unittest.TestCase):
             context,
             "No relevant products were found."
         )
+        
+    def test_non_dictionary_product_rejected(self):
+        with self.assertRaises(TypeError):
+            self.builder.build_context(["invalid product"])
+
+    def test_non_dictionary_metadata_rejected(self):
+        products = [{
+            "title": "Speaker Alpha",
+            "metadata": ["invalid metadata"],
+        }]
+
+        with self.assertRaises(TypeError):
+            self.builder.build_context(products)
+
+    def test_non_dictionary_search_result_rejected(self):
+        products = [{"title": "Speaker Alpha"}]
+
+        with self.assertRaises(TypeError):
+            self.builder.build_context(
+                products,
+                search_results=["invalid result"]
+            )
+
+    def test_nan_similarity_score_rejected(self):
+        products = [{"title": "Speaker Alpha", "parent_asin": "A1"}]
+        search_results = [{
+            "parent_asin": "A1",
+            "similarity_score": float("nan"),
+        }]
+
+        with self.assertRaises(ValueError):
+            self.builder.build_context(products, search_results)
+
+    def test_infinite_similarity_score_rejected(self):
+        products = [{"title": "Speaker Alpha", "parent_asin": "A1"}]
+        search_results = [{
+            "parent_asin": "A1",
+            "similarity_score": float("inf"),
+        }]
+
+        with self.assertRaises(ValueError):
+            self.builder.build_context(products, search_results)
+
+    def test_string_similarity_score_rejected(self):
+        products = [{"title": "Speaker Alpha", "parent_asin": "A1"}]
+        search_results = [{
+            "parent_asin": "A1",
+            "similarity_score": "high",
+        }]
+
+        with self.assertRaises(TypeError):
+            self.builder.build_context(products, search_results)
 
 
 if __name__ == "__main__":

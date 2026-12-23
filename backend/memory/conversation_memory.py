@@ -1,11 +1,10 @@
-
 from collections import deque
+from copy import deepcopy
 
 
 class ConversationMemory:
 
     def __init__(self, max_turns=5):
-
         self.max_turns = max_turns
         self.conversation_history = deque(maxlen=max_turns)
         self.candidate_products = []
@@ -16,61 +15,45 @@ class ConversationMemory:
         assistant_response,
         products=None
     ):
-
         self.conversation_history.append({
             "user": user_message,
             "assistant": assistant_response,
-            "products": products or []
+            "products": deepcopy(products) if products else []
         })
 
     def get_history(self):
-
-        return list(self.conversation_history)
+        return deepcopy(list(self.conversation_history))
 
     def get_formatted_history(self):
-
         if not self.conversation_history:
             return "No previous conversation."
 
         formatted_history = []
 
         for turn in self.conversation_history:
-
-            formatted_history.append(
-                f"User: {turn['user']}"
-            )
-
-            formatted_history.append(
-                f"Assistant: {turn['assistant']}"
-            )
+            formatted_history.append(f"User: {turn['user']}")
+            formatted_history.append(f"Assistant: {turn['assistant']}")
 
         return "\n".join(formatted_history)
 
     def get_latest_products(self):
-
-        # Find the most recent turn containing products
         for turn in reversed(self.conversation_history):
-
             if turn["products"]:
-                return turn["products"]
+                return deepcopy(turn["products"])
 
         return []
-    
-    def set_candidate_products(self, products):
 
-        self.candidate_products = list(products or [])
+    def set_candidate_products(self, products):
+        self.candidate_products = deepcopy(products) if products else []
 
     def get_candidate_products(self):
-
-        return self.candidate_products
+        return deepcopy(self.candidate_products)
 
     def clear_memory(self):
-
         self.conversation_history.clear()
         self.candidate_products.clear()
 
     def get_memory_size(self):
-
         return len(self.conversation_history)
 
 

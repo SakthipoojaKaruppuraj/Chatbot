@@ -1,3 +1,4 @@
+import math
 
 class ProductComparisonEngine:
     """
@@ -21,12 +22,21 @@ class ProductComparisonEngine:
             data = {**metadata, **product}
 
             def to_number(value):
-                try:
-                    if value is None or value == "":
-                        return None
-                    return float(value)
-                except (TypeError, ValueError):
+                if isinstance(value, bool) or value is None:
                     return None
+
+                if isinstance(value, str) and not value.strip():
+                    return None
+
+                try:
+                    number = float(value)
+                except (TypeError, ValueError, OverflowError):
+                    return None
+
+                if not math.isfinite(number):
+                    return None
+
+                return number
 
             normalized_products.append({
                 "title": data.get("title", "Unknown"),

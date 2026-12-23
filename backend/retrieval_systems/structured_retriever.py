@@ -1,10 +1,30 @@
 
 from pathlib import Path
+import math
 
+import numpy as np
 import pandas as pd
 
 
 class StructuredRetriever:
+
+    REQUIRED_COLUMNS = {
+        "parent_asin",
+        "title",
+        "main_category",
+        "average_rating",
+        "rating_number",
+        "price",
+        "store",
+        "categories",
+        "total_interactions",
+        "unique_users",
+        "average_rating_given",
+        "rating_variability",
+        "active_years",
+        "first_interaction",
+        "latest_interaction"
+    }
 
     def __init__(self, dataset_path=None):
 
@@ -14,11 +34,76 @@ class StructuredRetriever:
 
         self.dataset_path = Path(dataset_path)
 
+        if not self.dataset_path.is_file():
+            raise FileNotFoundError(
+                f"Structured dataset not found: {self.dataset_path}"
+            )
+
         print("\nLoading structured product dataset...")
 
         self.df = pd.read_csv(self.dataset_path)
 
+        missing_columns = self.REQUIRED_COLUMNS - set(self.df.columns)
+
+        if missing_columns:
+            raise ValueError(
+                "Structured dataset is missing required columns: "
+                + ", ".join(sorted(missing_columns))
+            )
+
         print(f"Structured dataset loaded: {len(self.df)} products")
+
+    @staticmethod
+    def _validate_limit(limit):
+
+        if isinstance(limit, (bool, np.bool_)) or not isinstance(
+            limit, (int, np.integer)
+        ):
+            raise TypeError("Limit must be an integer.")
+
+        if limit < 0:
+            raise ValueError("Limit cannot be negative.")
+
+    @staticmethod
+    def _validate_numeric_filter(name, value, minimum=None, maximum=None):
+
+        if value is None:
+            return
+
+        if isinstance(value, (bool, np.bool_)) or not isinstance(
+            value, (int, float, np.integer, np.floating)
+        ):
+            raise TypeError(f"{name} must be a numeric value.")
+
+        if not math.isfinite(float(value)):
+            raise ValueError(f"{name} must be finite.")
+
+        if minimum is not None and value < minimum:
+            raise ValueError(f"{name} cannot be below {minimum}.")
+
+        if maximum is not None and value > maximum:
+            raise ValueError(f"{name} cannot exceed {maximum}.")
+
+    @staticmethod
+    def _validate_inclusive_flag(name, value):
+
+        if not isinstance(value, (bool, np.bool_)):
+            raise TypeError(f"{name} must be a boolean.")
+
+    @staticmethod
+    def _validate_string_collection(name, values):
+
+        if values is None:
+            return
+
+        if not isinstance(values, (list, tuple, set)):
+            raise TypeError(f"{name} must be a collection of strings.")
+
+        for value in values:
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(
+                    f"Every value in {name} must be a non-empty string."
+                )
 
     # --------------------------------------------------
     # CATEGORY AND CATALOG OPERATIONS
@@ -57,6 +142,14 @@ class StructuredRetriever:
 
     def get_products_by_category(self, category, limit=20):
 
+        if not isinstance(category, str):
+            raise TypeError("Category must be a string.")
+
+        if not category.strip():
+            raise ValueError("Category cannot be empty.")
+
+        self._validate_limit(limit)
+
         matching_products = self.df[
             self.df["main_category"]
             .fillna("")
@@ -77,7 +170,6 @@ class StructuredRetriever:
 
         return products.fillna("").to_dict(orient="records")
 
-
     # --------------------------------------------------
     # STRUCTURED NUMERICAL FILTERING
     # --------------------------------------------------
@@ -97,6 +189,51 @@ class StructuredRetriever:
         limit=20
     ):
 
+        self._validate_limit(limit)
+
+        self._validate_numeric_filter(
+            "min_rating", min_rating, minimum=0, maximum=5
+        )
+        self._validate_numeric_filter(
+            "max_rating", max_rating, minimum=0, maximum=5
+        )
+        self._validate_numeric_filter(
+            "min_price", min_price, minimum=0
+        )
+        self._validate_numeric_filter(
+            "max_price", max_price, minimum=0
+        )
+
+        self._validate_inclusive_flag(
+            "min_rating_inclusive", min_rating_inclusive
+        )
+        self._validate_inclusive_flag(
+            "max_rating_inclusive", max_rating_inclusive
+        )
+        self._validate_inclusive_flag(
+            "min_price_inclusive", min_price_inclusive
+        )
+        self._validate_inclusive_flag(
+            "max_price_inclusive", max_price_inclusive
+        )
+
+        self._validate_string_collection("product_ids", product_ids)
+        self._validate_string_collection("category_paths", category_paths)
+
+        if (
+            min_rating is not None
+            and max_rating is not None
+            and min_rating > max_rating
+        ):
+            raise ValueError("Minimum rating cannot exceed maximum rating.")
+
+        if (
+            min_price is not None
+            and max_price is not None
+            and min_price > max_price
+        ):
+            raise ValueError("Minimum price cannot exceed maximum price.")
+
         filtered_df = self.df.copy()
 
         # Restrict results to Gemini-selected exact category paths.
@@ -110,11 +247,6 @@ class StructuredRetriever:
 
         # Restrict results to FAISS-retrieved or previous products.
         if product_ids is not None:
-
-            product_ids = [
-                str(product_id)
-                for product_id in product_ids
-            ]
 
             filtered_df = filtered_df[
                 filtered_df["parent_asin"].astype(str).isin(
@@ -180,7 +312,6 @@ class StructuredRetriever:
 
             filtered_df = filtered_df[price_mask]
 
-        # Select product details.
         result_columns = [
             "parent_asin",
             "title",

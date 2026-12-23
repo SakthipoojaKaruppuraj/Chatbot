@@ -1,3 +1,5 @@
+import math
+
 
 class ContextBuilder:
 
@@ -30,8 +32,15 @@ class ContextBuilder:
     ]
 
     def _get_product_data(self, product):
-        metadata = product.get("metadata") or {}
-        return {**metadata, **product}
+        if not isinstance(product, dict):
+            raise TypeError("Each product must be a dictionary.")
+
+        metadata = product.get("metadata")
+
+        if metadata is not None and not isinstance(metadata, dict):
+            raise TypeError("Product metadata must be a dictionary.")
+
+        return {**(metadata or {}), **product}
 
     def _format_value(self, value):
         if value is None or value == "":
@@ -45,15 +54,43 @@ class ContextBuilder:
     def _get_similarity_scores(self, search_results):
         scores = {}
 
-        for result in search_results or []:
-            metadata = result.get("metadata") or {}
+        if search_results is None:
+            return scores
+
+        if not isinstance(search_results, (list, tuple)):
+            raise TypeError("Search results must be a list or tuple.")
+
+        for result in search_results:
+            if not isinstance(result, dict):
+                raise TypeError("Each search result must be a dictionary.")
+
+            metadata = result.get("metadata")
+
+            if metadata is not None and not isinstance(metadata, dict):
+                raise TypeError(
+                    "Search result metadata must be a dictionary."
+                )
+
             product_id = (
                 result.get("parent_asin")
                 or result.get("product_id")
-                or metadata.get("parent_asin")
+                or (metadata or {}).get("parent_asin")
             )
 
             score = result.get("similarity_score")
+
+            if score is not None:
+                if isinstance(score, bool) or not isinstance(
+                    score, (int, float)
+                ):
+                    raise TypeError(
+                        "Similarity score must be numeric."
+                    )
+
+                if not math.isfinite(score):
+                    raise ValueError(
+                        "Similarity score must be finite."
+                    )
 
             if product_id is not None and score is not None:
                 scores[str(product_id)] = score
@@ -64,6 +101,9 @@ class ContextBuilder:
         specifications = {}
 
         for key, value in data.items():
+            if not isinstance(key, str):
+                continue
+
             if value is None or value == "":
                 continue
 
@@ -79,14 +119,17 @@ class ContextBuilder:
 
     def build_context(self, products, search_results=None):
 
+        if not isinstance(products, (list, tuple)):
+            raise TypeError("Products must be a list or tuple.")
+
         if not products:
             return "No relevant products were found."
-
-        context = []
 
         similarity_scores = self._get_similarity_scores(
             search_results
         )
+
+        context = []
 
         for rank, product in enumerate(products, start=1):
 
@@ -94,8 +137,6 @@ class ContextBuilder:
 
             product_id = data.get("parent_asin")
 
-            # Prefer matching by product ID.
-            # Fall back to retrieval order when no ID match exists.
             similarity_score = similarity_scores.get(
                 str(product_id),
                 "Not available"

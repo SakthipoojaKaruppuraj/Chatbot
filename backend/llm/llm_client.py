@@ -84,7 +84,13 @@ def generate_response(prompt):
                 }
             )
 
-            return response.text
+            response_text = response.text
+
+            if not isinstance(response_text, str) or not response_text.strip():
+                print("Gemini returned an invalid or empty response.")
+                return None
+
+            return response_text
 
         except Exception:
 
