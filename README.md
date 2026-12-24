@@ -1,219 +1,327 @@
 # SAGO – Product Intelligence Chatbot
 
-SAGO is an AI-powered product intelligence chatbot that helps users discover, filter, compare, and understand products through natural-language conversations. It combines semantic search, structured filtering, conversational memory, and Google Gemini to generate context-aware product responses.
+SAGO is an AI-powered product intelligence chatbot that helps users discover, filter, compare, and understand products through natural-language conversations.
 
-**Repository:** https://github.com/SakthipoojaKaruppuraj/Chatbot
+It combines semantic search, vector retrieval, structured filtering, conversational memory, category intelligence, and Google Gemini to generate context-aware product responses.
+
+The application is built with a React frontend, FastAPI backend, PostgreSQL database, Docker, FAISS vector search, and a layered LLM validation architecture.
+
+**Repository:** [SakthipoojaKaruppuraj/Chatbot](https://github.com/SakthipoojaKaruppuraj/Chatbot)
 
 ## Features
 
-- Natural-language product search using semantic similarity.
-- Product retrieval using Sentence Transformers and FAISS.
-- Structured filters for product keyword, brand/store, category, rating, and price.
-- Combined filters, such as ASUS laptops rated above 4 and below $500.
-- Product comparisons using retrieved product data.
-- Follow-up questions about previously retrieved products, including highest-rated, cheapest, and most-reviewed products.
-- Conversation memory for up to five recent turns in the current server process.
-- Gemini 2.5 Flash response generation using retrieved product context.
-- Limited retry handling for Gemini API failures.
-- Safe responses for empty comparisons, unmatched filters, and invalid/random queries.
-- FastAPI REST API with chat, health-check, and clear-session endpoints.
-- React + Vite interface with copy and clear-chat controls.
+### Product Intelligence and Retrieval
+- Natural-language product search using semantic embeddings.
+- Product retrieval using BGE embeddings and FAISS.
+- Category intelligence using a dedicated category vector index and Gemini-based category selection.
+- Structured numerical filtering for price and rating.
+- Semantic interpretation of product attributes such as brand, category, RAM, storage, and product type.
+- Combined product search and filtering.
+- Product comparisons using objective Python-calculated metrics.
+- Highest-rated, cheapest, and most-reviewed product queries.
+- Conversational follow-up questions using previous product context.
+
+### LLM and Conversation
+- Gemini-powered semantic query understanding.
+- Context-aware response generation.
+- Conversation history and follow-up handling.
+- Structured LLM output validation.
+- Groundedness and semantic relevance verification.
+- Sensitive credential detection.
+- Output safety and application policy validation.
+- Generic fallback responses when validation fails.
+
+### Backend and Infrastructure
+- FastAPI REST API.
+- PostgreSQL-based persistent conversation history.
+- SQLAlchemy database integration.
+- User registration and authentication.
+- JWT access tokens and refresh-token authentication.
+- Password hashing.
+- Docker-based PostgreSQL deployment.
+- Retrieval and query caching with TTL.
+- Input validation and error handling.
+
+### Frontend
+- React and Vite application.
+- Authenticated user experience.
+- Product search and conversational interface.
+- Conversation history and session management.
+- Copy and clear-chat controls.
 
 ## Architecture
 
-SAGO has two main workflows:
+SAGO has two primary workflows: offline data preparation and online conversational retrieval.
 
-1. **Offline data preparation:** Hugging Face dataset → analysis → preprocessing → document preparation and chunking → embeddings → FAISS index.
-2. **Online chat:** React UI → FastAPI → conversational query analysis → semantic retrieval or structured filtering → context construction → Gemini → response → UI.
+### 1. Offline Data Preparation
+
+Hugging Face Dataset → Data Analysis → Preprocessing → Document Preparation → BGE Embeddings → FAISS Indexing.
+
+The product and category indexes are prepared separately for their respective retrieval workflows.
+
+### 2. Online Chat Workflow
+
+React Frontend → FastAPI Backend → Authentication and Session Handling → Gemini Semantic Query Understanding → Retrieval → Context Construction → Gemini Response Generation → Output Guardrails → Frontend.
+
+### 3. High-Level Architecture
 
 ```mermaid
 flowchart TD
-    A[Hugging Face Dataset] --> B[Dataset Connection]
-    B --> C[Dataset Analysis]
-    C --> D[Preprocessing]
-    D --> E[Document Preparation and Chunking]
-    E --> F[Embedding Generation]
-    F --> G[FAISS Vector Index]
+    A[Hugging Face Dataset] --> B[Data Analysis]
+    B --> C[Preprocessing]
+    C --> D[Document Preparation]
+    D --> E[BGE Embeddings]
+    E --> F[Product FAISS Index]
 
-    H[User Query] --> I[React Frontend]
-    I --> J[FastAPI]
-    J --> K[Conversation Memory]
-    K --> L[Conversational Query Analysis]
-    L --> M[Semantic Retrieval]
-    L --> N[Structured Filtering]
-    L --> O[Follow-up and Comparison Handling]
-    G --> M
-    D --> N
-    M --> P[Context Builder]
-    N --> P
-    O --> P
-    P --> Q[Gemini 2.5 Flash]
-    Q --> R[Chatbot Response]
-    R --> I
+    C --> G[Category Preparation]
+    G --> H[Category Embeddings]
+    H --> I[Category FAISS Index]
+
+    J[React Frontend] --> K[FastAPI Backend]
+    K --> L[Authentication]
+    L --> M[Session and Conversation Handling]
+    M --> N[Gemini Semantic Query Understanding]
+
+    N --> O[Semantic Product Retrieval]
+    N --> P[Structured Filtering]
+    N --> Q[Category Intelligence]
+
+    F --> O
+    I --> Q
+
+    O --> R[Candidate Validation]
+    P --> R
+    Q --> R
+
+    R --> S[Answerability and Requirement Validation]
+    S --> T[Context Construction]
+    T --> U[Python Comparison Engine]
+    U --> V[Gemini Response Generation]
+
+    V --> W[Structured Output Validation]
+    W --> X[Groundedness Validation]
+    X --> Y[Semantic Relevance Validation]
+    Y --> Z[Sensitive Information Detection]
+    Z --> AA[Output Safety Validation]
+    AA --> AB[Policy Compliance Validation]
+
+    AB --> AC[Validated Response]
+    AC --> J
+
+    K <--> AD[(PostgreSQL)]
+    K --> AE[Retrieval and Query Cache]
 ```
+
+PostgreSQL stores user and conversation data. Conversation history is used to restore context when a session is loaded.
 
 ## Technology Stack
 
 | Area | Technologies |
 |---|---|
-| Languages | Python, JavaScript |
+| Languages | Python, JavaScript, SQL |
 | Dataset | Hugging Face Datasets |
-| Data processing | Pandas, NumPy, PyArrow |
-| Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
-| Vector search | FAISS |
-| LLM | Google Gemini 2.5 Flash |
+| Data Processing | Pandas, NumPy, PyArrow |
+| Embeddings | BAAI/bge-base-en-v1.5 |
+| Embedding Dimension | 768 |
+| Vector Search | FAISS |
+| LLM | Google Gemini |
 | Backend | FastAPI, Uvicorn |
+| Validation | Pydantic |
+| Database | PostgreSQL 16 |
+| ORM | SQLAlchemy |
+| Authentication | JWT, pwdlib |
 | Frontend | React, Vite |
-| Testing | Pytest, FastAPI TestClient |
+| Containerization | Docker |
+| Testing | Pytest, unittest |
 
 ## Dataset
 
-SAGO uses the [athrvmrjkr/athrv-review-dataset](https://huggingface.co/datasets/athrvmrjkr/athrv-review-dataset) dataset from Hugging Face. The project reads `engineered/analytics_products.parquet` through streaming, avoiding the need to load the complete dataset into memory.
+SAGO uses the [athrvmrjkr/athrv-review-dataset](https://huggingface.co/datasets/athrvmrjkr/athrv-review-dataset) dataset from Hugging Face.
 
-The current local data-preparation run used a maximum sample of **250,000 records**.
+The dataset contains product information, ratings, prices, categories, stores, and review-related statistics.
+
+The current local data preparation run used a maximum sample of 250,000 records.
 
 | Dataset metric | Result |
 |---|---:|
-| Records selected for preprocessing | 250,000 |
+| Records selected | 250,000 |
 | Valid processed products | 249,987 |
 | Invalid records removed | 13 |
-| Processed dataset columns | 15 |
-| Prepared documents/chunks | 250,001 |
-| Embedding dimension | 384 |
-| FAISS indexed vectors | 250,001 |
+| Duplicate records removed | 0 |
+| Prepared documents | 250,001 |
+| Product embedding dimension | 768 |
+| Category index vectors | 1,112 |
+| Category embedding dimension | 768 |
 
-The processed product data includes fields such as `parent_asin`, `title`, `main_category`, `average_rating`, `rating_number`, `price`, `store`, `categories`, interaction statistics, and interaction dates.
+The product index and category index are separate retrieval resources.
 
-## Data Preparation Pipeline
+### Product Embedding Model
 
-Run these stages from the **repository root** and in the order shown.
+SAGO uses [BAAI/bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5) to generate 768-dimensional product embeddings.
 
-### 1. Connect to Hugging Face
+The embeddings are normalized and indexed using FAISS inner-product similarity search.
 
-```bash
-python backend/dataset_connection.py
-```
+### Generated Index Artifacts
 
-Connects to the dataset with streaming enabled, displays its schema and columns, and inspects sample records.
+The product retrieval pipeline uses:
 
-### 2. Analyze the dataset
+- `bge_product_index.faiss`
+- `metadata_offsets.npy`
+- `embedding_metadata.jsonl`
 
-```bash
-python backend/dataset_analysis.py
-```
+The category retrieval pipeline uses:
 
-Streams a 10,000-record sample from `engineered/analytics_products.parquet` and reports dataset shape, data types, missing values, duplicates, numerical statistics, categories, brands, ratings, and prices.
+- `bge_category_index.faiss`
+- `category_metadata.json`
 
-### 3. Preprocess product records
+Generated datasets, embeddings, and indexes are local artifacts and may be excluded from Git. They must be generated locally when unavailable.
 
-```bash
-python backend/preprocessing.py
-```
+## Retrieval and Semantic Query Understanding
 
-Processes up to 250,000 records in batches, cleans text and categories, converts price and numeric fields, standardizes dates, removes records without a product ID or title, and removes duplicate product IDs.
+SAGO follows a semantic-first architecture.
 
-**Output:** `data/processed_products.csv`
+Gemini interprets natural-language queries and identifies the intended operation. Python components handle retrieval, numerical filtering, validation, and deterministic calculations.
 
-### 4. Prepare product documents and chunks
+The system does not depend on manually maintained keyword, synonym, or regular-expression rules to understand user intent.
 
-```bash
-python backend/document_preparation.py
-```
+### Query Understanding
 
-Converts each product row into readable text containing product attributes. Long documents are split into overlapping word-based chunks.
+The conversational query rewriter uses Gemini to interpret:
 
-**Output:** `data/prepared_documents.jsonl`
+- User intent.
+- Product search requirements.
+- Category and catalogue requests.
+- Product comparison requests.
+- Follow-up questions.
+- Conversation context.
+- Ranking preferences.
+- Explicit numerical filters.
 
-### 5. Generate embeddings
+The interpreted query contains structured information such as:
 
-```bash
-python backend/embedding_generation.py
-```
+- `intent_type`
+- `scope_status`
+- `search_query`
+- `semantic_description`
+- `filters`
+- `preferences`
+- `ranking_preference`
+- `uses_previous_products`
 
-Uses `sentence-transformers/all-MiniLM-L6-v2` to encode prepared document text into normalized 384-dimensional vectors.
+### Supported Intent Types
 
-**Outputs:**
-- `data/product_embeddings.npy`
-- `data/embedding_metadata.jsonl`
+- `PRODUCT_SEARCH`
+- `CATEGORY_LIST`
+- `CATALOG_REQUEST`
+- `PRODUCT_DETAILS`
+- `PRODUCT_COMPARISON`
+- `FILTER_SEARCH`
+- `FOLLOW_UP`
+- `CONFIRMATION`
 
-### 6. Build the FAISS vector database
-
-```bash
-python backend/vector_database.py
-```
-
-Builds a FAISS inner-product index from the normalized embeddings and creates byte offsets for retrieving the corresponding metadata records.
-
-**Outputs:**
-- `data/product_index.faiss`
-- `data/metadata_offsets.npy`
-
-> **Important:** Data preparation is a one-time setup for a given dataset version. The chatbot reuses the generated index and metadata at startup. Do not rerun these stages every time you launch the application. Generated data and model artifacts are local and may be excluded from Git by `.gitignore`; generate them locally if they are not available.
-
-## Retrieval and Chat Flow
-
-The backend is organized into focused components:
+### Retrieval Components
 
 | Component | Responsibility |
 |---|---|
-| `QueryProcessor` | Converts a user query into an embedding. |
-| `SemanticSearcher` | Searches the FAISS index for similar vectors. |
-| `MetadataRetriever` | Retrieves product metadata for matching vector IDs. |
-| `ContextBuilder` | Prepares retrieved product information for the LLM. |
-| `ConversationalQueryRewriter` | Interprets the current query using conversation history. |
-| `StructuredRetriever` | Applies structured filters to the processed product dataset. |
-| `ConversationMemory` | Stores recent turns and product results in memory. |
-| `ProductComparisonEngine` | Calculates objective comparison metrics from product data. |
+| QueryProcessor | Generates query embeddings. |
+| SemanticSearcher | Retrieves similar products using FAISS. |
+| StructuredRetriever | Applies explicit numerical filters. |
+| CategorySearcher | Searches the category vector index. |
+| CategorySelector | Uses Gemini to interpret and select relevant categories. |
+| ConversationalQueryRewriter | Interprets user queries with conversation history. |
+| AnswerabilityValidator | Checks whether retrieved products satisfy requested requirements. |
+| ContextBuilder | Prepares product evidence for response generation. |
+| ProductComparisonEngine | Calculates objective product comparison metrics. |
+| ConversationMemory | Maintains recent conversational context. |
 
-The chatbot selects a retrieval strategy based on the interpreted intent:
+### Numerical Filtering
 
-- Product-search requests use semantic retrieval.
-- Filter requests use structured filtering.
-- Follow-up requests can reuse products from the current conversation.
-- Comparison requests use the previously retrieved products when available.
-- A comparison without available products returns a prompt to search first rather than retrieving unrelated products.
+Python performs deterministic filtering for explicitly requested numerical conditions, particularly:
 
-Conversation memory is process-local and is not persistent across backend restarts.
+- Minimum and maximum price.
+- Minimum and maximum rating.
+- Inclusive and exclusive numerical boundaries.
 
-### Supported query examples
+Semantic attributes such as product type, brand, RAM, and storage are interpreted through Gemini rather than manually maintained keyword rules.
 
-| Capability | Example query |
+### Query and Retrieval Caching
+
+SAGO uses in-memory caching to reduce repeated processing.
+
+| Cache | Maximum Entries | TTL |
+|---|---:|---:|
+| Query rewriting | 100 | 30 minutes |
+| Product retrieval | 100 | 30 minutes |
+
+Query caching uses normalized query and conversation context. Retrieval caching uses the semantic query, retrieval limit, and index version.
+
+## LLM Response Generation and Output Guardrails
+
+Gemini generates responses using the user's request, retrieved product context, conversation history, and objective comparison results.
+
+The generated response is not returned immediately. It passes through six validation layers.
+
+| Validation layer | Technique | Purpose |
+|---|---|---|
+| Structured Output Validation | Pydantic | Validates JSON structure and expected fields. |
+| Groundedness Validation | Gemini semantic verification | Checks factual claims against retrieved evidence. |
+| Semantic Relevance Validation | Gemini semantic verification | Checks whether the answer addresses the user's intent. |
+| Sensitive Information Detection | Regex-based pattern detection | Detects recognizable credential patterns. |
+| Output Safety Validation | Gemini semantic assessment | Checks for unsafe generated content. |
+| Policy Compliance Validation | Gemini semantic assessment | Checks compliance with SAGO application policies. |
+
+### Validation Behaviour
+
+The response generator follows a fail-closed approach.
+
+1. Gemini generates a response.
+2. The response structure is validated.
+3. Factual claims are checked against product evidence.
+4. Semantic relevance is verified.
+5. Sensitive credential patterns are detected.
+6. Output safety is evaluated.
+7. Application policy compliance is verified.
+8. The response is returned only if every validation succeeds.
+
+If a validation fails or its verification process raises an exception, the application returns a generic fallback response.
+
+Sensitive-information detection is a targeted credential scanner, not a complete PII or universal secret-detection system.
+
+These guardrails reduce risks but do not guarantee that all hallucinations, unsafe outputs, or security attacks will be detected.
+
+## Database and Authentication
+
+SAGO uses PostgreSQL 16 for persistent user and conversation data.
+
+PostgreSQL runs in a Docker container, and the backend communicates with it through SQLAlchemy.
+
+### Database Tables
+
+| Table | Purpose |
 |---|---|
-| Keyword search | `Find laptops` |
-| Brand/store | `Find ASUS laptops` |
-| Category | `Find laptops in Computers` |
-| Minimum rating | `Find laptops rated above 4` |
-| Maximum rating | `Find laptops rated below 3.5` |
-| Maximum price | `Find headphones below $50` |
-| Minimum price | `Find headphones above $50` |
-| Price range | `Find laptops between $200 and $500` |
-| Combined filters | `Find ASUS laptops rated above 4 and below $500` |
-| Product comparison | `Compare these products` |
-| Highest-rated follow-up | `Which one has the highest rating?` |
-| Cheapest follow-up | `Which one is the cheapest?` |
-| Most-reviewed follow-up | `Which one has the most reviews?` |
+| users | Stores registered user information. |
+| conversations | Stores conversation/session ownership and metadata. |
+| messages | Stores conversation messages and associated product context. |
+| refresh_tokens | Stores refresh-token records. |
 
-Rating comparisons support inclusive and exclusive conditions. Price and rating filters can be combined with keyword, brand, and category filters.
+### Authentication
 
-## Gemini Configuration
+The authentication system includes:
 
-The LLM client uses **Gemini 2.5 Flash** through the Google Gen AI SDK.
+- User registration and login.
+- Password hashing using pwdlib.
+- JWT-based access authentication.
+- HTTP-only refresh-token cookie.
+- Access tokens with a 30-minute lifetime.
+- User-owned conversation access.
 
-Create the environment file at:
+### Conversation History
 
-```text
-backend/.env
-```
+Conversation history is stored in PostgreSQL and can be restored when a user loads a session.
 
-Add your API key:
+The system also maintains a limited in-memory conversation context of up to five recent turns for conversational query processing.
 
-```env
-API=YOUR_GEMINI_API_KEY
-```
-
-Replace the placeholder with your own key. Do not commit this file or share the key. Ensure environment files are excluded by `.gitignore`.
-
-The LLM client includes a limited retry mechanism for API failures. If Gemini remains unavailable after the configured attempts, the application returns a fallback response.
+Unlike a purely in-memory chatbot, persistent database storage allows conversation records to remain available across backend restarts.
 
 ## Installation
 
@@ -221,8 +329,9 @@ The LLM client includes a limited retry mechanism for API failures. If Gemini re
 
 - Python 3.12
 - Node.js and npm
-- A Google Gemini API key
-- Internet access for Hugging Face dataset/model downloads and Gemini requests
+- Docker Desktop
+- Google Gemini API key
+- Internet access for model and dataset downloads
 
 ### 1. Clone the repository
 
@@ -247,22 +356,54 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install Python dependencies
+### 3. Install backend dependencies
 
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4. Prepare the data artifacts
+### 4. Configure environment variables
 
-If the generated files are not already available locally, run the six commands in the [Data Preparation Pipeline](#data-preparation-pipeline) section in order.
+Create the backend environment file:
 
-### 5. Configure the Gemini API key
+```text
+backend/.env
+```
 
-Create `backend/.env` and set `API=YOUR_GEMINI_API_KEY` as described above.
+Configure your Gemini API key:
 
-### 6. Install frontend dependencies
+```env
+API=YOUR_GEMINI_API_KEY
+```
+
+Configure the database and authentication environment variables according to the backend configuration.
+
+Never commit `.env` files or expose API keys, passwords, database credentials, or JWT secrets.
+
+### 5. Start PostgreSQL
+
+SAGO uses PostgreSQL 16 through Docker.
+
+Start the configured PostgreSQL container before launching the backend. The current local development setup uses:
+
+- Container: `sago-postgres`
+- Database: `sago_db`
+- Database user: `sago_user`
+- Host port: `5433`
+- Container port: `5432`
+
+Ensure that the database environment configuration matches the local Docker setup.
+
+### 6. Prepare retrieval artifacts
+
+If the required product and category indexes are unavailable locally, generate them using the repository's data preparation and indexing scripts.
+
+Use the current BGE model and ensure the generated metadata and FAISS indexes correspond to the same dataset version.
+
+Do not run data preparation every time the application starts.
+
+### 7. Install frontend dependencies
 
 ```bash
 cd frontend
@@ -272,145 +413,145 @@ cd ..
 
 ## Run the Application
 
-Start the backend and frontend in **two separate terminals**. Keep both processes running while using the chatbot.
+Start the backend and frontend in separate terminals.
 
-### Terminal 1 – FastAPI backend
+### Terminal 1 – Backend
 
-From the repository root, with the Python virtual environment activated:
+From the repository root:
 
 ```bash
 uvicorn backend.api.main:app --reload
 ```
 
-Backend base URL: http://127.0.0.1:8000
+Backend base URL:
 
-- API documentation: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
-
-A successful health check returns:
-
-```json
-{
-  "status": "healthy",
-  "message": "Product Chatbot API is running."
-}
+```text
+http://127.0.0.1:8000
 ```
 
-### Terminal 2 – React frontend
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+Health check:
+
+```text
+http://127.0.0.1:8000/health
+```
+
+### Terminal 2 – Frontend
 
 ```bash
 cd frontend
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally http://localhost:5173).
+Open the Vite development URL printed in the terminal, normally:
+
+```text
+http://localhost:5173
+```
 
 ## API Endpoints
+
+The backend exposes REST endpoints through FastAPI.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/` | API welcome information |
 | GET | `/health` | Backend health check |
-| POST | `/chat` | Send a chat message |
-| POST | `/clear` | Clear conversation memory for a session |
+| POST | `/chat` | Submit a conversational query |
+| POST | `/clear` | Clear a conversation session |
+| GET | `/history/{session_id}` | Retrieve conversation history |
+| GET | `/conversations` | Retrieve paginated user conversations |
 
-### Example chat request
+Authentication endpoints are also part of the backend authentication workflow. Refer to the running FastAPI documentation at `/docs` for the exact available routes and request schemas.
 
-```json
-{
-  "message": "Find ASUS laptops rated above 4",
-  "session_id": "demo-session"
-}
-```
+## Input Validation
 
-### Example clear-memory request
+SAGO applies request validation at the API boundary.
 
-```json
-{
-  "session_id": "demo-session"
-}
-```
+Examples include:
 
-Each session has its own in-memory conversation history, with up to five recent turns. Conversation history is cleared when the session is cleared or the backend process restarts.
+- Message length restrictions.
+- Non-empty message validation.
+- Session identifier length and character restrictions.
+- Pagination limit and offset boundaries.
+- Type and structure validation.
+
+These checks enforce input boundaries rather than implementing semantic query classification.
 
 ## Testing and Verification
 
-The project includes Pytest modules for filter extraction, structured retrieval, conversation memory, and API behavior.
+SAGO includes automated tests for API behaviour, retrieval, semantic query processing, authentication-related workflows, validation, caching, and response security.
 
-Run the automated test suite from the repository root:
+Run the regression suite from the repository root:
 
 ```bash
-python -m pytest tests/ -v
+PYTHONPATH=. pytest -q --ignore=backend/live_prompt_injection_test.py
 ```
 
-The test suite previously passed **50 tests** before the latest query-rewriter and comparison-flow fixes. Rerun the command above to reconfirm the automated suite against the current code.
+### Latest Regression Results
 
-### Latest manual verification
+| Result | Count |
+|---|---:|
+| Passed tests | 314 |
+| Passed subtests | 5 |
+| Live prompt-injection test | Excluded |
 
-The following end-to-end checks were completed through the running frontend and backend:
+The live prompt-injection test was excluded from this regression run. Its successful execution has not been established by these results.
 
-- Product search for Bluetooth headphones and ASUS laptops.
-- Product comparison using the retrieved product set.
-- Follow-up questions for highest rating, lowest price, and most ratings.
-- Price, rating, brand, and combined filters.
-- No-results handling for an unavailable brand and an impossible price filter.
-- Empty comparison handling after clearing the conversation.
-- Invalid/random query handling.
-- Frontend copy and clear-chat controls.
-- Backend health endpoint.
+### Security Validator Test Results
 
-The health endpoint returned:
+| Component | Passed |
+|---|---:|
+| Groundedness validator | 20 |
+| Sensitive information validator | 9 |
+| Output safety validator | 13 |
+| Policy compliance validator | 16 |
+| Response generator security integration | 26 |
 
-```json
-{
-  "status": "healthy",
-  "message": "Product Chatbot API is running."
-}
-```
-
-**Testing scope:** The application has been tested locally. Public deployment, mobile responsiveness, and a dedicated forced-failure test of Gemini's retry behavior have not been verified.
+These results verify the implemented test cases, not complete protection against all real-world attacks.
 
 ## Project Demonstration Workflow
 
-Run the backend and frontend first, then enter the following queries in the SAGO chat interface.
-
-### Demo 1 – Product search
+### Demo 1 – Product Search
 
 ```text
 Show me ASUS laptops.
 ```
 
-**Explain:** The user submits a natural-language request. The backend interprets it, retrieves relevant product information, builds context, and uses Gemini to generate a readable response.
+**Explain:** Gemini interprets the request, semantic retrieval finds relevant products, and the response generator produces an evidence-based answer.
 
-### Demo 2 – Rating and price filters
+### Demo 2 – Numerical Filters
 
 ```text
 Show me laptops under $500.
-Show me products with rating above 4.5.
+Show me products with a rating above 4.5.
 ```
 
-**Explain:** The query analyzer extracts the requested conditions and the structured retriever filters the processed product dataset.
+**Explain:** Gemini interprets the requested conditions, while Python applies the explicit numerical filters.
 
-### Demo 3 – Combined filters
+### Demo 3 – Combined Requirements
 
 ```text
-Show me the cheapest ASUS laptop under $300 with a rating above 4.
+Show me ASUS laptops under $500 with a rating above 4.
 ```
 
-**Explain:** Multiple constraints are applied together to narrow down the matching products.
+**Explain:** Semantic interpretation and structured filtering work together to narrow down matching products.
 
-### Demo 4 – Product comparison
+### Demo 4 – Product Comparison
 
 ```text
 Show me ASUS laptops.
 Compare these products.
 ```
 
-**Explain:** The chatbot compares the retrieved products using available ratings, rating counts, and prices.
+**Explain:** The Python comparison engine calculates objective comparison metrics, which Gemini can use when generating the response.
 
-### Demo 5 – Conversational follow-ups
-
-Continue in the same conversation:
+### Demo 5 – Conversational Follow-ups
 
 ```text
 Which one has the highest rating?
@@ -418,33 +559,35 @@ Which one is the cheapest?
 Which one has the most reviews?
 ```
 
-**Explain:** Conversation memory lets the chatbot interpret follow-up questions in relation to the previously retrieved products.
+**Explain:** Conversation history provides context for follow-up requests involving previously retrieved products.
 
-### Demo 6 – Empty comparison and invalid query handling
-
-Clear the conversation, then enter:
+### Demo 6 – Category Intelligence
 
 ```text
-Compare these products.
+Show me products from the relevant laptop category.
 ```
 
-The chatbot should ask the user to search for products first. Then try a random string such as:
+**Explain:** Category retrieval uses a dedicated category FAISS index and Gemini-based category selection.
 
-```text
-asdfghjkl
-```
+### Demo 7 – Output Guardrails
 
-**Explain:** The chatbot handles these edge cases without presenting an unrelated product comparison.
+**Explain:** Gemini-generated responses pass through structured validation, groundedness, relevance, sensitive-information, safety, and policy checks before being returned.
 
-### Demo 7 – Clear conversation and API health
+### Demo 8 – Authentication and Conversation History
 
-Use the Clear Chat control, then open the health endpoint:
+Register or log in, perform a product search, and revisit the conversation history.
 
-http://127.0.0.1:8000/health
+**Explain:** Authentication controls access to user-owned conversations, while PostgreSQL provides persistent conversation storage.
 
-**Explain:** The frontend can clear the current conversation, and the API health endpoint confirms that the backend is running.
+## Documentation
+
+For detailed system architecture, implementation explanations, end-to-end workflow diagrams, and security validation details, see:
+
+[SAGO Product Intelligence Chatbot – Technical Documentation](docs/SAGO_Product_Intelligence_Chatbot_Documentation.docx)
 
 ## Repository Structure
+
+The repository contains separate backend, frontend, retrieval, LLM, authentication, history, and data-processing components.
 
 ```text
 Chatbot/
@@ -457,24 +600,28 @@ Chatbot/
 │   │   ├── llm_client.py
 │   │   ├── prompt_template.py
 │   │   ├── response_generator.py
-│   │   └── comparison_engine.py
-│   ├── memory/
-│   │   └── conversation_memory.py
+│   │   ├── comparison_engine.py
+│   │   ├── output_validator.py
+│   │   ├── groundedness_validator.py
+│   │   ├── semantic_relevance_validator.py
+│   │   ├── sensitive_info_validator.py
+│   │   ├── output_safety_validator.py
+│   │   └── policy_compliance_validator.py
 │   ├── retrieval_systems/
+│   │   ├── query_rewriter.py
 │   │   ├── query_processor.py
 │   │   ├── semantic_search.py
-│   │   ├── metadata_retriever.py
-│   │   ├── context_builder.py
-│   │   ├── query_rewriter.py
-│   │   └── structured_retriever.py
-│   ├── dataset_connection.py
-│   ├── dataset_analysis.py
-│   ├── preprocessing.py
-│   ├── document_preparation.py
-│   ├── embedding_generation.py
-│   ├── vector_database.py
-│   └── main.py
-├── data/                       # Local data and generated artifacts
+│   │   ├── structured_retriever.py
+│   │   └── category-related components
+│   ├── history/
+│   ├── cache/
+│   ├── prompts/
+│   ├── main.py
+│   └── data preparation scripts
+├── data/
+│   └── local datasets and generated indexes
+├── docs/
+│   └── SAGO_Product_Intelligence_Chatbot_Documentation.docx
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
@@ -493,23 +640,27 @@ Chatbot/
 ## Future Improvements
 
 - Deploy the React frontend and FastAPI backend.
-- Add persistent conversation storage across server restarts.
-- Evaluate retrieval quality with metrics such as Precision@K, Recall@K, and MRR.
-- Improve retrieval performance and monitoring.
-- Add product images and richer product cards.
-- Expand automated tests for live LLM failure and recovery scenarios.
+- Improve retrieval evaluation using Precision@K, Recall@K, and MRR.
+- Expand live adversarial testing of prompt-injection and output guardrails.
+- Improve production monitoring, observability, and error reporting.
+- Evaluate latency and cost introduced by multiple Gemini validation calls.
+- Expand product presentation with richer product cards and images.
+- Perform a comprehensive production security review.
 
 ## Acknowledgements
 
 - [Hugging Face Datasets](https://huggingface.co/docs/datasets)
-- [Sentence Transformers](https://www.sbert.net/)
+- [BGE Embeddings](https://huggingface.co/BAAI/bge-base-en-v1.5)
 - [FAISS](https://github.com/facebookresearch/faiss)
 - [Google Gemini](https://ai.google.dev/)
 - [FastAPI](https://fastapi.tiangolo.com/)
+- [PostgreSQL](https://www.postgresql.org/)
+- [SQLAlchemy](https://www.sqlalchemy.org/)
 - [React](https://react.dev/)
 - [Vite](https://vite.dev/)
 
 ---
 
-**SAGO – Product Intelligence Chatbot**  
-Built with Python, NLP, semantic retrieval, generative AI, and full-stack web technologies.
+**SAGO – Product Intelligence Chatbot**
+
+Built with Python, semantic retrieval, generative AI, database engineering, and full-stack web technologies.
