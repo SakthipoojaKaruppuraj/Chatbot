@@ -1,4 +1,3 @@
-import re
 import math
 from pathlib import Path
 
@@ -115,47 +114,6 @@ class ProductChatbot:
         verify_manifest()
 
     @staticmethod
-    def _normalize_terms(text):
-
-        if not isinstance(text, str):
-            return []
-
-        stopwords = {
-            "show", "me", "find", "get", "give", "want",
-            "looking", "for", "the", "a", "an", "and",
-            "or", "with", "that", "which", "what", "are",
-            "is", "have", "has", "having", "at", "least",
-            "more", "than", "less", "under", "above",
-            "below", "between", "best", "good", "top",
-            "product", "products", "please", "can",
-            "you", "recommend", "recommendation"
-        }
-
-        unit_terms = {
-            "gb", "tb", "mb", "ram", "ssd", "hdd",
-            "storage", "memory", "inch", "inches"
-        }
-
-        words = re.findall(r"[a-zA-Z0-9]+", text.lower())
-
-        normalized = []
-
-        for word in words:
-
-            if word.isdigit():
-                continue
-
-            if word in stopwords or word in unit_terms:
-                continue
-
-            if len(word) > 3 and word.endswith("s"):
-                word = word[:-1]
-
-            normalized.append(word)
-
-        return list(dict.fromkeys(normalized))
-
-    @staticmethod
     def _safe_float(value, default=0.0):
 
         try:
@@ -180,134 +138,7 @@ class ProductChatbot:
         except (ValueError, TypeError):
             return default
 
-    def _rank_products(self, products, query):
-
-        if not products:
-            return []
-
-        query_terms = self._normalize_terms(query)
-
-        scored_products = []
-
-        for product in products:
-
-            title = str(product.get("title", "") or "")
-            category = str(
-                product.get("main_category", "") or ""
-            )
-            store = str(product.get("store", "") or "")
-
-            description = str(
-                product.get("description", "") or ""
-            )
-
-            title_terms = set(self._normalize_terms(title))
-            category_terms = set(self._normalize_terms(category))
-            store_terms = set(self._normalize_terms(store))
-            description_terms = set(
-                self._normalize_terms(description)
-            )
-
-            if query_terms:
-
-                title_matches = sum(
-                    1 for term in query_terms
-                    if term in title_terms
-                )
-
-                category_matches = sum(
-                    1 for term in query_terms
-                    if term in category_terms
-                )
-
-                store_matches = sum(
-                    1 for term in query_terms
-                    if term in store_terms
-                )
-
-                description_matches = sum(
-                    1 for term in query_terms
-                    if term in description_terms
-                )
-
-                total_terms = len(query_terms)
-
-                title_score = title_matches / total_terms
-                category_score = category_matches / total_terms
-                store_score = store_matches / total_terms
-                description_score = (
-                    description_matches / total_terms
-                )
-
-                relevance_score = (
-                    0.70 * title_score
-                    + 0.15 * category_score
-                    + 0.05 * store_score
-                    + 0.10 * description_score
-                )
-
-            else:
-                relevance_score = 0.0
-
-            rating = self._safe_float(
-                product.get("average_rating")
-            )
-
-            rating_score = max(
-                0.0,
-                min(rating / 5.0, 1.0)
-            )
-
-            rating_count = self._safe_float(
-                product.get("rating_number")
-            )
-
-            popularity_score = (
-                math.log1p(max(0, rating_count))
-                / math.log1p(100000)
-            )
-
-            popularity_score = min(
-                popularity_score,
-                1.0
-            )
-
-            final_score = (
-                0.65 * relevance_score
-                + 0.25 * rating_score
-                + 0.10 * popularity_score
-            )
-
-            scored_products.append(
-                (final_score, product)
-            )
-
-        scored_products.sort(
-            key=lambda item: item[0],
-            reverse=True
-        )
-
-        print("\nFinal Multi-Factor Product Ranking:")
-
-        for index, (score, product) in enumerate(
-            scored_products[:5], 1
-        ):
-
-            print(
-                f"{index}. "
-                f"{product.get('title', 'Unknown')[:80]} "
-                f"| Score: {score:.4f} "
-                f"| Rating: "
-                f"{product.get('average_rating', 'Unknown')} "
-                f"| Reviews: "
-                f"{product.get('rating_number', 'Unknown')}"
-            )
-
-        return [
-            product
-            for score, product in scored_products
-        ]
-
+    
     @staticmethod
     def _build_filter_context(
         products,
@@ -978,20 +809,6 @@ class ProductChatbot:
                     "\nRetrieving semantic candidates:",
                     candidate_limit
                 )
-                
-                debug_text = (
-                    "\n========== RETRIEVAL QUERY DEBUG ==========\n"
-                    f"Original User Query: {user_query}\n"
-                    f"Rewritten Query: {rewritten_query}\n"
-                    f"Intent: {intent_type}\n"
-                    f"Semantic Description: {query_analysis.get('semantic_description')}\n"
-                    "==========================================\n"
-                )
-
-                print(debug_text)
-
-                with open("retrieval_debug.txt", "w") as f:
-                    f.write(debug_text)
                     
                 semantic_result = self.retrieve(
                     user_query=rewritten_query,
@@ -1068,23 +885,6 @@ class ProductChatbot:
             print("\nApplying Explicit Structured Constraints:")
             print(structured_filters)
             
-            print("\nDEBUG - Product IDs passed to structured retriever:")
-            print(product_ids)
-
-            if product_ids:
-                debug_df = self.structured_retriever.df
-
-                debug_matches = debug_df[
-                    debug_df["parent_asin"].astype(str).isin(product_ids)
-                ]
-
-                print("\nDEBUG - Previous products found in CSV:")
-                print(
-                    debug_matches[
-                        ["parent_asin", "title", "price"]
-                    ].to_string(index=False)
-                )
-
             structured_data = (
                 self.structured_retriever.filter_products(
                     **structured_filters,
@@ -1106,22 +906,6 @@ class ProductChatbot:
                 )
 
             # Restore FAISS semantic order.
-            if semantic_result and product_ids:
-
-                semantic_order = {
-                    product_id: position
-                    for position, product_id in enumerate(product_ids)
-                }
-
-                products.sort(
-                    key=lambda product: semantic_order.get(
-                        str(product.get("parent_asin", "")),
-                        len(semantic_order)
-                    )
-                )
-
-            # StructuredRetriever returns dataframe order. Restore
-            # FAISS order for ordinary semantic product searches.
             if semantic_result and product_ids:
 
                 semantic_order = {
@@ -1250,24 +1034,7 @@ class ProductChatbot:
                     "Failing closed."
                 )
                 products = []
-                
-        print("\n========== DEBUG: CANDIDATES BEFORE RELEVANCE VALIDATION ==========")
-        print("Original User Query:", user_query)
-        print("Intent:", intent_type)
-        print("Candidate Count:", len(products))
-
-        for i, product in enumerate(products[:15]):
-            data = self.answerability_validator._get_product_data(product)
-
-            print(
-                f"\n{i} | Title: {data.get('title')}"
-                f"\n  Main Category: {data.get('main_category')}"
-                f"\n  Categories: {data.get('categories')}"
-            )
-
-        print("===================================================================\n")
-
-        
+ 
         # Step 7.5.1: Product Relevance Validation.
         
         if intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH"}:
@@ -1743,7 +1510,7 @@ def main():
             print(result["answer"])
 
             print("\n" + "=" * 60)
-            print("DEBUG SUMMARY")
+            print("CHATBOT EXECUTION SUMMARY")
             print("=" * 60)
 
             print("Detected Intent:", result.get("intent"))

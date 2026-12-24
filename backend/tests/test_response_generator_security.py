@@ -60,6 +60,18 @@ class TestResponseGeneratorSecurity(unittest.TestCase):
         self.mock_relevance = self.relevance_patcher.start()
         self.addCleanup(self.relevance_patcher.stop)
         
+        self.safety_patcher = patch(
+            "backend.llm.response_generator.verify_output_safety",
+            return_value=SimpleNamespace(
+                is_safe=True,
+                safety_issues=[],
+                reason="The response is safe."
+            )
+        )
+
+        self.mock_safety = self.safety_patcher.start()
+        self.addCleanup(self.safety_patcher.stop)
+        
         self.policy_patcher = patch(
             "backend.llm.response_generator.verify_policy_compliance",
             return_value=SimpleNamespace(

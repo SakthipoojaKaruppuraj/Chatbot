@@ -234,7 +234,7 @@ class StructuredRetriever:
         ):
             raise ValueError("Minimum price cannot exceed maximum price.")
 
-        filtered_df = self.df.copy()
+        filtered_df = self.df
 
         # Restrict results to Gemini-selected exact category paths.
         if category_paths is not None:
