@@ -9,7 +9,7 @@ import ChatInput from "./components/ChatInput/ChatInput";
 
 import {
   sendChatMessage,
-  clearChatHistory,
+  clearAllChatHistory,
   getChatHistory,
   getConversations,
   loginUser,
@@ -273,9 +273,18 @@ function App() {
     if (isLoading) return;
 
     try {
-      await clearChatHistory(sessionId);
+      await clearAllChatHistory();
       setMessages([]);
-      await refreshConversations();
+      setConversations([]);
+
+      if (user) {
+        const nextSessionId = createSessionId();
+        localStorage.setItem(
+          `sago_active_session_id_${user.id}`,
+          nextSessionId
+        );
+        setSessionId(nextSessionId);
+      }
     } catch (error) {
       console.error("Unable to clear chat history:", error);
       window.alert("Unable to clear conversation history. Please try again.");

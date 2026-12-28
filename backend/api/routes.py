@@ -11,6 +11,7 @@ from backend.api.schemas import (
     ChatHistoryResponse,
     ChatRequest,
     ChatResponse,
+    ClearAllHistoryResponse,
     ClearMemoryRequest,
     ClearMemoryResponse,
     ConversationListResponse,
@@ -316,3 +317,33 @@ def get_conversations(
     )
 
     return ConversationListResponse(**result)
+
+
+@router.post("/conversations/clear", response_model=ClearAllHistoryResponse)
+def clear_all_history(
+    current_user: dict = Depends(get_current_user),
+):
+    """Clear all persisted conversations and in-memory sessions for the signed-in user."""
+    user_id = current_user["id"]
+
+    try:
+        deleted_count = HistoryService.clear_all_history(user_id=user_id)
+
+        with session_lock:
+            keys_to_remove = [
+                key for key in session_memories if key[0] == user_id
+            ]
+            for key in keys_to_remove:
+                del session_memories[key]
+
+        return ClearAllHistoryResponse(
+            deleted_conversations=deleted_count,
+            message="All conversation history cleared successfully.",
+        )
+
+    except Exception as error:
+        logger.error("API Clear All History Error (%s)", type(error).__name__)
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to clear conversation history.",
+        )

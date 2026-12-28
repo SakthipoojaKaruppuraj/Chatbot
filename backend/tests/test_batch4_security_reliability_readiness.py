@@ -151,6 +151,36 @@ class TestBatch4Security4A(unittest.TestCase):
             self.assertEqual(user1_memory.get_history()[0]["user"], "Find laptops")
             self.assertEqual(len(mem_store["shared-sess-1"]), 1)
 
+    def test_clear_all_conversations_isolates_users_and_handles_empty(self):
+        user1_mem_a = routes.get_session_memory("u1-a", user_id=1)
+        user1_mem_b = routes.get_session_memory("u1-b", user_id=1)
+        user2_mem = routes.get_session_memory("u2-a", user_id=2)
+        user1_mem_a.add_turn("q1", "a1")
+        user1_mem_b.add_turn("q2", "a2")
+        user2_mem.add_turn("q3", "a3")
+
+        with patch.object(
+            HistoryService,
+            "clear_all_history",
+            side_effect=[2, 0],
+        ) as mock_clear_all:
+            self.current_user = {"id": 1, "email": "user1@example.com"}
+            r_first = self.client.post("/conversations/clear")
+            self.assertEqual(r_first.status_code, 200)
+            self.assertEqual(r_first.json()["deleted_conversations"], 2)
+
+            # Empty / unsaved session still returns 200 cleanly (no 404).
+            r_second = self.client.post("/conversations/clear")
+            self.assertEqual(r_second.status_code, 200)
+            self.assertEqual(r_second.json()["deleted_conversations"], 0)
+
+        self.assertEqual(mock_clear_all.call_count, 2)
+        with routes.session_lock:
+            self.assertNotIn((1, "u1-a"), routes.session_memories)
+            self.assertNotIn((1, "u1-b"), routes.session_memories)
+            self.assertIn((2, "u2-a"), routes.session_memories)
+        self.assertEqual(user2_mem.get_memory_size(), 1)
+
     def test_oversized_and_invalid_owner_id_rejected_with_422(self):
         for bad_owner in ("x" * 65, "   ", "bad$owner"):
             with self.subTest(bad_owner=bad_owner):

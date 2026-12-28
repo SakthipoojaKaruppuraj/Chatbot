@@ -92,6 +92,11 @@ class ClearMemoryResponse(BaseModel):
     message: str
 
 
+class ClearAllHistoryResponse(BaseModel):
+    deleted_conversations: int
+    message: str
+
+
 class HealthResponse(BaseModel):
     status: str
     message: str

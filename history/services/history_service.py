@@ -147,6 +147,15 @@ class HistoryService:
             return True
 
     @staticmethod
+    def clear_all_history(user_id: int) -> int:
+        """Delete all persisted conversations belonging to user_id."""
+        with SessionLocal.begin() as db:
+            return HistoryRepository.delete_user_conversations(
+                db=db,
+                user_id=user_id,
+            )
+
+    @staticmethod
     def list_conversations(
         user_id: int,
         limit: int = 50,

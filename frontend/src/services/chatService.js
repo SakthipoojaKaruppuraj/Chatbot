@@ -139,6 +139,12 @@ export const clearChatHistory = async (sessionId) => {
   });
 };
 
+export const clearAllChatHistory = async () => {
+  return authorizedFetch(`${API_BASE_URL}/conversations/clear`, {
+    method: "POST",
+  });
+};
+
 export const getChatHistory = async (sessionId) => {
   return authorizedFetch(
     `${API_BASE_URL}/history/${encodeURIComponent(sessionId)}`

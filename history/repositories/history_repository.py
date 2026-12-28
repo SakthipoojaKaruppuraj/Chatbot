@@ -137,7 +137,10 @@ class HistoryRepository:
     ):
         return db.scalars(
             select(Conversation)
-            .where(Conversation.user_id == user_id)
+            .where(
+                Conversation.user_id == user_id,
+                Conversation.messages.any(),
+            )
             .order_by(Conversation.updated_at.desc())
             .limit(limit)
             .offset(offset)
@@ -149,6 +152,31 @@ class HistoryRepository:
         user_id: int,
     ):
         return db.scalar(
-            select(func.count(Conversation.id))
-            .where(Conversation.user_id == user_id)
+            select(func.count(Conversation.id)).where(
+                Conversation.user_id == user_id,
+                Conversation.messages.any(),
+            )
         ) or 0
+
+    @staticmethod
+    def delete_user_conversations(db: Session, user_id: int) -> int:
+        """Delete all conversations and messages owned by user_id."""
+        conversation_ids = list(
+            db.scalars(
+                select(Conversation.id).where(Conversation.user_id == user_id)
+            ).all()
+        )
+        if not conversation_ids:
+            return 0
+
+        db.query(Message).filter(
+            Message.conversation_id.in_(conversation_ids)
+        ).delete(synchronize_session=False)
+
+        deleted_count = (
+            db.query(Conversation)
+            .filter(Conversation.id.in_(conversation_ids))
+            .delete(synchronize_session=False)
+        )
+        db.flush()
+        return int(deleted_count or 0)
