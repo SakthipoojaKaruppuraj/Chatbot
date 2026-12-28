@@ -1,3 +1,4 @@
+import threading
 from collections import deque
 from copy import deepcopy
 
@@ -8,6 +9,7 @@ class ConversationMemory:
         self.max_turns = max_turns
         self.conversation_history = deque(maxlen=max_turns)
         self.candidate_products = []
+        self._lock = threading.RLock()
 
     def add_turn(
         self,
@@ -15,80 +17,81 @@ class ConversationMemory:
         assistant_response,
         products=None
     ):
-        self.conversation_history.append({
-            "user": user_message,
-            "assistant": assistant_response,
-            "products": deepcopy(products) if products else []
-        })
+        with self._lock:
+            self.conversation_history.append({
+                "user": user_message,
+                "assistant": assistant_response,
+                "products": deepcopy(products) if products else []
+            })
 
     def get_history(self):
-        return deepcopy(list(self.conversation_history))
+        with self._lock:
+            return deepcopy(list(self.conversation_history))
 
     def get_formatted_history(self):
-        if not self.conversation_history:
-            return "No previous conversation."
+        with self._lock:
+            if not self.conversation_history:
+                return "No previous conversation."
 
-        formatted_history = []
+            formatted_history = []
 
-        for turn in self.conversation_history:
-            formatted_history.append(f"User: {turn['user']}")
-            formatted_history.append(f"Assistant: {turn['assistant']}")
+            for turn in self.conversation_history:
+                formatted_history.append(f"User: {turn['user']}")
+                formatted_history.append(f"Assistant: {turn['assistant']}")
 
-        return "\n".join(formatted_history)
+            return "\n".join(formatted_history)
 
     def get_latest_products(self):
-        for turn in reversed(self.conversation_history):
-            if turn["products"]:
-                return deepcopy(turn["products"])
+        with self._lock:
+            for turn in reversed(self.conversation_history):
+                if turn["products"]:
+                    return deepcopy(turn["products"])
 
-        return []
+            return []
 
     def set_candidate_products(self, products):
-        self.candidate_products = deepcopy(products) if products else []
+        with self._lock:
+            self.candidate_products = deepcopy(products) if products else []
 
     def get_candidate_products(self):
-        return deepcopy(self.candidate_products)
+        with self._lock:
+            return deepcopy(self.candidate_products)
 
     def clear_memory(self):
-        self.conversation_history.clear()
-        self.candidate_products.clear()
+        with self._lock:
+            self.conversation_history.clear()
+            self.candidate_products.clear()
 
     def get_memory_size(self):
-        return len(self.conversation_history)
+        with self._lock:
+            return len(self.conversation_history)
 
+    def snapshot(self):
+        with self._lock:
+            return (
+                deepcopy(list(self.conversation_history)),
+                deepcopy(self.candidate_products),
+            )
 
-if __name__ == "__main__":
+    def restore_snapshot(self, state):
+        turns, candidates = state
+        with self._lock:
+            self.conversation_history = deque(turns, maxlen=self.max_turns)
+            self.candidate_products = deepcopy(candidates)
 
-    memory = ConversationMemory(max_turns=5)
+    def hydrate_from_history(self, history):
+        with self._lock:
+            self.conversation_history.clear()
+            latest_products = []
 
-    sample_products = [
-        {
-            "metadata": {
-                "parent_asin": "B01LZV6TYQ",
-                "title": "OontZ Angle 3 Plus",
-                "average_rating": "4.5",
-                "price": "29.99"
-            }
-        }
-    ]
+            for turn in history:
+                products = deepcopy(turn.get("products") or [])
+                self.conversation_history.append({
+                    "user": turn["user"],
+                    "assistant": turn["assistant"],
+                    "products": products,
+                })
+                if products:
+                    latest_products = products
 
-    memory.add_turn(
-        "Suggest Bluetooth speakers.",
-        "Here are some recommendations.",
-        products=sample_products
-    )
-
-    memory.add_turn(
-        "Which one has the highest rating?",
-        "OontZ Angle 3 Plus has a rating of 4.5.",
-        products=sample_products
-    )
-
-    print("\nConversation History:")
-    print(memory.get_formatted_history())
-
-    print("\nStored Conversation Turns:")
-    print(memory.get_memory_size())
-
-    print("\nPreviously Retrieved Products:")
-    print(memory.get_latest_products())
+            self.candidate_products = deepcopy(latest_products)

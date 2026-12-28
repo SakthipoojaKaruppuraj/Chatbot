@@ -1,5 +1,6 @@
 
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from history.database.models import Conversation, Message
@@ -36,14 +37,24 @@ class HistoryRepository:
         )
 
         if conversation is None:
-            conversation = Conversation(
-                session_id=session_id,
-                user_id=user_id,
-                owner_id=owner_id,
-            )
-            db.add(conversation)
-            db.flush()
-            return conversation
+            try:
+                with db.begin_nested():
+                    conversation = Conversation(
+                        session_id=session_id,
+                        user_id=user_id,
+                        owner_id=owner_id,
+                    )
+                    db.add(conversation)
+                    db.flush()
+                return conversation
+            except IntegrityError:
+                conversation = db.scalar(
+                    select(Conversation)
+                    .where(Conversation.session_id == session_id)
+                    .with_for_update()
+                )
+                if conversation is None:
+                    raise
 
         # Never allow one account to access another account's conversation.
         if conversation.user_id is not None:

@@ -85,10 +85,10 @@ Do not classify unfamiliar but valid product requests as ambiguous.
 Generate a meaningful, standalone natural-language description of the user's complete product requirements.
 
 Include relevant:
-- Product category and type.
-- Brand preferences.
-- Intended use case.
-- Product specifications.
+- Exact primary product category and type (emphasize the complete requested product, rather than standalone components or accessories unless requested).
+- Brand preferences when stated (for example, any brand or maker requested by the user).
+- Intended use case and implied technical or ergonomic capabilities across any product domain (such as computing, audio, cameras, home appliances, or peripherals)—for example, describing a capable multi-core laptop rather than web-only ChromeOS/netbook hardware for software development, or thin/lightweight design for frequent travel, without inventing unrequested thresholds.
+- Product specifications (such as RAM, storage capacity, storage type, processor brand/family).
 - Features and characteristics.
 - Context from previous messages when applicable.
 
@@ -213,11 +213,10 @@ Choose exactly one:
 
 Guidelines:
 
-- General recommendation → RECOMMENDED.
+- General recommendation or use-case suitability → RECOMMENDED (do not assume "best" always means highest-rated).
 - Highest customer ratings → HIGHEST_RATED.
 - Popularity or customer engagement → MOST_POPULAR.
 - Lowest cost → LOWEST_PRICE.
-- Do not assume "best" always means highest-rated.
 
 If no ranking is specified, use RECOMMENDED.
 

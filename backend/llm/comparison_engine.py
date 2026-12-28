@@ -1,5 +1,8 @@
 import math
 
+from backend.numeric_utils import parse_price_value
+
+
 class ProductComparisonEngine:
     """
     Calculates objective product comparison metrics
@@ -41,7 +44,7 @@ class ProductComparisonEngine:
             normalized_products.append({
                 "title": data.get("title", "Unknown"),
                 "parent_asin": data.get("parent_asin", "Unknown"),
-                "price": to_number(data.get("price")),
+                "price": parse_price_value(data.get("price")),
                 "average_rating": to_number(
                     data.get("average_rating")
                 ),

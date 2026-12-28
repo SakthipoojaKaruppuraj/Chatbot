@@ -151,13 +151,27 @@ class TestAnswerabilityValidatorSecurity(unittest.TestCase):
         self.assertEqual(result, {})
         
     @patch("backend.retrieval_systems.answerability_validator.generate_response")
-    def test_later_batch_failure_discards_all_results(self, mock_generate):
+    def test_later_batch_failure_preserves_successful_results(self, mock_generate):
         import json
 
         mock_generate.side_effect = [
             json.dumps({
                 "products": [
-                    {"index": i, "attributes": {}}
+                    {
+                        "index": i,
+                        "attributes": {
+                            "ram": {
+                                "available": True,
+                                "values": [
+                                    {
+                                        "value": 16,
+                                        "unit": "GB",
+                                        "evidence": "16GB RAM"
+                                    }
+                                ]
+                            }
+                        }
+                    }
                     for i in range(10)
                 ]
             }),
@@ -173,7 +187,8 @@ class TestAnswerabilityValidatorSecurity(unittest.TestCase):
             for i in range(11)
         ]
 
-        result = AnswerabilityValidator()._extract_product_attributes(
+        validator = AnswerabilityValidator()
+        result = validator._extract_product_attributes(
             products,
             [{
                 "attribute": "ram",
@@ -182,7 +197,8 @@ class TestAnswerabilityValidatorSecurity(unittest.TestCase):
             }]
         )
 
-        self.assertEqual(result, {})
+        self.assertEqual(sorted(result.keys()), list(range(10)))
+        self.assertEqual(validator._last_extraction_failed_indices, {10})
         self.assertEqual(mock_generate.call_count, 2)
         
     def test_numeric_conversion_rejects_non_finite_values(self):

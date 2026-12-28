@@ -1,4 +1,3 @@
-import React from "react";
 import "./WelcomeSection.css";
 
 function WelcomeSection({ onSuggestionClick }) {

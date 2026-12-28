@@ -33,9 +33,66 @@ class MetadataRetriever:
         )
 
         self._validate_offsets()
+        self._category_vector_ids = None
 
         print("Metadata offsets loaded successfully!")
         print("Total metadata records:", len(self.offsets))
+
+    def _build_category_index_map(self):
+
+        category_map = {}
+
+        with open(METADATA_PATH, "rb") as file:
+            for vector_id, offset in enumerate(self.offsets):
+                file.seek(int(offset))
+                line = file.readline()
+
+                if not line:
+                    continue
+
+                try:
+                    record = json.loads(line.decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    print(
+                        "[METADATA_VALIDATION_ERROR] Invalid JSON in "
+                        f"metadata at vector ID {vector_id}: {exc}"
+                    )
+                    continue
+
+                if not isinstance(record, dict):
+                    continue
+
+                product_metadata = record.get("metadata")
+
+                if not isinstance(product_metadata, dict):
+                    continue
+
+                category_path = product_metadata.get("categories")
+
+                if isinstance(category_path, str) and category_path.strip():
+                    category_map.setdefault(category_path.strip(), []).append(
+                        vector_id
+                    )
+
+        self._category_vector_ids = category_map
+
+    def get_vector_ids_for_categories(self, category_paths):
+
+        if not category_paths:
+            return []
+
+        if self._category_vector_ids is None:
+            self._build_category_index_map()
+
+        vector_ids = []
+
+        for category_path in category_paths:
+            if isinstance(category_path, str):
+                vector_ids.extend(
+                    self._category_vector_ids.get(category_path.strip(), [])
+                )
+
+        return list(dict.fromkeys(vector_ids))
 
     def _validate_offsets(self):
 
@@ -158,11 +215,19 @@ class MetadataRetriever:
                 try:
                     metadata = json.loads(line.decode("utf-8"))
                 except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                    print(
+                        "[METADATA_VALIDATION_ERROR] Invalid JSON metadata at "
+                        f"vector ID {vector_id}: {exc}"
+                    )
                     raise ValueError(
                         f"Invalid JSON metadata at vector ID {vector_id}."
                     ) from exc
 
-                self._validate_record(metadata, vector_id)
+                try:
+                    self._validate_record(metadata, vector_id)
+                except ValueError as exc:
+                    print(f"[METADATA_VALIDATION_ERROR] {exc}")
+                    raise
 
                 metadata_records.append(metadata)
 

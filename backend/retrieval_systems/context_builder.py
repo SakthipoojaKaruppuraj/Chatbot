@@ -22,14 +22,17 @@ class ContextBuilder:
         "latest_interaction",
     ]
 
-    SPEC_KEYWORDS = [
-        "storage", "capacity", "memory", "ram", "rom",
-        "battery", "playtime", "weight", "dimension",
-        "screen", "display", "resolution", "connectivity",
-        "bluetooth", "power", "watt", "voltage",
-        "processor", "cpu", "gpu", "size", "material",
-        "color", "compatibility",
-    ]
+    EXCLUDED_FIELDS = {
+        "title",
+        "parent_asin",
+        "metadata",
+        "id",
+        "product_id",
+        "chunk_index",
+        "total_chunks",
+        "semantic_score",
+        "vector_id",
+    } | set(IMPORTANT_FIELDS)
 
     def _get_product_data(self, product):
         if not isinstance(product, dict):
@@ -97,25 +100,19 @@ class ContextBuilder:
 
         return scores
 
-    def _get_specifications(self, data):
-        specifications = {}
+    def _get_additional_metadata(self, data):
+        additional_fields = {}
 
         for key, value in data.items():
-            if not isinstance(key, str):
+            if not isinstance(key, str) or key in self.EXCLUDED_FIELDS:
                 continue
 
-            if value is None or value == "":
+            if value is None or value == "" or value == [] or value == {}:
                 continue
 
-            normalized_key = key.lower().replace("_", " ")
+            additional_fields[key] = value
 
-            if any(
-                keyword in normalized_key
-                for keyword in self.SPEC_KEYWORDS
-            ):
-                specifications[key] = value
-
-        return specifications
+        return additional_fields
 
     def build_context(self, products, search_results=None):
 
@@ -167,12 +164,12 @@ class ContextBuilder:
                     f"{self._format_value(data.get(field))}"
                 )
 
-            specifications = self._get_specifications(data)
+            additional_metadata = self._get_additional_metadata(data)
 
-            if specifications:
-                product_context.append("Product Specifications:")
+            if additional_metadata:
+                product_context.append("Additional Product Metadata:")
 
-                for key, value in specifications.items():
+                for key, value in additional_metadata.items():
                     product_context.append(
                         f"- {key.replace('_', ' ').title()}: "
                         f"{self._format_value(value)}"

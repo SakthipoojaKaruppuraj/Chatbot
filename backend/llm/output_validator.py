@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, StrictStr, field_validator
 
+from backend.llm.json_utils import strip_json_code_fences
+
 
 class LLMOutput(BaseModel):
     """Strict schema for Gemini's internal response."""
@@ -27,6 +29,8 @@ def validate_llm_output(raw_response: str) -> str:
     Raises a Pydantic validation error for invalid output.
     """
 
-    validated_output = LLMOutput.model_validate_json(raw_response)
+    validated_output = LLMOutput.model_validate_json(
+        strip_json_code_fences(raw_response)
+    )
 
     return validated_output.response

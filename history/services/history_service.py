@@ -8,6 +8,40 @@ from history.repositories.history_repository import HistoryRepository
 class HistoryService:
 
     @staticmethod
+    def verify_conversation_access(
+        session_id: str,
+        user_id: int,
+        owner_id: str | None = None,
+    ) -> bool:
+        """
+        Return True if the conversation exists and is accessible/claimable by
+        the user, False if no conversation exists yet, or raise PermissionError
+        if it belongs to another user or cannot be claimed anonymously.
+        """
+        with SessionLocal() as db:
+            conversation = HistoryRepository.get_conversation(
+                db=db,
+                session_id=session_id,
+            )
+
+            if conversation is None:
+                return False
+
+            if conversation.user_id is not None:
+                if conversation.user_id != user_id:
+                    raise PermissionError(
+                        "Conversation belongs to another user."
+                    )
+                return True
+
+            if not owner_id or conversation.owner_id != owner_id:
+                raise PermissionError(
+                    "Cannot claim this anonymous conversation."
+                )
+
+            return True
+
+    @staticmethod
     def save_turn(
         session_id: str,
         user_message: str,
@@ -50,11 +84,15 @@ class HistoryService:
             conversation = HistoryRepository.get_conversation(
                 db=db,
                 session_id=session_id,
-                user_id=user_id,
             )
 
             if conversation is None:
                 return []
+
+            if conversation.user_id != user_id:
+                raise PermissionError(
+                    "You do not have access to this conversation."
+                )
 
             messages = HistoryRepository.get_messages(
                 db, conversation.id
@@ -92,11 +130,15 @@ class HistoryService:
             conversation = HistoryRepository.get_conversation(
                 db=db,
                 session_id=session_id,
-                user_id=user_id,
             )
 
             if conversation is None:
                 return False
+
+            if conversation.user_id != user_id:
+                raise PermissionError(
+                    "You do not have access to this conversation."
+                )
 
             HistoryRepository.clear_messages(db, conversation.id)
             conversation.title = None

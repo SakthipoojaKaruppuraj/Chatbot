@@ -6,6 +6,7 @@ from pydantic import (
     model_validator
 )
 
+from backend.llm.json_utils import strip_json_code_fences
 from backend.llm.llm_client import generate_response
 from backend.llm.prompt_template import escape_untrusted_content
 
@@ -139,4 +140,6 @@ Requirements:
     if not raw_result:
         raise ValueError("Groundedness verification returned no result.")
 
-    return GroundednessResult.model_validate_json(raw_result)
+    return GroundednessResult.model_validate_json(
+        strip_json_code_fences(raw_result)
+    )

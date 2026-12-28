@@ -17,9 +17,11 @@ class CategorySearcher:
     def __init__(self, query_processor):
 
         if not INDEX_PATH.is_file():
+            print(f"[CATEGORY_INDEX_VALIDATION_ERROR] Index file missing: {INDEX_PATH}")
             raise FileNotFoundError(INDEX_PATH)
 
         if not METADATA_PATH.is_file():
+            print(f"[CATEGORY_INDEX_VALIDATION_ERROR] Metadata file missing: {METADATA_PATH}")
             raise FileNotFoundError(METADATA_PATH)
 
         self.query_processor = query_processor
@@ -27,21 +29,30 @@ class CategorySearcher:
         self.index = faiss.read_index(str(INDEX_PATH))
 
         if not isinstance(self.index, faiss.IndexFlatIP):
+            print("[CATEGORY_INDEX_VALIDATION_ERROR] Invalid category FAISS index type.")
             raise ValueError("Invalid category FAISS index type.")
 
         if self.index.d != EXPECTED_DIMENSION:
+            print("[CATEGORY_INDEX_VALIDATION_ERROR] Unexpected category embedding dimension.")
             raise ValueError("Unexpected category embedding dimension.")
 
         if self.index.ntotal <= 0:
+            print("[CATEGORY_INDEX_VALIDATION_ERROR] Category FAISS index is empty.")
             raise ValueError("Category FAISS index is empty.")
 
-        with open(METADATA_PATH, "r", encoding="utf-8") as file:
-            self.categories = json.load(file)
+        try:
+            with open(METADATA_PATH, "r", encoding="utf-8") as file:
+                self.categories = json.load(file)
+        except json.JSONDecodeError as exc:
+            print(f"[CATEGORY_INDEX_VALIDATION_ERROR] Invalid category metadata JSON: {exc}")
+            raise ValueError("Invalid category metadata JSON.") from exc
 
         if not isinstance(self.categories, list) or not self.categories:
+            print("[CATEGORY_INDEX_VALIDATION_ERROR] Category metadata must be a non-empty list.")
             raise ValueError("Category metadata must be a non-empty list.")
 
         if self.index.ntotal != len(self.categories):
+            print("[CATEGORY_INDEX_VALIDATION_ERROR] Category index and metadata count mismatch.")
             raise ValueError("Category index and metadata count mismatch.")
 
         for position, record in enumerate(self.categories):

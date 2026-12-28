@@ -10,13 +10,17 @@ from dotenv import load_dotenv
 from pwdlib import PasswordHash
 
 
-BACKEND_DIR = Path(__file__).resolve().parents[1]
-load_dotenv(BACKEND_DIR / ".env")
+from backend.config import is_production
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
 if not JWT_SECRET_KEY:
     raise RuntimeError("JWT_SECRET_KEY is not configured.")
+
+if is_production() and len(JWT_SECRET_KEY.strip()) < 32:
+    raise RuntimeError(
+        "JWT_SECRET_KEY must be at least 32 characters in production."
+    )
 
 JWT_ALGORITHM = "HS256"
 

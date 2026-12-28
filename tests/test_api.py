@@ -153,7 +153,7 @@ def test_clear_memory_endpoint(client, monkeypatch):
         }
     )
 
-    assert routes.session_memories["clear-session"].get_memory_size() == 1
+    assert routes.get_session_memory("clear-session", user_id=1).get_memory_size() == 1
 
     response = client.post(
         "/clear",
@@ -163,7 +163,7 @@ def test_clear_memory_endpoint(client, monkeypatch):
     )
 
     assert response.status_code == 200
-    assert routes.session_memories["clear-session"].get_memory_size() == 0
+    assert routes.get_session_memory("clear-session", user_id=1).get_memory_size() == 0
 
 
 def test_clear_nonexistent_session(client):
@@ -178,40 +178,43 @@ def test_clear_nonexistent_session(client):
     assert response.json()["detail"] == "Conversation not found."
 
 def test_sessions_have_independent_memory(client, monkeypatch):
+    import uuid
+
     monkeypatch.setattr(
         routes,
         "get_chatbot",
         lambda: MockChatbot()
     )
 
-    client.post(
+    session_a = f"session-A-{uuid.uuid4().hex}"
+    session_b = f"session-B-{uuid.uuid4().hex}"
+
+    r_a = client.post(
         "/chat",
         json={
             "message": "Find laptops",
-            "session_id": "session-A"
+            "session_id": session_a
         }
     )
-
-    client.post(
+    r_b = client.post(
         "/chat",
         json={
             "message": "Find speakers",
-            "session_id": "session-B"
+            "session_id": session_b
         }
     )
 
-    assert routes.session_memories["session-A"].get_memory_size() == 1
-    assert routes.session_memories["session-B"].get_memory_size() == 1
+    assert r_a.status_code == 200
+    assert r_b.status_code == 200
 
-    assert (
-        routes.session_memories["session-A"].get_history()[0]["user"]
-        == "Find laptops"
-    )
+    mem_a = routes.get_session_memory(session_a, user_id=1)
+    mem_b = routes.get_session_memory(session_b, user_id=1)
 
-    assert (
-        routes.session_memories["session-B"].get_history()[0]["user"]
-        == "Find speakers"
-    )
+    assert mem_a.get_memory_size() == 1
+    assert mem_b.get_memory_size() == 1
+
+    assert mem_a.get_history()[0]["user"] == "Find laptops"
+    assert mem_b.get_history()[0]["user"] == "Find speakers"
 
 
 def test_clear_request_without_session_id(client):

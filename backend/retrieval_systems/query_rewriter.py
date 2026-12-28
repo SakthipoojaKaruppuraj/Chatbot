@@ -177,17 +177,15 @@ class ConversationalQueryRewriter:
             raise ValueError("User query cannot be empty.")
 
         query = user_query.strip()
-        
-        conversation_history = self._escape_untrusted_content(
-            conversation_history or ""
-        )
+        history_text = conversation_history or ""
 
-        query = self._escape_untrusted_content(query)
+        escaped_history = self._escape_untrusted_content(history_text)
+        escaped_query = self._escape_untrusted_content(query)
 
         # Reuse previously validated standalone interpretations.
         cached_result = self._get_cached_analysis(
             query,
-            conversation_history
+            history_text
         )
 
         if cached_result is not None:
@@ -227,12 +225,12 @@ SECURITY AND TRUST BOUNDARIES:
 
 UNTRUSTED CONVERSATION HISTORY:
 <conversation_history>
-{conversation_history}
+{escaped_history}
 </conversation_history>
 
 UNTRUSTED LATEST USER MESSAGE:
 <latest_user_message>
-{query}
+{escaped_query}
 </latest_user_message>
 """
 
@@ -242,11 +240,22 @@ UNTRUSTED LATEST USER MESSAGE:
             response = generate_response(prompt)
 
             if not response or not isinstance(response, str):
+                print(
+                    "[QUERY_API_ERROR] Gemini returned no response "
+                    "during query understanding."
+                )
                 return self._fallback_result(query)
 
             response_text = self._clean_json_response(response)
 
-            result = json.loads(response_text)
+            try:
+                result = json.loads(response_text)
+            except json.JSONDecodeError as error:
+                print(
+                    "[QUERY_INVALID_JSON] Failed to parse Gemini query "
+                    f"understanding JSON ({error.msg} at pos {error.pos})."
+                )
+                return self._fallback_result(query)
 
             if not isinstance(result, dict):
                 raise ValueError(
@@ -369,16 +378,26 @@ UNTRUSTED LATEST USER MESSAGE:
 
             self._save_analysis(
                 query,
-                conversation_history,
-                result
+                history_text,
+                analysis
             )
 
             return analysis
 
+        except ValueError as error:
+
+            print(
+                f"\n[QUERY_INCOMPLETE_RESPONSE] Query understanding schema "
+                f"validation failed: {error}"
+            )
+
+            return self._fallback_result(query)
+
         except Exception as error:
 
             print(
-                f"\nGemini query understanding failed: {error}"
+                f"\n[QUERY_API_ERROR] Query understanding failed "
+                f"({type(error).__name__}): {error}"
             )
 
             return self._fallback_result(query)
@@ -511,18 +530,15 @@ UNTRUSTED LATEST USER MESSAGE:
 
         return self._build_result(
             intent_type="PRODUCT_SEARCH",
-            scope_status="AMBIGUOUS",
+            scope_status="ERROR",
             search_query=query,
             semantic_description=query,
             filters=self._empty_filters(),
             preferences=[],
             ranking_preference="RECOMMENDED",
             uses_previous_products=False,
-            clarification_needed=True,
-            clarification_message=(
-                "I couldn't understand your request right now. "
-                "Please try again."
-            )
+            clarification_needed=False,
+            clarification_message=None
         )
 
     def _build_result(

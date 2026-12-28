@@ -359,18 +359,25 @@ def verify_manifest():
     """Verify existing files against the trusted manifest."""
 
     if not MANIFEST_PATH.is_file():
+        print("[MANIFEST_VALIDATION_ERROR] RAG manifest file is missing.")
         raise FileNotFoundError(
             "RAG manifest is missing. Run the verified manifest "
             "creation process manually."
         )
 
-    with open(MANIFEST_PATH, encoding="utf-8") as file:
-        manifest = json.load(file)
+    try:
+        with open(MANIFEST_PATH, encoding="utf-8") as file:
+            manifest = json.load(file)
+    except json.JSONDecodeError as exc:
+        print(f"[MANIFEST_VALIDATION_ERROR] RAG manifest contains invalid JSON: {exc}")
+        raise ValueError("RAG manifest contains invalid JSON.") from exc
         
     if not isinstance(manifest, dict):
+        print("[MANIFEST_VALIDATION_ERROR] RAG manifest must be a JSON object.")
         raise ValueError("RAG manifest must be a JSON object.")
 
     if manifest.get("manifest_version") != MANIFEST_VERSION:
+        print("[MANIFEST_VALIDATION_ERROR] Unsupported RAG manifest version.")
         raise ValueError("Unsupported RAG manifest version.")
 
     expected_files = {
@@ -386,9 +393,13 @@ def verify_manifest():
     for key, path in expected_files.items():
 
         if not path.is_file():
+            print(f"[INDEX_VALIDATION_ERROR] Required RAG file missing: {path.name}")
             raise FileNotFoundError(path)
 
         if sha256_file(path) != manifest.get(key):
+            print(
+                f"[INDEX_VALIDATION_ERROR] SHA-256 mismatch for {path.name}."
+            )
             raise ValueError(
                 f"RAG integrity verification failed: {path.name}"
             )

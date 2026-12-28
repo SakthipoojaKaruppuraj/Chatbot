@@ -15,18 +15,36 @@ from backend.api.schemas import (
     LoginRequest,
     AuthResponse,
 )
+from backend.api.rate_limiter import rate_limit
 from backend.auth.service import AuthService
 from backend.auth.dependencies import get_current_user
 from backend.auth.security import REFRESH_TOKEN_EXPIRE_DAYS
+from backend.config import is_production
 
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 REFRESH_COOKIE_NAME = "sago_refresh_token"
 
-COOKIE_SECURE = (
-    os.getenv("COOKIE_SECURE", "false").lower() == "true"
+auth_rate_limiter = rate_limit(
+    scope="auth",
+    limit_env="RATE_LIMIT_AUTH_REQUESTS",
+    default_limit=20,
+    window_env="RATE_LIMIT_AUTH_WINDOW_SECONDS",
+    default_window=60,
 )
+
+
+def _is_cookie_secure() -> bool:
+    raw = os.getenv("COOKIE_SECURE")
+    if raw is not None:
+        return raw.strip().lower() == "true"
+    return is_production()
+
+
+def _get_cookie_samesite() -> str:
+    raw = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
+    return raw if raw in {"lax", "strict", "none"} else "lax"
 
 
 def set_refresh_cookie(response: Response, token: str):
@@ -34,8 +52,8 @@ def set_refresh_cookie(response: Response, token: str):
         key=REFRESH_COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=COOKIE_SECURE,
-        samesite="lax",
+        secure=_is_cookie_secure(),
+        samesite=_get_cookie_samesite(),
         max_age=REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
         path="/auth",
     )
@@ -45,8 +63,8 @@ def clear_refresh_cookie(response: Response):
     response.delete_cookie(
         key=REFRESH_COOKIE_NAME,
         httponly=True,
-        secure=COOKIE_SECURE,
-        samesite="lax",
+        secure=_is_cookie_secure(),
+        samesite=_get_cookie_samesite(),
         path="/auth",
     )
 
@@ -55,6 +73,7 @@ def clear_refresh_cookie(response: Response):
     "/register",
     response_model=AuthResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(auth_rate_limiter)],
 )
 def register(request: RegisterRequest, response: Response):
     try:
@@ -73,7 +92,7 @@ def register(request: RegisterRequest, response: Response):
         )
 
 
-@router.post("/login", response_model=AuthResponse)
+@router.post("/login", response_model=AuthResponse, dependencies=[Depends(auth_rate_limiter)])
 def login(request: LoginRequest, response: Response):
     try:
         result = AuthService.login(
@@ -91,7 +110,7 @@ def login(request: LoginRequest, response: Response):
         )
 
 
-@router.post("/refresh", response_model=AuthResponse)
+@router.post("/refresh", response_model=AuthResponse, dependencies=[Depends(auth_rate_limiter)])
 def refresh(request: Request, response: Response):
     raw_token = request.cookies.get(REFRESH_COOKIE_NAME)
 

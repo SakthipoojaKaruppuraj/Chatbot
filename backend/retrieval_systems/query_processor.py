@@ -1,5 +1,38 @@
-from sentence_transformers import SentenceTransformer
+import os
+
 import numpy as np
+import torch
+from sentence_transformers import SentenceTransformer
+
+from backend.config import logger
+
+
+def _select_device() -> str:
+    override = os.getenv("EMBEDDING_DEVICE", "").strip().lower()
+    if override:
+        if override == "cuda" and torch.cuda.is_available():
+            return "cuda"
+        if (
+            override == "mps"
+            and getattr(torch.backends, "mps", None)
+            and torch.backends.mps.is_available()
+        ):
+            return "mps"
+        if override == "cpu":
+            return "cpu"
+        logger.warning(
+            "Requested EMBEDDING_DEVICE '%s' is unavailable; falling back safely.",
+            override,
+        )
+
+    if torch.cuda.is_available():
+        return "cuda"
+
+    mps_backend = getattr(torch.backends, "mps", None)
+    if mps_backend is not None and mps_backend.is_available():
+        return "mps"
+
+    return "cpu"
 
 
 class QueryProcessor:
@@ -11,14 +44,31 @@ class QueryProcessor:
             "Represent this sentence for searching relevant passages: "
         )
 
-        print("Loading BGE query embedding model...")
+        target_device = _select_device()
+        logger.info("Loading BGE query embedding model on device=%s", target_device)
 
-        self.model = SentenceTransformer(
-            self.model_name,
-            device="mps"
-        )
+        try:
+            self.model = SentenceTransformer(
+                self.model_name,
+                device=target_device,
+            )
+            self.device = target_device
+        except Exception as error:
+            if target_device != "cpu":
+                logger.warning(
+                    "Failed to initialize embedding model on '%s' (%s); falling back to cpu.",
+                    target_device,
+                    type(error).__name__,
+                )
+                self.model = SentenceTransformer(
+                    self.model_name,
+                    device="cpu",
+                )
+                self.device = "cpu"
+            else:
+                raise
 
-        print("BGE query embedding model loaded successfully!")
+        logger.info("BGE query embedding model loaded successfully on %s", self.device)
 
     def process_query(self, query):
 

@@ -5,6 +5,8 @@ import math
 import numpy as np
 import pandas as pd
 
+from backend.numeric_utils import parse_price_value
+
 
 class StructuredRetriever:
 
@@ -51,7 +53,39 @@ class StructuredRetriever:
                 + ", ".join(sorted(missing_columns))
             )
 
+        self._asin_index = None
+        self._indexed_df_id = None
+        self._indexed_df_len = None
+        self._build_asin_index()
+
         print(f"Structured dataset loaded: {len(self.df)} products")
+
+    def _build_asin_index(self):
+        asin_map = {}
+        for pos, asin in enumerate(self.df["parent_asin"].astype(str)):
+            asin_map.setdefault(asin, []).append(pos)
+        self._asin_index = asin_map
+        self._indexed_df_id = id(self.df)
+        self._indexed_df_len = len(self.df)
+
+    def _lookup_product_rows(self, product_ids):
+        if (
+            self._asin_index is None
+            or self._indexed_df_id != id(self.df)
+            or self._indexed_df_len != len(self.df)
+        ):
+            self._build_asin_index()
+
+        positions = []
+        seen_positions = set()
+        for pid in product_ids:
+            for pos in self._asin_index.get(str(pid), ()):
+                if pos not in seen_positions:
+                    seen_positions.add(pos)
+                    positions.append(pos)
+
+        positions.sort()
+        return self.df.iloc[positions]
 
     @staticmethod
     def _validate_limit(limit):
@@ -236,21 +270,17 @@ class StructuredRetriever:
 
         filtered_df = self.df
 
+        # Restrict results to FAISS-retrieved or previous products via O(k) index lookup.
+        if product_ids is not None:
+
+            filtered_df = self._lookup_product_rows(product_ids)
+
         # Restrict results to Gemini-selected exact category paths.
         if category_paths is not None:
 
             filtered_df = filtered_df[
                 filtered_df["categories"].fillna("").astype(str).isin(
                     category_paths
-                )
-            ]
-
-        # Restrict results to FAISS-retrieved or previous products.
-        if product_ids is not None:
-
-            filtered_df = filtered_df[
-                filtered_df["parent_asin"].astype(str).isin(
-                    product_ids
                 )
             ]
 
@@ -287,8 +317,8 @@ class StructuredRetriever:
         if min_price is not None or max_price is not None:
 
             numeric_prices = pd.to_numeric(
-                filtered_df["price"],
-                errors="coerce"
+                filtered_df["price"].map(parse_price_value),
+                errors="coerce",
             )
 
             price_mask = pd.Series(

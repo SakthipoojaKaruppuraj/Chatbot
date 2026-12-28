@@ -102,6 +102,7 @@ class AuthService:
     def refresh(raw_token: str):
         token_hash = hash_refresh_token(raw_token)
         now = datetime.now(timezone.utc)
+        replay_detected = False
 
         with SessionLocal.begin() as db:
             stored_token = db.scalar(
@@ -110,30 +111,44 @@ class AuthService:
                 .with_for_update()
             )
 
-            if (
-                stored_token is None
-                or stored_token.revoked_at is not None
-                or stored_token.expires_at <= now
-            ):
+            if stored_token is None or stored_token.expires_at <= now:
                 raise ValueError("Invalid or expired refresh token.")
 
-            user_id = stored_token.user_id
+            if stored_token.revoked_at is not None:
+                # Replay of a rotated token compromises the session family;
+                # revoke all active refresh tokens for this user and commit.
+                active_tokens = db.scalars(
+                    select(RefreshToken)
+                    .where(
+                        RefreshToken.user_id == stored_token.user_id,
+                        RefreshToken.revoked_at.is_(None),
+                    )
+                    .with_for_update()
+                ).all()
+                for active_token in active_tokens:
+                    active_token.revoked_at = now
+                replay_detected = True
+            else:
+                user_id = stored_token.user_id
 
-            from history.database.models import User
+                from history.database.models import User
 
-            user = db.get(User, user_id)
+                user = db.get(User, user_id)
 
-            if user is None:
-                raise ValueError("User not found.")
+                if user is None:
+                    raise ValueError("User not found.")
 
-            user_email = user.email
+                user_email = user.email
 
-            # Revoke the old token before issuing its replacement.
-            stored_token.revoked_at = now
+                # Revoke the old token before issuing its replacement.
+                stored_token.revoked_at = now
 
-            new_refresh_token = AuthService._issue_refresh_token(
-                db, user_id
-            )
+                new_refresh_token = AuthService._issue_refresh_token(
+                    db, user_id
+                )
+
+        if replay_detected:
+            raise ValueError("Invalid or expired refresh token.")
 
         return {
             "user_id": user_id,

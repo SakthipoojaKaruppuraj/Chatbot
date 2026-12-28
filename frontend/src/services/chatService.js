@@ -1,16 +1,9 @@
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
 
 let refreshPromise = null;
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem("sago_access_token");
-
-  return {
-    "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
 
 const handleResponse = async (response) => {
   const data = await response.json().catch(() => ({}));

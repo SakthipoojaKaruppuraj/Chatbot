@@ -1,20 +1,23 @@
-
 import os
 import time
-from pathlib import Path
 
-from dotenv import load_dotenv
 from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 
-ENV_PATH = Path(__file__).resolve().parents[1] / ".env"
-load_dotenv(ENV_PATH)
+from backend.config import get_gemini_model, get_gemini_timeout_ms, logger
 
 API_KEY = os.getenv("API")
 
 if not API_KEY:
     raise ValueError("Gemini API key not found in .env file")
 
-client = genai.Client(api_key=API_KEY)
+REQUEST_TIMEOUT_MS = get_gemini_timeout_ms()
+
+client = genai.Client(
+    api_key=API_KEY,
+    http_options=genai_types.HttpOptions(timeout=REQUEST_TIMEOUT_MS),
+)
 
 
 SECURITY_INSTRUCTIONS = """
@@ -54,11 +57,31 @@ APPLICATION SECURITY INSTRUCTIONS:
    whenever JSON output is requested.
 """
 
+_TRANSIENT_HTTP_STATUSES = {429, 500, 502, 503, 504}
+
+
+def _is_transient_error(error: Exception) -> bool:
+    if isinstance(error, genai_errors.APIError):
+        code = getattr(error, "code", None)
+        return code in _TRANSIENT_HTTP_STATUSES or (
+            isinstance(code, int) and 500 <= code < 600
+        )
+
+    if isinstance(error, (TimeoutError, ConnectionError, OSError)):
+        return True
+
+    # Catch httpx/httpcore timeout/connect errors without hard dependency failure.
+    name = type(error).__name__.lower()
+    if any(token in name for token in ("timeout", "connect", "network", "transport")):
+        return True
+
+    return False
+
 
 def generate_response(prompt):
     """
-    Send a security-enhanced prompt to Gemini with
-    limited retries for temporary API failures.
+    Send a security-enhanced prompt to Gemini with explicit request timeout
+    and bounded retries limited to transient failures.
     """
 
     if not isinstance(prompt, str) or not prompt.strip():
@@ -70,46 +93,63 @@ def generate_response(prompt):
         + prompt
     )
 
-    max_attempts = 3
+    max_attempts = int(os.getenv("GEMINI_MAX_ATTEMPTS", "4"))
+    max_total_retry_seconds = float(os.getenv("GEMINI_MAX_RETRY_SECONDS", "10.0"))
+    started_at = time.monotonic()
+    model_name = get_gemini_model()
 
     for attempt in range(1, max_attempts + 1):
 
         try:
             response = client.models.generate_content(
-                model="gemini-3.5-flash-lite",
+                model=model_name,
                 contents=secure_prompt,
                 config={
                     "temperature": 0,
-                    "response_mime_type": "application/json"
-                }
+                    "response_mime_type": "application/json",
+                },
             )
 
-            response_text = response.text
+            response_text = getattr(response, "text", None)
 
             if not isinstance(response_text, str) or not response_text.strip():
-                print("Gemini returned an invalid or empty response.")
+                logger.warning(
+                    "[GEMINI_API_ERROR] Gemini returned an empty or non-string response."
+                )
                 return None
 
             return response_text
 
-        except Exception:
+        except Exception as error:
+            transient = _is_transient_error(error)
+            status_code = getattr(error, "code", None)
 
-            print(
-                f"Gemini API request failed "
-                f"(Attempt {attempt}/{max_attempts})."
+            logger.warning(
+                "[GEMINI_API_ERROR] Gemini API request failed "
+                "(type=%s, code=%s, transient=%s, attempt=%s/%s).",
+                type(error).__name__,
+                status_code,
+                transient,
+                attempt,
+                max_attempts,
             )
 
-            if attempt < max_attempts:
-                wait_time = attempt * 2
+            if not transient or attempt >= max_attempts:
+                return None
 
-                print(f"Retrying in {wait_time} seconds...")
-                time.sleep(wait_time)
-
-            else:
-                print(
-                    "Gemini unavailable after all retry attempts."
+            elapsed = time.monotonic() - started_at
+            remaining_budget = max_total_retry_seconds - elapsed
+            if remaining_budget <= 0:
+                logger.warning(
+                    "[GEMINI_API_ERROR] Retry time budget exhausted after %.2fs.",
+                    elapsed,
                 )
                 return None
+
+            wait_time = min(float(2 ** (attempt - 1)), 4.0, remaining_budget)
+            time.sleep(wait_time)
+
+    return None
 
 
 if __name__ == "__main__":

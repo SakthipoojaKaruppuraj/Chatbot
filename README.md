@@ -393,7 +393,19 @@ Start the configured PostgreSQL container before launching the backend. The curr
 - Host port: `5433`
 - Container port: `5432`
 
-Ensure that the database environment configuration matches the local Docker setup.
+Ensure that the database environment configuration matches the local Docker setup (see `.env.example` for all supported backend, database, rate-limit, CORS, cookie, and Vite environment variables).
+
+Initialize or migrate the PostgreSQL schema safely without recreating existing databases:
+
+```bash
+alembic upgrade head
+```
+
+Or run Docker Compose for PostgreSQL, backend, and frontend together:
+
+```bash
+docker compose up --build
+```
 
 ### 6. Prepare retrieval artifacts
 
@@ -435,10 +447,11 @@ API documentation:
 http://127.0.0.1:8000/docs
 ```
 
-Health check:
+Health checks:
 
 ```text
-http://127.0.0.1:8000/health
+GET http://127.0.0.1:8000/health       (liveness)
+GET http://127.0.0.1:8000/health/ready (database + initialization readiness)
 ```
 
 ### Terminal 2 – Frontend

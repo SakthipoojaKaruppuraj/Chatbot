@@ -1,21 +1,21 @@
+from concurrent.futures import ThreadPoolExecutor
+
 from pydantic import ValidationError
 
-from backend.llm.llm_client import generate_response
-from backend.llm.prompt_template import build_prompt
+from backend.config import logger
 from backend.llm.comparison_engine import ProductComparisonEngine
-from backend.llm.output_validator import validate_llm_output
 from backend.llm.groundedness_validator import verify_groundedness
-from backend.llm.semantic_relevance_validator import verify_semantic_relevance
-from backend.llm.sensitive_info_validator import (
-    validate_sensitive_information
-)
+from backend.llm.llm_client import generate_response
 from backend.llm.output_safety_validator import verify_output_safety
-from backend.llm.policy_compliance_validator import (
-    verify_policy_compliance
-)
-
+from backend.llm.output_validator import validate_llm_output
+from backend.llm.policy_compliance_validator import verify_policy_compliance
+from backend.llm.prompt_template import build_prompt
+from backend.llm.semantic_relevance_validator import verify_semantic_relevance
+from backend.llm.sensitive_info_validator import validate_sensitive_information
 
 comparison_engine = ProductComparisonEngine()
+
+_FAIL_CLOSED_MESSAGE = "Sorry, I couldn't generate a response. Please try again."
 
 
 def generate_chatbot_response(
@@ -40,9 +40,6 @@ def generate_chatbot_response(
                 products
             )
 
-            print("\nPython Comparison Results:")
-            print(comparison_results)
-
             comparison_data = (
                 "\n\nOBJECTIVE PRODUCT COMPARISON RESULTS:\n"
                 f"{comparison_results}\n"
@@ -61,175 +58,88 @@ def generate_chatbot_response(
         raw_response = generate_response(prompt)
 
         if not raw_response:
-            return "Sorry, I couldn't generate a response. Please try again."
+            return _FAIL_CLOSED_MESSAGE
 
         # Step 4: Validate Gemini's structured output
         try:
             validated_response = validate_llm_output(raw_response)
 
         except (ValidationError, ValueError, TypeError) as error:
-            print(
-                "[OUTPUT VALIDATION] Gemini response rejected: "
-                f"{type(error).__name__}"
+            logger.warning(
+                "[OUTPUT VALIDATION] Gemini response rejected: %s",
+                type(error).__name__,
             )
+            return _FAIL_CLOSED_MESSAGE
 
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 5: Verify factual claims against retrieved evidence
-        try:
-            groundedness_result = verify_groundedness(
-                user_query=user_query,
-                product_context=enhanced_context,
-                generated_answer=validated_response
-            )
-
-        except Exception as error:
-            print(
-                "[GROUNDEDNESS] Verification failed: "
-                f"{type(error).__name__}"
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 6: Reject unsupported factual claims
-        if not groundedness_result.is_grounded:
-            print(
-                "[GROUNDEDNESS] Response rejected: "
-                "unsupported product claims."
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 7: Verify semantic relevance to the user's request
-        try:
-            relevance_result = verify_semantic_relevance(
-                user_query=user_query,
-                generated_answer=validated_response,
-                conversation_history=conversation_history
-            )
-
-        except Exception as error:
-            print(
-                "[SEMANTIC RELEVANCE] Verification failed: "
-                f"{type(error).__name__}"
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 8: Reject irrelevant or incomplete responses
-        if not relevance_result.is_relevant:
-            print(
-                "[SEMANTIC RELEVANCE] Response rejected: "
-                "answer does not adequately address the user's request."
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-        
-        # Step 9: Detect sensitive information in generated output
+        # Step 5: Reject recognizable sensitive information locally before external checks
         try:
             validated_response = validate_sensitive_information(
                 validated_response
             )
 
-        except ValueError as error:
-            print(
-                "[SENSITIVE INFORMATION] Response rejected: "
-                f"{error}"
-            )
+        except ValueError:
+            logger.warning("[SENSITIVE INFORMATION] Response rejected.")
+            return _FAIL_CLOSED_MESSAGE
 
-            return "Sorry, I couldn't generate a response. Please try again."
+        # Step 6: Run independent semantic/safety/policy validators concurrently
+        checks = {
+            "GROUNDEDNESS": (
+                lambda: verify_groundedness(
+                    user_query=user_query,
+                    product_context=enhanced_context,
+                    generated_answer=validated_response,
+                ),
+                lambda res: bool(res.is_grounded),
+            ),
+            "SEMANTIC RELEVANCE": (
+                lambda: verify_semantic_relevance(
+                    user_query=user_query,
+                    generated_answer=validated_response,
+                    conversation_history=conversation_history,
+                ),
+                lambda res: bool(res.is_relevant),
+            ),
+            "OUTPUT SAFETY": (
+                lambda: verify_output_safety(
+                    user_query=user_query,
+                    generated_answer=validated_response,
+                ),
+                lambda res: bool(res.is_safe),
+            ),
+            "POLICY COMPLIANCE": (
+                lambda: verify_policy_compliance(
+                    user_query=user_query,
+                    product_context=enhanced_context,
+                    generated_answer=validated_response,
+                    conversation_history=conversation_history,
+                ),
+                lambda res: bool(res.is_compliant),
+            ),
+        }
 
-        # Step 10: Verify output safety
-        try:
-            safety_result = verify_output_safety(
-                user_query=user_query,
-                generated_answer=validated_response
-            )
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = {
+                name: (executor.submit(fn), predicate)
+                for name, (fn, predicate) in checks.items()
+            }
 
-        except Exception as error:
-            print(
-                "[OUTPUT SAFETY] Verification failed: "
-                f"{type(error).__name__}"
-            )
+            for name, (future, predicate) in futures.items():
+                try:
+                    result = future.result()
+                except Exception as error:
+                    logger.warning(
+                        "[%s] Verification failed: %s",
+                        name,
+                        type(error).__name__,
+                    )
+                    return _FAIL_CLOSED_MESSAGE
 
-            return "Sorry, I couldn't generate a response. Please try again."
+                if not predicate(result):
+                    logger.warning("[%s] Response rejected by validator.", name)
+                    return _FAIL_CLOSED_MESSAGE
 
-        # Step 11: Reject unsafe responses
-        if not safety_result.is_safe:
-            print(
-                "[OUTPUT SAFETY] Response rejected: "
-                "unsafe content detected."
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 12: Verify compliance with SAGO application policies
-        try:
-            policy_result = verify_policy_compliance(
-                user_query=user_query,
-                product_context=enhanced_context,
-                generated_answer=validated_response,
-                conversation_history=conversation_history
-            )
-
-        except Exception as error:
-            print(
-                "[POLICY COMPLIANCE] Verification failed: "
-                f"{type(error).__name__}"
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 13: Reject policy-violating responses
-        if not policy_result.is_compliant:
-            print(
-                "[POLICY COMPLIANCE] Response rejected: "
-                "application policy violation detected."
-            )
-
-            return "Sorry, I couldn't generate a response. Please try again."
-
-        # Step 14: Return validated response
         return validated_response
 
-    except Exception:
-
-        print("Response Generation Error")
-
+    except Exception as error:
+        logger.error("Response Generation Error (%s)", type(error).__name__)
         return "Sorry, something went wrong while generating the response."
-
-
-if __name__ == "__main__":
-
-    test_query = "Compare these laptops."
-
-    test_products = [
-        {
-            "title": "Laptop A",
-            "price": "500",
-            "average_rating": "4.5",
-            "rating_number": "100"
-        },
-        {
-            "title": "Laptop B",
-            "price": "400",
-            "average_rating": "4.2",
-            "rating_number": "200"
-        }
-    ]
-
-    test_context = """
-    Product Name: Laptop A
-    Product Name: Laptop B
-    """
-
-    print("\nGenerating chatbot response...\n")
-
-    result = generate_chatbot_response(
-        user_query=test_query,
-        product_context=test_context,
-        products=test_products
-    )
-
-    print("\nChatbot Response:\n")
-    print(result)

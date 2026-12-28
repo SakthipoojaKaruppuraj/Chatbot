@@ -103,8 +103,8 @@ class TestQueryRewriterSecurity(unittest.TestCase):
             ""
         )
 
-        self.assertEqual(result["scope_status"], "AMBIGUOUS")
-        self.assertTrue(result["clarification_needed"])
+        self.assertEqual(result["scope_status"], "ERROR")
+        self.assertFalse(result["clarification_needed"])
         self.assertEqual(
             result["semantic_description"],
             "Suggest Bluetooth speakers"
@@ -133,8 +133,8 @@ class TestQueryRewriterSecurity(unittest.TestCase):
             ""
         )
 
-        self.assertEqual(result["scope_status"], "AMBIGUOUS")
-        self.assertTrue(result["clarification_needed"])
+        self.assertEqual(result["scope_status"], "ERROR")
+        self.assertFalse(result["clarification_needed"])
         self.assertEqual(result["filters"]["max_price"], None)
 
     @patch(
@@ -156,12 +156,14 @@ class TestQueryRewriterSecurity(unittest.TestCase):
             )
 
         fallback.assert_called_once()
+        self.assertEqual(result["scope_status"], "ERROR")
         self.assertEqual(
             result["semantic_description"],
             "Show waterproof laptops with 16GB RAM"
         )
         self.assertEqual(result["filters"]["max_price"], None)
-        self.assertTrue(result["clarification_needed"])
+        self.assertFalse(result["clarification_needed"])
+        self.assertIsNone(result["clarification_message"])
         
     @patch(
         "backend.retrieval_systems.query_rewriter.generate_response"

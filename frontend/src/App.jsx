@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import Sidebar from "./components/Sidebar/Sidebar";
 import ChatHeader from "./components/ChatHeader/ChatHeader";
@@ -51,12 +51,12 @@ function App() {
   const [conversations, setConversations] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
-  const refreshConversations = async () => {
+  const refreshConversations = useCallback(async () => {
     const response = await getConversations();
     setConversations(response.conversations || []);
-  };
+  }, []);
 
-  const loadConversation = async (selectedSessionId) => {
+  const loadConversation = useCallback(async (selectedSessionId) => {
     const response = await getChatHistory(selectedSessionId);
 
     const historyMessages = (response.history || []).flatMap(
@@ -75,9 +75,9 @@ function App() {
     );
 
     setMessages(historyMessages);
-  };
+  }, []);
 
-  const initializeUserChat = async (currentUser) => {
+  const initializeUserChat = useCallback(async (currentUser) => {
     const userSessionKey = `sago_active_session_id_${currentUser.id}`;
 
     let savedSessionId = localStorage.getItem(userSessionKey);
@@ -95,7 +95,7 @@ function App() {
     } catch (error) {
       console.error("Unable to initialize chat history:", error);
     }
-  };
+  }, [refreshConversations, loadConversation]);
 
   // Restore login using the access token or refresh cookie.
   useEffect(() => {
@@ -124,7 +124,7 @@ function App() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initializeUserChat]);
 
   const handleAuthentication = async (event) => {
     event.preventDefault();

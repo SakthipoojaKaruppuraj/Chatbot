@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./ChatInput.css";
 
 function ChatInput({ onSendMessage, disabled = false }) {

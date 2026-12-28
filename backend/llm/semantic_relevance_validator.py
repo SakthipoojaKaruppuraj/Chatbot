@@ -6,6 +6,7 @@ from pydantic import (
     model_validator
 )
 
+from backend.llm.json_utils import strip_json_code_fences
 from backend.llm.llm_client import generate_response
 from backend.llm.prompt_template import escape_untrusted_content
 
@@ -154,4 +155,6 @@ Requirements:
             "Semantic relevance verification returned no result."
         )
 
-    return SemanticRelevanceResult.model_validate_json(raw_result)
+    return SemanticRelevanceResult.model_validate_json(
+        strip_json_code_fences(raw_result)
+    )

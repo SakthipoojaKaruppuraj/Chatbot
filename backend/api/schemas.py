@@ -24,13 +24,26 @@ class ChatRequest(BaseModel):
         max_length=128,
         pattern=r"^[A-Za-z0-9_-]+$"
     )
-    owner_id: Optional[str] = None
+    owner_id: Optional[str] = Field(
+        default=None,
+        strict=True,
+        min_length=1,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9_-]+$"
+    )
 
     @field_validator("message", "session_id")
     @classmethod
     def reject_whitespace_only(cls, value):
         if not value.strip():
             raise ValueError("Field cannot contain only whitespace.")
+        return value
+
+    @field_validator("owner_id")
+    @classmethod
+    def reject_whitespace_owner_id(cls, value):
+        if value is not None and not value.strip():
+            raise ValueError("owner_id cannot contain only whitespace.")
         return value
 
 
@@ -51,13 +64,26 @@ class ClearMemoryRequest(BaseModel):
         max_length=128,
         pattern=r"^[A-Za-z0-9_-]+$"
     )
-    owner_id: Optional[str] = None
+    owner_id: Optional[str] = Field(
+        default=None,
+        strict=True,
+        min_length=1,
+        max_length=64,
+        pattern=r"^[A-Za-z0-9_-]+$"
+    )
 
     @field_validator("session_id")
     @classmethod
     def reject_whitespace_only(cls, value):
         if not value.strip():
             raise ValueError("Session ID cannot contain only whitespace.")
+        return value
+
+    @field_validator("owner_id")
+    @classmethod
+    def reject_whitespace_owner_id(cls, value):
+        if value is not None and not value.strip():
+            raise ValueError("owner_id cannot contain only whitespace.")
         return value
 
 
@@ -69,6 +95,7 @@ class ClearMemoryResponse(BaseModel):
 class HealthResponse(BaseModel):
     status: str
     message: str
+    details: Optional[dict] = None
 
 
 class ConversationTurn(BaseModel):
