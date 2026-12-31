@@ -96,6 +96,8 @@ def generate_response(prompt):
     max_attempts = int(os.getenv("GEMINI_MAX_ATTEMPTS", "4"))
     max_total_retry_seconds = float(os.getenv("GEMINI_MAX_RETRY_SECONDS", "10.0"))
     started_at = time.monotonic()
+    request_start = time.perf_counter()
+    total_retry_wait_ms = 0.0
     model_name = get_gemini_model()
 
     for attempt in range(1, max_attempts + 1):
@@ -115,61 +117,112 @@ def generate_response(prompt):
             response_text = getattr(response, "text", None)
 
             if not isinstance(response_text, str) or not response_text.strip():
+                total_ms = (time.perf_counter() - request_start) * 1000
                 logger.warning(
-                    "[GEMINI_API_ERROR] Gemini returned an empty or non-string response "
-                    "| model=%s | attempt=%s/%s | duration_ms=%.2f",
+                    "[GEMINI_API_ERROR] Performance | stage=gemini_attempt | model=%s | attempt=%d/%d | duration_ms=%.2f | status=FAILURE | error_type=EmptyResponse | transient=false | retry_wait_ms=0.00",
                     model_name,
                     attempt,
                     max_attempts,
                     duration_ms,
                 )
+                logger.error(
+                    "Performance | stage=gemini_request_total | model=%s | attempts=%d | duration_ms=%.2f | retry_wait_ms=%.2f | status=FAILURE | error_type=EmptyResponse | transient=false",
+                    model_name,
+                    attempt,
+                    total_ms,
+                    total_retry_wait_ms,
+                )
                 return None
 
+            total_ms = (time.perf_counter() - request_start) * 1000
             logger.info(
-                "Gemini API request succeeded | model=%s | attempt=%s/%s | duration_ms=%.2f | response_chars=%d",
+                "Performance | stage=gemini_attempt | model=%s | attempt=%d/%d | duration_ms=%.2f | status=SUCCESS | error_type=none | transient=false | retry_wait_ms=0.00 | response_chars=%d",
                 model_name,
                 attempt,
                 max_attempts,
                 duration_ms,
                 len(response_text),
             )
+            logger.info(
+                "Performance | stage=gemini_request_total | model=%s | attempts=%d | duration_ms=%.2f | retry_wait_ms=%.2f | status=SUCCESS | error_type=none | transient=false",
+                model_name,
+                attempt,
+                total_ms,
+                total_retry_wait_ms,
+            )
             return response_text
 
         except Exception as error:
             duration_ms = (time.perf_counter() - attempt_start) * 1000
             transient = _is_transient_error(error)
+            error_type = type(error).__name__
             status_code = getattr(error, "code", None)
-            log_method = (
-                logger.warning
-                if transient and attempt < max_attempts
-                else logger.error
-            )
-
-            log_method(
-                "[GEMINI_API_ERROR] Gemini API request failed "
-                "(type=%s, code=%s, transient=%s, attempt=%s/%s, duration_ms=%.2f).",
-                type(error).__name__,
-                status_code,
-                transient,
-                attempt,
-                max_attempts,
-                duration_ms,
-            )
 
             if not transient or attempt >= max_attempts:
+                total_ms = (time.perf_counter() - request_start) * 1000
+                logger.error(
+                    "[GEMINI_API_ERROR] Performance | stage=gemini_attempt | model=%s | attempt=%d/%d | duration_ms=%.2f | status=FAILURE | error_type=%s | code=%s | transient=%s | retry_wait_ms=0.00",
+                    model_name,
+                    attempt,
+                    max_attempts,
+                    duration_ms,
+                    error_type,
+                    status_code,
+                    transient,
+                )
+                logger.error(
+                    "Performance | stage=gemini_request_total | model=%s | attempts=%d | duration_ms=%.2f | retry_wait_ms=%.2f | status=FAILURE | error_type=%s | code=%s | transient=%s",
+                    model_name,
+                    attempt,
+                    total_ms,
+                    total_retry_wait_ms,
+                    error_type,
+                    status_code,
+                    transient,
+                )
                 return None
 
             elapsed = time.monotonic() - started_at
             remaining_budget = max_total_retry_seconds - elapsed
             if remaining_budget <= 0:
+                total_ms = (time.perf_counter() - request_start) * 1000
                 logger.error(
-                    "[GEMINI_API_ERROR] Retry time budget exhausted after %.2fs.",
-                    elapsed,
+                    "[GEMINI_API_ERROR] Performance | stage=gemini_attempt | model=%s | attempt=%d/%d | duration_ms=%.2f | status=FAILURE | error_type=%s | code=%s | transient=%s | retry_wait_ms=0.00 | retry_budget_exhausted=true",
+                    model_name,
+                    attempt,
+                    max_attempts,
+                    duration_ms,
+                    error_type,
+                    status_code,
+                    transient,
+                )
+                logger.error(
+                    "Performance | stage=gemini_request_total | model=%s | attempts=%d | duration_ms=%.2f | retry_wait_ms=%.2f | status=FAILURE | error_type=%s | code=%s | transient=%s | retry_budget_exhausted=true",
+                    model_name,
+                    attempt,
+                    total_ms,
+                    total_retry_wait_ms,
+                    error_type,
+                    status_code,
+                    transient,
                 )
                 return None
 
             wait_time = min(float(2 ** (attempt - 1)), 4.0, remaining_budget)
+            wait_ms = wait_time * 1000
+            logger.warning(
+                "[GEMINI_API_ERROR] Performance | stage=gemini_attempt | model=%s | attempt=%d/%d | duration_ms=%.2f | status=FAILURE | error_type=%s | code=%s | transient=%s | retry_wait_ms=%.2f",
+                model_name,
+                attempt,
+                max_attempts,
+                duration_ms,
+                error_type,
+                status_code,
+                transient,
+                wait_ms,
+            )
             time.sleep(wait_time)
+            total_retry_wait_ms += wait_ms
 
     return None
 

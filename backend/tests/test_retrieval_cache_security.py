@@ -606,9 +606,11 @@ class TestRetrievalCacheSecurity(unittest.TestCase):
             self.assertIn(f"Retrieval cache EXPIRED | key={k[:12]}", joined)
             self.assertIn("Retrieval cache CLEAR |", joined)
             self.assertIn("Retrieval started |", joined)
-            self.assertIn("Retrieval completed | cache=MISS |", joined)
+            self.assertIn("Performance | stage=retrieval_total |", joined)
             self.assertIn("Query embedding generated | dim=768 |", joined)
-            self.assertIn("Gemini API request succeeded |", joined)
+            self.assertIn("Performance | stage=gemini_attempt |", joined)
+            self.assertIn("Performance | stage=gemini_request_total |", joined)
+            self.assertIn("status=SUCCESS", joined)
             self.assertIn("duration_ms=", joined)
             self.assertIn("FAISS search completed |", joined)
             self.assertIn("Database operation failed | operation=get_history", joined)
@@ -619,11 +621,293 @@ class TestRetrievalCacheSecurity(unittest.TestCase):
             self.assertNotIn("secret-user@example.com", joined)
             self.assertNotIn("secret-query-text", joined)
             self.assertNotIn("secret-product-payload", joined)
+            self.assertNotIn("prompt secret text", joined)
             self.assertNotIn(k, joined)  # Full 64-char hash should not be logged; only 12-char prefix.
         finally:
             app.dependency_overrides.clear()
             sago_logger.removeHandler(handler)
             sago_logger.setLevel(prev_level)
+
+    def test_performance_logs_for_retrieval_hit_miss_and_chat_early_return(self):
+        from contextlib import contextmanager
+
+        @contextmanager
+        def _capture_sago():
+            captured = []
+
+            class _Handler(logging.Handler):
+                def emit(self, record):
+                    captured.append((record.levelno, self.format(record)))
+
+            handler = _Handler()
+            sago_logger.addHandler(handler)
+            prev_level = sago_logger.level
+            sago_logger.setLevel(logging.INFO)
+            try:
+                yield captured
+            finally:
+                sago_logger.removeHandler(handler)
+                sago_logger.setLevel(prev_level)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            chatbot, (_, meta_file, off_file) = _build_lightweight_chatbot(tmp_path)
+            idx_file = tmp_path / "idx.faiss"
+            (tmp_path / "embedding_metadata.jsonl").write_bytes(meta_file.read_bytes())
+            (tmp_path / "metadata_offsets.npy").write_bytes(off_file.read_bytes())
+
+            empty_filters = {
+                "min_price": None,
+                "max_price": None,
+                "min_price_inclusive": True,
+                "max_price_inclusive": True,
+                "min_rating": None,
+                "max_rating": None,
+                "min_rating_inclusive": True,
+                "max_rating_inclusive": True,
+            }
+            chatbot.query_rewriter.analyze_query.side_effect = [
+                {
+                    "intent": "NEW_SEARCH",
+                    "intent_type": "PRODUCT_SEARCH",
+                    "scope_status": "IN_SCOPE",
+                    "search_query": "waterproof speaker",
+                    "semantic_description": "waterproof bluetooth speaker",
+                    "filters": empty_filters,
+                    "preferences": [],
+                    "ranking_preference": "RECOMMENDED",
+                    "uses_previous_products": False,
+                    "clarification_needed": False,
+                    "clarification_message": None,
+                },
+                {
+                    "intent": "NEW_SEARCH",
+                    "intent_type": "PRODUCT_SEARCH",
+                    "scope_status": "IN_SCOPE",
+                    "search_query": "waterproof speaker",
+                    "semantic_description": "waterproof bluetooth speaker",
+                    "filters": empty_filters,
+                    "preferences": [],
+                    "ranking_preference": "RECOMMENDED",
+                    "uses_previous_products": False,
+                    "clarification_needed": False,
+                    "clarification_message": None,
+                },
+                {
+                    "intent": "NEW_SEARCH",
+                    "intent_type": "PRODUCT_SEARCH",
+                    "scope_status": "OUT_OF_SCOPE",
+                    "search_query": "weather today",
+                    "semantic_description": "weather today",
+                    "filters": empty_filters,
+                    "preferences": [],
+                    "ranking_preference": "RECOMMENDED",
+                    "uses_previous_products": False,
+                    "clarification_needed": False,
+                    "clarification_message": None,
+                },
+            ]
+
+            with (
+                patch("backend.main.INDEX_PATH", idx_file),
+                patch("backend.main.DATA_DIR", tmp_path),
+                patch("backend.main.generate_chatbot_response", return_value="Recommended speaker."),
+                _capture_sago() as records,
+            ):
+                # 1) Cache MISS turn
+                r_miss = chatbot.chat("find waterproof speaker")
+                self.assertEqual(r_miss["cache"]["status"], "MISS")
+                miss_logs = "\n".join(msg for _, msg in records)
+                records.clear()
+
+                # 2) Cache HIT turn (must skip embedding, FAISS search, and metadata retrieval)
+                r_hit = chatbot.chat("find waterproof speaker")
+                self.assertEqual(r_hit["cache"]["status"], "HIT")
+                hit_logs = "\n".join(msg for _, msg in records)
+                records.clear()
+
+                # 3) Early-return OUT_OF_SCOPE turn
+                r_early = chatbot.chat("what is the weather today")
+                self.assertEqual(r_early["scope_status"], "OUT_OF_SCOPE")
+                early_logs = "\n".join(msg for _, msg in records)
+
+            # Assert MISS recorded full retrieval & chat stages.
+            for stage_marker in (
+                "stage=conversation_history",
+                "stage=query_understanding",
+                "stage=category_selection",
+                "stage=retrieval_cache_lookup",
+                "stage=retrieval_embedding",
+                "stage=retrieval_faiss_search",
+                "stage=retrieval_metadata",
+                "stage=retrieval_deduplication",
+                "stage=retrieval_context",
+                "stage=retrieval_cache_store",
+                "stage=retrieval_total",
+                "stage=semantic_retrieval",
+                "stage=relevance_validation",
+                "stage=answerability_validation",
+                "stage=ranking_and_context",
+                "stage=response_generation",
+                "stage=memory_update",
+                "stage=chat_total",
+            ):
+                self.assertIn(stage_marker, miss_logs)
+
+            # Assert cache HIT called embedding, FAISS, and metadata only on MISS (call_count == 1).
+            self.assertEqual(chatbot.query_processor.process_query.call_count, 1)
+            self.assertEqual(chatbot.semantic_searcher.search.call_count, 1)
+            self.assertEqual(chatbot.metadata_retriever.retrieve_metadata.call_count, 1)
+            self.assertIn("stage=retrieval_cache_lookup | duration_ms=", hit_logs)
+            self.assertIn("status=HIT", hit_logs)
+            self.assertIn("stage=retrieval_embedding | duration_ms=0.00 | status=SKIPPED | reason=cache_hit", hit_logs)
+            self.assertIn("stage=retrieval_faiss_search | duration_ms=0.00 | status=SKIPPED | reason=cache_hit", hit_logs)
+            self.assertIn("stage=retrieval_metadata | duration_ms=0.00 | status=SKIPPED | reason=cache_hit", hit_logs)
+            self.assertIn("stage=chat_total |", hit_logs)
+
+            # Assert early return logged skipped stages and chat_total.
+            self.assertIn("stage=query_understanding |", early_logs)
+            self.assertIn("stage=semantic_retrieval | duration_ms=0.00 | status=SKIPPED | reason=out_of_scope", early_logs)
+            self.assertIn("stage=chat_total |", early_logs)
+            self.assertIn("status=EARLY_RETURN", early_logs)
+            self.assertNotIn("find waterproof speaker", miss_logs)
+
+    def test_performance_logs_for_response_generation_and_concurrent_validators(self):
+        from backend.llm.response_generator import generate_chatbot_response
+
+        records = []
+
+        class _Handler(logging.Handler):
+            def emit(self, record):
+                records.append(self.format(record))
+
+        handler = _Handler()
+        sago_logger.addHandler(handler)
+        prev_level = sago_logger.level
+        sago_logger.setLevel(logging.INFO)
+
+        thread_ids = []
+        lock = threading.Lock()
+        barrier = threading.Barrier(4, timeout=2.0)
+
+        def _make_validator(field_name):
+            def _fn(**kwargs):
+                with lock:
+                    thread_ids.append(threading.get_ident())
+                barrier.wait()
+                return SimpleNamespace(**{field_name: True})
+
+            return _fn
+
+        try:
+            with (
+                patch("backend.llm.response_generator.generate_response", return_value='{"response": "Buy Item A."}'),
+                patch("backend.llm.response_generator.verify_groundedness", side_effect=_make_validator("is_grounded")),
+                patch("backend.llm.response_generator.verify_semantic_relevance", side_effect=_make_validator("is_relevant")),
+                patch("backend.llm.response_generator.verify_output_safety", side_effect=_make_validator("is_safe")),
+                patch("backend.llm.response_generator.verify_policy_compliance", side_effect=_make_validator("is_compliant")),
+            ):
+                ans = generate_chatbot_response(
+                    user_query="secret-user-question",
+                    product_context="1. Item A\nPrice: $20",
+                    products=[{"title": "Item A", "price": "$20", "average_rating": 4.5, "rating_number": 10}],
+                )
+        finally:
+            sago_logger.removeHandler(handler)
+            sago_logger.setLevel(prev_level)
+
+        self.assertEqual(ans, "Buy Item A.")
+        # All 4 validators reached the barrier simultaneously on distinct worker threads.
+        self.assertEqual(len(set(thread_ids)), 4)
+
+        joined = "\n".join(records)
+        for expected in (
+            "stage=response_comparison_calculation",
+            "stage=response_prompt_construction",
+            "stage=response_gemini_generation",
+            "stage=response_output_validation",
+            "stage=response_sensitive_info_validation",
+            "validator=GROUNDEDNESS",
+            "validator=SEMANTIC RELEVANCE",
+            "validator=OUTPUT SAFETY",
+            "validator=POLICY COMPLIANCE",
+            "stage=response_parallel_validators",
+            "stage=response_generation_total",
+        ):
+            self.assertIn(expected, joined)
+        self.assertNotIn("secret-user-question", joined)
+
+    def test_performance_logs_for_answerability_and_relevance_batches(self):
+        from backend.retrieval_systems.answerability_validator import AnswerabilityValidator
+
+        validator = AnswerabilityValidator()
+        records = []
+
+        class _Handler(logging.Handler):
+            def emit(self, record):
+                records.append(self.format(record))
+
+        handler = _Handler()
+        sago_logger.addHandler(handler)
+        prev_level = sago_logger.level
+        sago_logger.setLevel(logging.INFO)
+
+        products = [
+            {"title": f"Laptop {i}", "description": "Includes 16GB RAM"}
+            for i in range(60)
+        ]
+
+        batch1_rel = (
+            '{"relevant_product_indices": '
+            + str(list(range(50)))
+            + ', "excluded_products": []}'
+        )
+        batch2_rel = (
+            '{"relevant_product_indices": '
+            + str(list(range(50, 60)))
+            + ', "excluded_products": []}'
+        )
+        req_json = (
+            '{"is_comparison_query": false, "requested_attributes": '
+            '[{"attribute": "ram", "evidence_terms": ["RAM"], '
+            '"condition": {"operator": ">=", "value": 16, "unit": "GB"}}]}'
+        )
+        attr_batches = [
+            (
+                '{"products": ['
+                + ", ".join(
+                    f'{{"index": {idx}, "attributes": {{"ram": {{"available": true, "values": [{{"value": 16, "unit": "GB", "evidence": "16GB RAM"}}]}}}}}}'
+                    for idx in range(start, min(start + 10, 60))
+                )
+                + "]}"
+            )
+            for start in range(0, 60, 10)
+        ]
+
+        try:
+            with patch(
+                "backend.retrieval_systems.answerability_validator.generate_response",
+                side_effect=[batch1_rel, batch2_rel, req_json, *attr_batches],
+            ):
+                rel = validator.validate_product_relevance("16GB RAM laptop", products)
+                ans = validator.validate_answerability("16GB RAM laptop", products)
+        finally:
+            sago_logger.removeHandler(handler)
+            sago_logger.setLevel(prev_level)
+
+        self.assertEqual(rel["status"], "SUCCESS")
+        self.assertEqual(rel["total_batches"], 2)
+        self.assertEqual(ans["status"], "ANSWERABLE")
+        joined = "\n".join(records)
+        self.assertIn("stage=product_relevance_batch | batch=1/2", joined)
+        self.assertIn("stage=product_relevance_batch | batch=2/2", joined)
+        self.assertIn("stage=product_relevance_validation |", joined)
+        self.assertIn("batches=2", joined)
+        self.assertIn("stage=answerability_requirement_extraction |", joined)
+        self.assertIn("stage=answerability_attribute_extraction_batch | batch=1/6", joined)
+        self.assertIn("stage=answerability_attribute_extraction_batch | batch=6/6", joined)
+        self.assertIn("stage=answerability_validation |", joined)
+        self.assertIn("batches=6", joined)
 
 
 if __name__ == "__main__":

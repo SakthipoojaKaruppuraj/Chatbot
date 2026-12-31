@@ -1,8 +1,10 @@
 
 import json
-import re
 import math
+import re
+import time
 
+from backend.config import logger
 from backend.llm.llm_client import generate_response
 from backend.llm.prompt_template import escape_untrusted_content
 
@@ -23,6 +25,7 @@ class AnswerabilityValidator:
     def __init__(self):
         self._last_extraction_failed_indices = set()
         self._last_extraction_failed_attributes = {}
+        self._last_extraction_batches = 0
 
     # --------------------------------------------------
     # REQUIREMENT EXTRACTION
@@ -229,13 +232,23 @@ Rules:
 16. Return valid JSON only.
 """
 
+        req_start = time.perf_counter()
+        gemini_ms = 0.0
+
         try:
+            gemini_start = time.perf_counter()
             response = generate_response(prompt)
+            gemini_ms = (time.perf_counter() - gemini_start) * 1000
 
             if not response or not isinstance(response, str):
                 print(
                     "[REQUIREMENT_API_ERROR] Gemini returned no response "
                     "during requirement extraction."
+                )
+                logger.error(
+                    "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=empty_response",
+                    (time.perf_counter() - req_start) * 1000,
+                    gemini_ms,
                 )
                 return None
 
@@ -252,12 +265,22 @@ Rules:
                     "[REQUIREMENT_INVALID_JSON] Failed to parse Gemini "
                     f"requirement extraction JSON ({error.msg} at pos {error.pos})."
                 )
+                logger.warning(
+                    "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_json",
+                    (time.perf_counter() - req_start) * 1000,
+                    gemini_ms,
+                )
                 return None
 
             if not isinstance(result, dict):
                 print(
                     "[REQUIREMENT_INCOMPLETE_RESPONSE] Requirement response "
                     "must be a JSON object."
+                )
+                logger.warning(
+                    "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=incomplete_response",
+                    (time.perf_counter() - req_start) * 1000,
+                    gemini_ms,
                 )
                 return None
 
@@ -267,6 +290,11 @@ Rules:
                 print(
                     "[REQUIREMENT_INCOMPLETE_RESPONSE] Missing or invalid "
                     "requested_attributes list."
+                )
+                logger.warning(
+                    "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_attributes",
+                    (time.perf_counter() - req_start) * 1000,
+                    gemini_ms,
                 )
                 return None
 
@@ -279,6 +307,11 @@ Rules:
                         "[REQUIREMENT_INCOMPLETE_RESPONSE] Attribute entry "
                         "must be a JSON object."
                     )
+                    logger.warning(
+                        "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_attribute_entry",
+                        (time.perf_counter() - req_start) * 1000,
+                        gemini_ms,
+                    )
                     return None
 
                 attribute = item.get("attribute")
@@ -286,6 +319,11 @@ Rules:
                 if not isinstance(attribute, str) or not attribute.strip():
                     print(
                         "[REQUIREMENT_INCOMPLETE_RESPONSE] Invalid attribute name."
+                    )
+                    logger.warning(
+                        "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_attribute_name",
+                        (time.perf_counter() - req_start) * 1000,
+                        gemini_ms,
                     )
                     return None
 
@@ -301,6 +339,11 @@ Rules:
                     print(
                         "[REQUIREMENT_INCOMPLETE_RESPONSE] Invalid evidence_terms."
                     )
+                    logger.warning(
+                        "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_evidence_terms",
+                        (time.perf_counter() - req_start) * 1000,
+                        gemini_ms,
+                    )
                     return None
 
                 condition = item.get("condition")
@@ -311,6 +354,11 @@ Rules:
                         print(
                             "[REQUIREMENT_INCOMPLETE_RESPONSE] Condition must "
                             "be a JSON object."
+                        )
+                        logger.warning(
+                            "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_condition",
+                            (time.perf_counter() - req_start) * 1000,
+                            gemini_ms,
                         )
                         return None
 
@@ -341,6 +389,11 @@ Rules:
                             "[REQUIREMENT_INCOMPLETE_RESPONSE] Invalid "
                             "condition value or operator."
                         )
+                        logger.warning(
+                            "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_operator",
+                            (time.perf_counter() - req_start) * 1000,
+                            gemini_ms,
+                        )
                         return None
                                             
                 valid_attributes.append({
@@ -356,8 +409,19 @@ Rules:
                     "[REQUIREMENT_INCOMPLETE_RESPONSE] Missing or invalid "
                     "is_comparison_query flag."
                 )
+                logger.warning(
+                    "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_comparison_flag",
+                    (time.perf_counter() - req_start) * 1000,
+                    gemini_ms,
+                )
                 return None
 
+            logger.info(
+                "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=SUCCESS | requested_attributes=%d",
+                (time.perf_counter() - req_start) * 1000,
+                gemini_ms,
+                len(valid_attributes),
+            )
             return {
                 "is_comparison_query": is_comparison_query,
                 "requested_attributes": valid_attributes
@@ -367,6 +431,12 @@ Rules:
             print(
                 f"[REQUIREMENT_API_ERROR] Requirement extraction failed "
                 f"({type(error).__name__}): {error}"
+            )
+            logger.error(
+                "Performance | stage=answerability_requirement_extraction | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | error=%s",
+                (time.perf_counter() - req_start) * 1000,
+                gemini_ms,
+                type(error).__name__,
             )
             return None
 
@@ -459,6 +529,8 @@ Rules:
         self._last_extraction_failed_indices = set()
         self._last_extraction_failed_attributes = {}
         batch_size = 10
+        total_batches = math.ceil(len(products) / batch_size) if products else 0
+        self._last_extraction_batches = total_batches
 
         allowed_attributes = {
             self._normalize_attribute(item["attribute"])
@@ -472,8 +544,10 @@ Rules:
             and isinstance(item["condition"].get("value"), str)
         }
 
-        for start in range(0, len(products), batch_size):
+        for batch_num, start in enumerate(range(0, len(products), batch_size), start=1):
 
+            batch_start = time.perf_counter()
+            gemini_ms = 0.0
             batch = products[start:start + batch_size]
             batch_indices = list(range(start, start + len(batch)))
             product_details = []
@@ -683,12 +757,22 @@ Return ONLY valid JSON:
 
             try:
 
+                gemini_start = time.perf_counter()
                 response = generate_response(prompt)
+                gemini_ms = (time.perf_counter() - gemini_start) * 1000
 
                 if not response or not isinstance(response, str):
                     print(
                         f"[ATTRIBUTE_API_ERROR] Empty response for batch "
                         f"{batch_indices[0]}-{batch_indices[-1]}."
+                    )
+                    logger.warning(
+                        "Performance | stage=answerability_attribute_extraction_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=empty_response",
+                        batch_num,
+                        total_batches,
+                        len(batch),
+                        (time.perf_counter() - batch_start) * 1000,
+                        gemini_ms,
                     )
                     self._last_extraction_failed_indices.update(batch_indices)
                     continue
@@ -706,6 +790,14 @@ Return ONLY valid JSON:
                         f"[ATTRIBUTE_INVALID_JSON] Batch "
                         f"{batch_indices[0]}-{batch_indices[-1]} JSON parse "
                         f"failed ({error.msg} at pos {error.pos})."
+                    )
+                    logger.warning(
+                        "Performance | stage=answerability_attribute_extraction_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_json",
+                        batch_num,
+                        total_batches,
+                        len(batch),
+                        (time.perf_counter() - batch_start) * 1000,
+                        gemini_ms,
                     )
                     self._last_extraction_failed_indices.update(batch_indices)
                     continue
@@ -1131,11 +1223,28 @@ Return ONLY valid JSON:
                                 "source": "gemini_verified_evidence"
                             }
 
+                logger.info(
+                    "Performance | stage=answerability_attribute_extraction_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=SUCCESS",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
+                )
+
             except ValueError as error:
                 print(
                     f"[ATTRIBUTE_INCOMPLETE_RESPONSE] Batch "
                     f"{batch_indices[0]}-{batch_indices[-1]} validation "
                     f"failed: {error}"
+                )
+                logger.warning(
+                    "Performance | stage=answerability_attribute_extraction_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | error=ValueError",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
                 )
                 self._last_extraction_failed_indices.update(batch_indices)
                 continue
@@ -1145,6 +1254,15 @@ Return ONLY valid JSON:
                     f"[ATTRIBUTE_API_ERROR] Batch "
                     f"{batch_indices[0]}-{batch_indices[-1]} failed "
                     f"({type(error).__name__}): {error}"
+                )
+                logger.warning(
+                    "Performance | stage=answerability_attribute_extraction_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | error=%s",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
+                    type(error).__name__,
                 )
                 self._last_extraction_failed_indices.update(batch_indices)
                 continue
@@ -1482,7 +1600,12 @@ Return ONLY valid JSON:
         self, user_query, products, preferences=None
     ):
 
+        total_start = time.perf_counter()
+
         if not products:
+            logger.info(
+                "Performance | stage=product_relevance_validation | duration_ms=0.00 | status=SKIPPED | batches=0 | failed_batches=0 | relevant=0 | excluded=0"
+            )
             return {
                 "status": "NO_PRODUCTS",
                 "relevant_product_indices": [],
@@ -1499,8 +1622,10 @@ Return ONLY valid JSON:
         failed_indices = []
         failed_batches = 0
 
-        for start in range(0, len(products), batch_size):
+        for batch_num, start in enumerate(range(0, len(products), batch_size), start=1):
 
+            batch_start = time.perf_counter()
+            gemini_ms = 0.0
             batch = products[start:start + batch_size]
             expected_indices = list(range(start, start + len(batch)))
             product_details = []
@@ -1628,12 +1753,22 @@ Return valid JSON only.
 
             try:
 
+                gemini_start = time.perf_counter()
                 response = generate_response(prompt)
+                gemini_ms = (time.perf_counter() - gemini_start) * 1000
 
                 if not response or not isinstance(response, str):
                     print(
                         f"[RELEVANCE_API_ERROR] Empty Gemini response for batch "
                         f"{expected_indices[0]}-{expected_indices[-1]}."
+                    )
+                    logger.warning(
+                        "Performance | stage=product_relevance_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=empty_response",
+                        batch_num,
+                        total_batches,
+                        len(batch),
+                        (time.perf_counter() - batch_start) * 1000,
+                        gemini_ms,
                     )
                     failed_batches += 1
                     failed_indices.extend(expected_indices)
@@ -1652,6 +1787,14 @@ Return valid JSON only.
                         f"[RELEVANCE_INVALID_JSON] Batch "
                         f"{expected_indices[0]}-{expected_indices[-1]} JSON "
                         f"parse failed ({error.msg} at pos {error.pos})."
+                    )
+                    logger.warning(
+                        "Performance | stage=product_relevance_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | reason=invalid_json",
+                        batch_num,
+                        total_batches,
+                        len(batch),
+                        (time.perf_counter() - batch_start) * 1000,
+                        gemini_ms,
                     )
                     failed_batches += 1
                     failed_indices.extend(expected_indices)
@@ -1729,12 +1872,30 @@ Return valid JSON only.
 
                 all_relevant.extend(valid_relevant)
                 all_excluded.extend(valid_excluded)
+                logger.info(
+                    "Performance | stage=product_relevance_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=SUCCESS | relevant=%d | excluded=%d",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
+                    len(valid_relevant),
+                    len(valid_excluded),
+                )
 
             except ValueError as error:
                 print(
                     f"[RELEVANCE_INCOMPLETE_RESPONSE] Batch "
                     f"{expected_indices[0]}-{expected_indices[-1]} validation "
                     f"failed: {error}"
+                )
+                logger.warning(
+                    "Performance | stage=product_relevance_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | error=ValueError",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
                 )
                 failed_batches += 1
                 failed_indices.extend(expected_indices)
@@ -1746,11 +1907,28 @@ Return valid JSON only.
                     f"{expected_indices[0]}-{expected_indices[-1]} failed "
                     f"({type(error).__name__}): {error}"
                 )
+                logger.warning(
+                    "Performance | stage=product_relevance_batch | batch=%d/%d | batch_size=%d | duration_ms=%.2f | gemini_ms=%.2f | status=FAILURE | error=%s",
+                    batch_num,
+                    total_batches,
+                    len(batch),
+                    (time.perf_counter() - batch_start) * 1000,
+                    gemini_ms,
+                    type(error).__name__,
+                )
                 failed_batches += 1
                 failed_indices.extend(expected_indices)
                 continue
 
+        total_ms = (time.perf_counter() - total_start) * 1000
+
         if failed_batches == total_batches:
+            logger.error(
+                "Performance | stage=product_relevance_validation | duration_ms=%.2f | status=FAILURE | batches=%d | failed_batches=%d | relevant=0 | excluded=0",
+                total_ms,
+                total_batches,
+                failed_batches,
+            )
             return {
                 "status": "ERROR",
                 "relevant_product_indices": [],
@@ -1764,6 +1942,16 @@ Return valid JSON only.
             "PARTIAL_SUCCESS"
             if failed_batches > 0
             else "SUCCESS"
+        )
+        rel_log = logger.warning if failed_batches > 0 else logger.info
+        rel_log(
+            "Performance | stage=product_relevance_validation | duration_ms=%.2f | status=%s | batches=%d | failed_batches=%d | relevant=%d | excluded=%d",
+            total_ms,
+            status,
+            total_batches,
+            failed_batches,
+            len(all_relevant),
+            len(all_excluded),
         )
 
         return {
@@ -1783,6 +1971,8 @@ Return valid JSON only.
         self, user_query, products, ranking_preference=None
     ):
 
+        total_start = time.perf_counter()
+
         empty_result = {
             "status": "NOT_ANSWERABLE",
             "reason": "No products were retrieved.",
@@ -1798,6 +1988,9 @@ Return valid JSON only.
         }
 
         if not products:
+            logger.info(
+                "Performance | stage=answerability_validation | duration_ms=0.00 | status=SKIPPED | batches=0 | requested_attributes=0 | matching=0"
+            )
             return empty_result
 
         requirements = self.extract_requirements(
@@ -1806,6 +1999,10 @@ Return valid JSON only.
         )
 
         if requirements is None:
+            logger.error(
+                "Performance | stage=answerability_validation | duration_ms=%.2f | status=FAILURE | batches=0 | reason=requirement_extraction_failed",
+                (time.perf_counter() - total_start) * 1000,
+            )
             return {
                 **empty_result,
                 "status": None,
@@ -1816,6 +2013,11 @@ Return valid JSON only.
         comparison_query = requirements["is_comparison_query"]
 
         if not requested_attributes:
+            logger.info(
+                "Performance | stage=answerability_validation | duration_ms=%.2f | status=SUCCESS | batches=0 | requested_attributes=0 | matching=%d",
+                (time.perf_counter() - total_start) * 1000,
+                len(products),
+            )
 
             return {
                 **empty_result,
@@ -1836,6 +2038,7 @@ Return valid JSON only.
 
         self._last_extraction_failed_indices = set()
         self._last_extraction_failed_attributes = {}
+        self._last_extraction_batches = 0
 
         gemini_attributes_needed = any(
             self._normalize_attribute(item.get("attribute", ""))
@@ -1850,6 +2053,9 @@ Return valid JSON only.
             )
             if gemini_attributes_needed
             else {}
+        )
+        batches_processed = (
+            self._last_extraction_batches if gemini_attributes_needed else 0
         )
 
         failed_extraction_indices = set(
@@ -2132,6 +2338,12 @@ Return valid JSON only.
             and not available_attributes
             and not missing_attributes
         ):
+            logger.error(
+                "Performance | stage=answerability_validation | duration_ms=%.2f | status=FAILURE | batches=%d | requested_attributes=%d | matching=0",
+                (time.perf_counter() - total_start) * 1000,
+                batches_processed,
+                len(requested_attributes),
+            )
             return {
                 **empty_result,
                 "status": None,
@@ -2171,6 +2383,16 @@ Return valid JSON only.
             "some candidates could not be verified due to extraction failure."
             if extraction_failed_products
             else "All explicit product specifications were evaluated."
+        )
+
+        ans_log = logger.warning if extraction_failed_products else logger.info
+        ans_log(
+            "Performance | stage=answerability_validation | duration_ms=%.2f | status=%s | batches=%d | requested_attributes=%d | matching=%d",
+            (time.perf_counter() - total_start) * 1000,
+            "PARTIAL_FAILURE" if extraction_failed_products else "SUCCESS",
+            batches_processed,
+            len(requested_attributes),
+            len(matching_products),
         )
 
         return {
