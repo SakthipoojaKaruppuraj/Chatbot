@@ -1,7 +1,10 @@
+import time
 from pathlib import Path
 
 import faiss
 import numpy as np
+
+from backend.config import logger
 
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -17,27 +20,29 @@ class SemanticSearcher:
                 f"FAISS index not found: {INDEX_PATH}"
             )
 
-        print("Loading FAISS vector index...")
+        logger.info("Loading FAISS vector index...")
 
         self.index = faiss.read_index(str(INDEX_PATH))
 
         if not isinstance(self.index, faiss.IndexFlatIP):
-            print("[INDEX_VALIDATION_ERROR] Invalid FAISS index type. Expected IndexFlatIP.")
+            logger.error("[INDEX_VALIDATION_ERROR] Invalid FAISS index type. Expected IndexFlatIP.")
             raise ValueError(
                 "Invalid FAISS index type. Expected IndexFlatIP."
             )
 
         if self.index.d <= 0:
-            print("[INDEX_VALIDATION_ERROR] FAISS index dimension must be positive.")
+            logger.error("[INDEX_VALIDATION_ERROR] FAISS index dimension must be positive.")
             raise ValueError("FAISS index dimension must be positive.")
 
         if self.index.ntotal <= 0:
-            print("[INDEX_VALIDATION_ERROR] FAISS index contains no vectors.")
+            logger.error("[INDEX_VALIDATION_ERROR] FAISS index contains no vectors.")
             raise ValueError("FAISS index contains no vectors.")
 
-        print("FAISS vector index loaded successfully!")
-        print("Total indexed vectors:", self.index.ntotal)
-        print("Vector dimensions:", self.index.d)
+        logger.info(
+            "FAISS vector index loaded | vectors=%d | dim=%d",
+            self.index.ntotal,
+            self.index.d,
+        )
 
     def search(self, query_embedding, top_k=5, allowed_vector_ids=None):
 
@@ -90,6 +95,8 @@ class SemanticSearcher:
             )
 
         search_k = min(top_k, self.index.ntotal)
+        search_start = time.perf_counter()
+        scoped_count_label = "ALL"
 
         if allowed_vector_ids is not None:
             if not isinstance(allowed_vector_ids, (list, tuple, set)):
@@ -118,12 +125,17 @@ class SemanticSearcher:
                 valid_ids.append(vid)
 
             if not valid_ids:
+                logger.info(
+                    "FAISS search completed | top_k=%d | scoped_ids=0 | candidates=0 | duration_ms=0.00",
+                    search_k,
+                )
                 return []
 
             unique_ids = np.asarray(
                 sorted(set(valid_ids)),
                 dtype=np.int64
             )
+            scoped_count_label = len(unique_ids)
             search_k = min(search_k, len(unique_ids))
 
             selector = faiss.IDSelectorBatch(unique_ids)
@@ -143,6 +155,7 @@ class SemanticSearcher:
             )
 
         if scores.shape != indices.shape or scores.ndim != 2:
+            logger.error("FAISS returned invalid search results shape.")
             raise ValueError("FAISS returned invalid search results.")
 
         results = []
@@ -153,11 +166,13 @@ class SemanticSearcher:
                 continue
 
             if index_id < 0 or index_id >= self.index.ntotal:
+                logger.error("FAISS returned an out-of-range vector ID.")
                 raise ValueError(
                     "FAISS returned an invalid vector ID."
                 )
 
             if not np.isfinite(score):
+                logger.error("FAISS returned a non-finite similarity score.")
                 raise ValueError(
                     "FAISS returned a non-finite similarity score."
                 )
@@ -166,6 +181,15 @@ class SemanticSearcher:
                 "vector_id": int(index_id),
                 "similarity_score": float(score)
             })
+
+        duration_ms = (time.perf_counter() - search_start) * 1000
+        logger.info(
+            "FAISS search completed | top_k=%d | scoped_ids=%s | candidates=%d | duration_ms=%.2f",
+            search_k,
+            scoped_count_label,
+            len(results),
+            duration_ms,
+        )
 
         return results
 

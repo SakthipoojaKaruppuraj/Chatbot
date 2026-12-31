@@ -1,4 +1,5 @@
 import os
+import time
 
 import numpy as np
 import torch
@@ -75,42 +76,60 @@ class QueryProcessor:
         if not isinstance(query, str) or not query.strip():
             raise ValueError("Query cannot be empty.")
 
+        start_time = time.perf_counter()
         prepared_query = self.query_prefix + query.strip()
 
-        query_embedding = self.model.encode(
-            prepared_query,
-            normalize_embeddings=True,
-            convert_to_numpy=True
-        )
-
         try:
-            query_embedding = np.asarray(
-                query_embedding,
-                dtype=np.float32
-            )
-        except (TypeError, ValueError, OverflowError) as exc:
-            raise ValueError(
-                "Model returned an invalid embedding."
-            ) from exc
-
-        if query_embedding.shape != (768,):
-            raise ValueError(
-                f"Expected (768,) embedding, got {query_embedding.shape}"
+            query_embedding = self.model.encode(
+                prepared_query,
+                normalize_embeddings=True,
+                convert_to_numpy=True
             )
 
-        if not np.all(np.isfinite(query_embedding)):
-            raise ValueError(
-                "Embedding contains NaN or infinite values."
+            try:
+                query_embedding = np.asarray(
+                    query_embedding,
+                    dtype=np.float32
+                )
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError(
+                    "Model returned an invalid embedding."
+                ) from exc
+
+            if query_embedding.shape != (768,):
+                raise ValueError(
+                    f"Expected (768,) embedding, got {query_embedding.shape}"
+                )
+
+            if not np.all(np.isfinite(query_embedding)):
+                raise ValueError(
+                    "Embedding contains NaN or infinite values."
+                )
+
+            norm = np.linalg.norm(query_embedding)
+
+            if not np.isfinite(norm) or norm == 0:
+                raise ValueError(
+                    "Embedding must have a finite, non-zero norm."
+                )
+
+            duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.info(
+                "Query embedding generated | dim=%d | duration_ms=%.2f",
+                query_embedding.shape[0],
+                duration_ms,
             )
 
-        norm = np.linalg.norm(query_embedding)
+            return query_embedding
 
-        if not np.isfinite(norm) or norm == 0:
-            raise ValueError(
-                "Embedding must have a finite, non-zero norm."
+        except Exception as error:
+            duration_ms = (time.perf_counter() - start_time) * 1000
+            logger.error(
+                "Query embedding generation failed (%s) | duration_ms=%.2f",
+                type(error).__name__,
+                duration_ms,
             )
-
-        return query_embedding
+            raise
 
 
 if __name__ == "__main__":

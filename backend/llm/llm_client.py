@@ -99,6 +99,7 @@ def generate_response(prompt):
     model_name = get_gemini_model()
 
     for attempt in range(1, max_attempts + 1):
+        attempt_start = time.perf_counter()
 
         try:
             response = client.models.generate_content(
@@ -110,28 +111,49 @@ def generate_response(prompt):
                 },
             )
 
+            duration_ms = (time.perf_counter() - attempt_start) * 1000
             response_text = getattr(response, "text", None)
 
             if not isinstance(response_text, str) or not response_text.strip():
                 logger.warning(
-                    "[GEMINI_API_ERROR] Gemini returned an empty or non-string response."
+                    "[GEMINI_API_ERROR] Gemini returned an empty or non-string response "
+                    "| model=%s | attempt=%s/%s | duration_ms=%.2f",
+                    model_name,
+                    attempt,
+                    max_attempts,
+                    duration_ms,
                 )
                 return None
 
+            logger.info(
+                "Gemini API request succeeded | model=%s | attempt=%s/%s | duration_ms=%.2f | response_chars=%d",
+                model_name,
+                attempt,
+                max_attempts,
+                duration_ms,
+                len(response_text),
+            )
             return response_text
 
         except Exception as error:
+            duration_ms = (time.perf_counter() - attempt_start) * 1000
             transient = _is_transient_error(error)
             status_code = getattr(error, "code", None)
+            log_method = (
+                logger.warning
+                if transient and attempt < max_attempts
+                else logger.error
+            )
 
-            logger.warning(
+            log_method(
                 "[GEMINI_API_ERROR] Gemini API request failed "
-                "(type=%s, code=%s, transient=%s, attempt=%s/%s).",
+                "(type=%s, code=%s, transient=%s, attempt=%s/%s, duration_ms=%.2f).",
                 type(error).__name__,
                 status_code,
                 transient,
                 attempt,
                 max_attempts,
+                duration_ms,
             )
 
             if not transient or attempt >= max_attempts:
@@ -140,7 +162,7 @@ def generate_response(prompt):
             elapsed = time.monotonic() - started_at
             remaining_budget = max_total_retry_seconds - elapsed
             if remaining_budget <= 0:
-                logger.warning(
+                logger.error(
                     "[GEMINI_API_ERROR] Retry time budget exhausted after %.2fs.",
                     elapsed,
                 )

@@ -1,7 +1,9 @@
 import math
+import time
+from copy import deepcopy
 from pathlib import Path
 
-
+from backend.config import logger
 from backend.numeric_utils import parse_price_value
 from backend.retrieval_systems import (
     QueryProcessor,
@@ -264,18 +266,14 @@ class ProductChatbot:
         top_k=5,
         semantic_description=None,
         allowed_vector_ids=None,
-        category_scope=None
+        category_scope=None,
+        repeat_context=None,
     ):
-
-        from copy import deepcopy
 
         if not isinstance(user_query, str) or not user_query.strip():
             raise ValueError("Query cannot be empty.")
 
-        print("\n" + "=" * 60)
-        print("QUERY SENT FOR RETRIEVAL")
-        print("=" * 60)
-        print(user_query)
+        retrieval_start = time.perf_counter()
 
         semantic_query = (
             semantic_description.strip()
@@ -283,9 +281,6 @@ class ProductChatbot:
             and semantic_description.strip()
             else user_query
         )
-
-        print("\nSemantic Query Used for Embedding:")
-        print(semantic_query)
 
         # Cache version based on all semantic retrieval data files.
         retrieval_files = (
@@ -306,7 +301,6 @@ class ProductChatbot:
         index_version = (
             "|".join(file_versions)
             + f"|{self.semantic_searcher.index.ntotal}"
-            + f"|scope:{category_scope or 'ALL'}"
         )
 
         candidate_k = min(
@@ -317,142 +311,188 @@ class ProductChatbot:
         cache_key = self.retrieval_cache.create_key(
             semantic_query=semantic_query,
             top_k=candidate_k,
-            index_version=index_version
+            index_version=index_version,
+            allowed_vector_ids=allowed_vector_ids,
+            category_scope=category_scope,
         )
 
-        # Step 1: Check retrieval cache.
-        cached_result = self.retrieval_cache.get(cache_key)
+        alias_key = None
+        if isinstance(repeat_context, dict) and not repeat_context.get(
+            "uses_previous_products", False
+        ):
+            alias_key = self.retrieval_cache.create_repeat_query_key(
+                user_query=repeat_context.get("user_query"),
+                top_k=candidate_k,
+                index_version=index_version,
+                intent_type=repeat_context.get("intent_type"),
+                filters=repeat_context.get("filters"),
+                allowed_vector_ids=allowed_vector_ids,
+                category_scope=category_scope,
+                uses_previous_products=bool(
+                    repeat_context.get("uses_previous_products", False)
+                ),
+                ranking_preference=repeat_context.get(
+                    "ranking_preference", "RECOMMENDED"
+                ),
+            )
 
-        if cached_result is not None:
+        scoped_count_label = (
+            len(allowed_vector_ids)
+            if allowed_vector_ids is not None
+            else "ALL"
+        )
+        logger.info(
+            "Retrieval started | key=%s | candidate_k=%d | category_scope=%s | scoped_vectors=%s",
+            cache_key[:12],
+            candidate_k,
+            category_scope or "ALL",
+            scoped_count_label,
+        )
 
-            print("\n[RETRIEVAL CACHE] Using cached semantic results.")
+        try:
+            # Step 1: Check retrieval cache.
+            cached_result = self.retrieval_cache.get(
+                cache_key,
+                alias_key=alias_key,
+            )
 
-            return {
+            if cached_result is not None:
+                duration_ms = (time.perf_counter() - retrieval_start) * 1000
+                logger.info(
+                    "Retrieval completed | cache=HIT | key=%s | candidates=%d | duration_ms=%.2f",
+                    cache_key[:12],
+                    len(cached_result["products"]),
+                    duration_ms,
+                )
+
+                return {
+                    "query": user_query,
+                    "search_results": cached_result["search_results"],
+                    "products": cached_result["products"],
+                    "context": cached_result["context"],
+                    "cache": {
+                        "status": "HIT",
+                        "result_count": len(cached_result["products"])
+                    }
+                }
+
+            # Step 2: Query embedding.
+            query_embedding = self.query_processor.process_query(
+                semantic_query
+            )
+
+            # Step 3: FAISS search.
+            search_results = self.semantic_searcher.search(
+                query_embedding,
+                top_k=candidate_k,
+                allowed_vector_ids=allowed_vector_ids
+            )
+
+            search_results = sorted(
+                search_results,
+                key=lambda result: result.get(
+                    "similarity_score", 0.0
+                ),
+                reverse=True
+            )
+
+            # Step 4: Metadata retrieval.
+            vector_ids = [
+                result["vector_id"]
+                for result in search_results
+            ]
+
+            products = self.metadata_retriever.retrieve_metadata(
+                vector_ids
+            )
+
+            # Step 5: Deduplicate product chunks.
+            unique_products = {}
+
+            for product, result in zip(products, search_results):
+
+                metadata = product.get("metadata", {})
+                product_id = metadata.get("product_id")
+
+                if not product_id:
+                    continue
+
+                if (
+                    product_id not in unique_products
+                    or result["similarity_score"]
+                    > unique_products[product_id]["similarity_score"]
+                ):
+                    unique_products[product_id] = {
+                        "product": product,
+                        "similarity_score": result["similarity_score"],
+                        "search_result": result
+                    }
+
+            ranked_products = sorted(
+                unique_products.values(),
+                key=lambda item: item["similarity_score"],
+                reverse=True
+            )[:candidate_k]
+
+            products = [
+                item["product"]
+                for item in ranked_products
+            ]
+
+            search_results = [
+                item["search_result"]
+                for item in ranked_products
+            ]
+
+            # Step 6: Context preparation.
+            context = self.context_builder.build_context(
+                products,
+                search_results
+            )
+
+            duration_ms = (time.perf_counter() - retrieval_start) * 1000
+            logger.info(
+                "Retrieval completed | cache=MISS | key=%s | raw_matches=%d | unique_candidates=%d | duration_ms=%.2f",
+                cache_key[:12],
+                len(search_results),
+                len(products),
+                duration_ms,
+            )
+
+            result = {
                 "query": user_query,
-                "search_results": cached_result["search_results"],
-                "products": cached_result["products"],
-                "context": cached_result["context"],
-                "cache": {
-                    "status": "HIT",
-                    "result_count": len(cached_result["products"])
-                }
-            }
-
-        # Step 2: Query embedding.
-        print("\nStep 1: Query Processing")
-
-        query_embedding = self.query_processor.process_query(
-            semantic_query
-        )
-
-        # Step 3: FAISS search.
-        print("\nStep 2: Semantic Search")
-
-        search_results = self.semantic_searcher.search(
-            query_embedding,
-            top_k=candidate_k,
-            allowed_vector_ids=allowed_vector_ids
-        )
-
-        search_results = sorted(
-            search_results,
-            key=lambda result: result.get(
-                "similarity_score", 0.0
-            ),
-            reverse=True
-        )
-
-        # Step 4: Metadata retrieval.
-        print("\nStep 3: Metadata Retrieval")
-
-        vector_ids = [
-            result["vector_id"]
-            for result in search_results
-        ]
-
-        products = self.metadata_retriever.retrieve_metadata(
-            vector_ids
-        )
-
-        # Step 5: Deduplicate product chunks.
-        unique_products = {}
-
-        for product, result in zip(products, search_results):
-
-            metadata = product.get("metadata", {})
-            product_id = metadata.get("product_id")
-
-            if not product_id:
-                continue
-
-            if (
-                product_id not in unique_products
-                or result["similarity_score"]
-                > unique_products[product_id]["similarity_score"]
-            ):
-                unique_products[product_id] = {
-                    "product": product,
-                    "similarity_score": result["similarity_score"],
-                    "search_result": result
-                }
-
-        ranked_products = sorted(
-            unique_products.values(),
-            key=lambda item: item["similarity_score"],
-            reverse=True
-        )[:candidate_k]
-
-        products = [
-            item["product"]
-            for item in ranked_products
-        ]
-
-        search_results = [
-            item["search_result"]
-            for item in ranked_products
-        ]
-
-        print(
-            f"\nUnique products after deduplication: {len(products)}"
-        )
-
-        # Step 6: Context preparation.
-        print("\nStep 4: Context Preparation")
-
-        context = self.context_builder.build_context(
-            products,
-            search_results
-        )
-
-        print("\nSimilarity Scores:")
-
-        for result in search_results:
-            print(result["similarity_score"])
-
-        print("\nSemantic retrieval ranking completed!")
-
-        result = {
-            "query": user_query,
-            "search_results": search_results,
-            "products": products,
-            "context": context,
-            "cache": {
-                "status": "MISS",
-                "result_count": len(products)
-            }
-        }
-
-        # Step 7: Store a defensive copy.
-        self.retrieval_cache.set(
-            cache_key,
-            {
                 "search_results": search_results,
                 "products": products,
-                "context": context
+                "context": context,
+                "cache": {
+                    "status": "MISS",
+                    "result_count": len(products)
+                }
             }
-        )
 
-        return deepcopy(result)
+            # Step 7: Store a defensive copy.
+            self.retrieval_cache.set(
+                cache_key,
+                {
+                    "search_results": search_results,
+                    "products": products,
+                    "context": context
+                },
+                alias_key=alias_key,
+            )
+
+            return deepcopy(result)
+
+        except Exception as error:
+            duration_ms = (time.perf_counter() - retrieval_start) * 1000
+            logger.error(
+                "Retrieval failed (%s) | key=%s | category_scope=%s | duration_ms=%.2f",
+                type(error).__name__,
+                cache_key[:12],
+                category_scope or "ALL",
+                duration_ms,
+            )
+            raise
 
     @staticmethod
     def _get_structured_filters(filters):
@@ -546,6 +586,10 @@ class ProductChatbot:
         semantic_description,
         filters,
         top_k,
+        user_query=None,
+        intent_type=None,
+        ranking_preference="RECOMMENDED",
+        uses_previous_products=False,
     ):
         index_total = getattr(
             getattr(self.semantic_searcher, "index", None),
@@ -579,21 +623,23 @@ class ProductChatbot:
                 allowed_vector_ids = scoped_ids
                 category_scope = "|".join(sorted(selected_categories))
                 execution_branch = "CATEGORY_SCOPED_SEMANTIC_SEARCH"
-                print(
-                    "\nCategory-scoped semantic search:",
+                logger.info(
+                    "Category-scoped search | vectors=%d | categories=%d",
                     len(allowed_vector_ids),
-                    "vectors across",
                     len(selected_categories),
-                    "categories",
                 )
             else:
                 execution_branch = "GLOBAL_SEMANTIC_SEARCH"
-                print(
-                    "\nSelected category pool too small; using global "
-                    "semantic search."
+                logger.info(
+                    "Selected category pool too small (%d); using global semantic search.",
+                    len(scoped_ids),
                 )
         else:
             execution_branch = "GLOBAL_SEMANTIC_SEARCH"
+            if category_selection_failed:
+                logger.warning(
+                    "Category selection failed; falling back to global semantic search."
+                )
 
         retrieve_top_k = (
             max(top_k * 8, 40)
@@ -601,18 +647,27 @@ class ProductChatbot:
             else max(top_k * 20, 100)
         )
 
-        print(
-            "\nRetrieving semantic candidates (target pool):",
-            min(retrieve_top_k * 5, index_total),
-        )
+        repeat_context = None
+        if user_query and intent_type and not uses_previous_products:
+            repeat_context = {
+                "user_query": user_query,
+                "intent_type": intent_type,
+                "filters": filters,
+                "ranking_preference": ranking_preference,
+                "uses_previous_products": False,
+            }
 
-        semantic_result = self.retrieve(
-            user_query=rewritten_query,
-            top_k=retrieve_top_k,
-            semantic_description=semantic_description,
-            allowed_vector_ids=allowed_vector_ids,
-            category_scope=category_scope,
-        )
+        semantic_kwargs = {
+            "user_query": rewritten_query,
+            "top_k": retrieve_top_k,
+            "semantic_description": semantic_description,
+            "allowed_vector_ids": allowed_vector_ids,
+            "category_scope": category_scope,
+        }
+        if repeat_context is not None:
+            semantic_kwargs["repeat_context"] = repeat_context
+
+        semantic_result = self.retrieve(**semantic_kwargs)
         cache_info = semantic_result.get("cache")
         search_results = semantic_result.get("search_results", [])
 
@@ -879,6 +934,7 @@ class ProductChatbot:
 
     def chat(self, user_query, top_k=5, memory=None):
 
+        chat_start = time.perf_counter()
         session_memory = (
             memory if memory is not None else self.memory
         )
@@ -888,15 +944,11 @@ class ProductChatbot:
             raise ValueError("User query cannot be empty.")
 
         # Step 5: Retrieve conversation history.
-        print("\nStep 5: Retrieving Conversation History")
-
         conversation_history = (
             session_memory.get_formatted_history()
         )
 
         # Step 6: Analyze the latest query.
-        print("\nStep 6: Conversational Query Analysis")
-
         query_analysis = self.query_rewriter.analyze_query(
             user_query=user_query,
             conversation_history=conversation_history
@@ -916,13 +968,14 @@ class ProductChatbot:
         if not isinstance(preferences, list):
             preferences = []
 
-        print("\nDetected Query Scope:")
-        print(scope_status)
-
         if (
             scope_status == "ERROR"
             or scope_status not in {"IN_SCOPE", "OUT_OF_SCOPE", "AMBIGUOUS"}
         ):
+            logger.warning(
+                "Query failed | stage=query_understanding | scope_status=%s",
+                scope_status,
+            )
 
             answer = (
                 "I couldn't process your request right now due to a "
@@ -1139,13 +1192,30 @@ class ProductChatbot:
                         len(allowed_vector_ids),
                     )
 
-                    semantic_result = self.retrieve(
-                        user_query=rewritten_query,
-                        top_k=catalog_limit,
-                        semantic_description=semantic_description,
-                        allowed_vector_ids=allowed_vector_ids,
-                        category_scope="|".join(sorted(selected_categories)),
+                    catalog_repeat_context = (
+                        {
+                            "user_query": user_query,
+                            "intent_type": intent_type,
+                            "filters": filters,
+                            "ranking_preference": ranking_preference,
+                            "uses_previous_products": False,
+                        }
+                        if not uses_previous_products
+                        else None
                     )
+                    catalog_retrieve_kwargs = {
+                        "user_query": rewritten_query,
+                        "top_k": catalog_limit,
+                        "semantic_description": semantic_description,
+                        "allowed_vector_ids": allowed_vector_ids,
+                        "category_scope": "|".join(sorted(selected_categories)),
+                    }
+                    if catalog_repeat_context is not None:
+                        catalog_retrieve_kwargs["repeat_context"] = (
+                            catalog_repeat_context
+                        )
+
+                    semantic_result = self.retrieve(**catalog_retrieve_kwargs)
                     cache_info = semantic_result.get("cache")
                     search_results = semantic_result.get("search_results", [])
                     semantic_products = semantic_result.get("products", [])
@@ -1218,9 +1288,6 @@ class ProductChatbot:
                     missing_previous_context = True
                     products = []
             else:
-                print(
-                    f"\nStep 7: Standalone Semantic Retrieval for {intent_type}"
-                )
                 (
                     products,
                     structured_data,
@@ -1235,33 +1302,24 @@ class ProductChatbot:
                     semantic_description=semantic_description,
                     filters=filters,
                     top_k=top_k,
+                    user_query=user_query,
+                    intent_type=intent_type,
+                    ranking_preference=ranking_preference,
+                    uses_previous_products=uses_previous_products,
                 )
                 fresh_retrieval = True
 
         elif intent_type in {"PRODUCT_SEARCH", "FILTER_SEARCH", "FOLLOW_UP"}:
 
-            print(
-                "\nStep 7: Semantic Retrieval"
-                + (
-                    " + Explicit Structured Filtering"
-                    if intent_type == "FILTER_SEARCH"
-                    else ""
-                )
-            )
-            print("\nGemini Extracted Filters:")
-            print(filters)
-
             if uses_previous_products:
                 execution_branch = "PREVIOUS_PRODUCT_REFINEMENT"
                 if previous_products:
-                    print("\nUsing previous products:", len(previous_products))
                     products, structured_data = self._reuse_previous_products(
                         previous_products=previous_products,
                         filters=filters,
                         candidate_limit=candidate_limit,
                     )
                 else:
-                    print("\nNo previous products available for follow-up.")
                     missing_previous_context = True
                     products = []
             else:
@@ -1279,14 +1337,18 @@ class ProductChatbot:
                     semantic_description=semantic_description,
                     filters=filters,
                     top_k=top_k,
+                    user_query=user_query,
+                    intent_type=intent_type,
+                    ranking_preference=ranking_preference,
+                    uses_previous_products=uses_previous_products,
                 )
                 fresh_retrieval = True
 
         else:
 
-            print(
-                f"\nUnsupported intent type: {intent_type}. "
-                "Using semantic product search as fallback."
+            logger.warning(
+                "Unsupported intent_type=%s; defaulting to scoped semantic search.",
+                intent_type,
             )
             (
                 products,
@@ -1302,6 +1364,10 @@ class ProductChatbot:
                 semantic_description=semantic_description,
                 filters=filters,
                 top_k=top_k,
+                user_query=user_query,
+                intent_type=intent_type,
+                ranking_preference=ranking_preference,
+                uses_previous_products=uses_previous_products,
             )
             fresh_retrieval = True
 
@@ -1331,21 +1397,22 @@ class ProductChatbot:
                 ]
 
                 if relevance_status == "PARTIAL_SUCCESS":
-                    print(
-                        "[RELEVANCE_PARTIAL_SUCCESS] Retained relevant "
-                        "products from completed batches; failed batches: "
-                        f"{relevance_result.get('failed_batches')}/"
-                        f"{relevance_result.get('total_batches')}"
+                    logger.warning(
+                        "[RELEVANCE_PARTIAL_SUCCESS] Retained relevant products; failed_batches=%s/%s",
+                        relevance_result.get("failed_batches"),
+                        relevance_result.get("total_batches"),
                     )
             else:
-                print(
-                    "[RELEVANCE_VALIDATION_ERROR] Product relevance "
-                    "validation failed across all batches. Failing closed."
+                logger.error(
+                    "[RELEVANCE_VALIDATION_ERROR] Product relevance validation failed across all batches. Failing closed."
                 )
                 relevance_validation_failed = True
                 products = []
 
-            print(f"Products after relevance validation: {len(products)}")
+            logger.info(
+                "Relevance validation completed | remaining_candidates=%d",
+                len(products),
+            )
 
         # Step 7.5: Answerability Validation
         if products and intent_type not in {
@@ -1513,6 +1580,10 @@ class ProductChatbot:
             category_selection_failed
             and intent_type in {"CATEGORY_LIST", "CATALOG_REQUEST"}
         ):
+            logger.warning(
+                "Query failed | stage=category_selection | intent_type=%s",
+                intent_type,
+            )
 
             answer = (
                 "I couldn't identify relevant product categories right now "
@@ -1520,6 +1591,10 @@ class ProductChatbot:
             )
 
         elif relevance_validation_failed and not products:
+            logger.warning(
+                "Query failed | stage=relevance_validation | intent_type=%s",
+                intent_type,
+            )
 
             answer = (
                 "I couldn't validate product relevance right now "
@@ -1531,6 +1606,10 @@ class ProductChatbot:
             and answerability_result.get("status") is None
             and not products
         ):
+            logger.warning(
+                "Query failed | stage=answerability_validation | intent_type=%s",
+                intent_type,
+            )
 
             answer = (
                 "I couldn't verify the requested product specifications "
@@ -1600,13 +1679,20 @@ class ProductChatbot:
                 products=products
             )
 
-        # Step 9: Update conversation memory.
-        print("\nStep 9: Updating Conversation Memory")
-
         session_memory.add_turn(
             user_message=user_query,
             assistant_response=answer,
             products=products
+        )
+
+        chat_duration_ms = (time.perf_counter() - chat_start) * 1000
+        logger.info(
+            "Chat turn completed | intent=%s | branch=%s | candidates=%d | cache=%s | duration_ms=%.2f",
+            intent_type,
+            execution_branch,
+            len(products),
+            (cache_info or {}).get("status", "NONE"),
+            chat_duration_ms,
         )
 
         result = {

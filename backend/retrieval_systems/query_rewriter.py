@@ -1,4 +1,5 @@
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -8,6 +9,7 @@ import threading
 from collections import OrderedDict
 from copy import deepcopy
 
+from backend.config import logger
 from backend.llm.llm_client import generate_response
 
 
@@ -105,54 +107,79 @@ class ConversationalQueryRewriter:
     def _normalize_cache_query(query):
         return " ".join(query.lower().split())
 
+    @staticmethod
+    def _normalize_cache_history(conversation_history):
+        return " ".join((conversation_history or "").split())
+
+    @staticmethod
+    def _hash_cache_key(cache_key):
+        raw = json.dumps(list(cache_key), ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
     def _get_cached_analysis(self, query, conversation_history):
 
         normalized_query = self._normalize_cache_query(query)
+        normalized_history = self._normalize_cache_history(conversation_history)
 
         cache_key = (
             normalized_query,
-            conversation_history.strip()
+            normalized_history,
         )
+        key_hash = self._hash_cache_key(cache_key)
 
         with self._analysis_cache_lock:
 
             entry = self._analysis_cache.get(cache_key)
 
             if entry is None:
-                print("[QUERY CACHE] MISS")
+                logger.info(
+                    "Query analysis cache MISS | key=%s | entries=%d",
+                    key_hash,
+                    len(self._analysis_cache),
+                )
                 return None
 
             cached_at, result = entry
 
             if time.monotonic() - cached_at >= self._analysis_cache_ttl:
                 del self._analysis_cache[cache_key]
-                print("[QUERY CACHE] EXPIRED")
+                logger.info(
+                    "Query analysis cache EXPIRED | key=%s | entries=%d",
+                    key_hash,
+                    len(self._analysis_cache),
+                )
                 return None
 
             self._analysis_cache.move_to_end(cache_key)
 
-            print("[QUERY CACHE] HIT")
+            logger.info(
+                "Query analysis cache HIT | key=%s | entries=%d",
+                key_hash,
+                len(self._analysis_cache),
+            )
             return deepcopy(result)
     
     def _save_analysis(self, query, conversation_history, result):
 
-        # Cache only Gemini-confirmed independent product searches.
+        # Cache only Gemini-confirmed standalone in-scope interpretations.
         if (
-            result["intent_type"] not in {
-                "PRODUCT_SEARCH",
-                "FILTER_SEARCH"
-            }
-            or result["scope_status"] != "IN_SCOPE"
+            result["scope_status"] != "IN_SCOPE"
             or result["uses_previous_products"]
             or result["clarification_needed"]
         ):
-            print("[QUERY CACHE] SKIPPED | Context-dependent or non-search")
+            logger.info(
+                "Query analysis cache SKIP | intent=%s | scope=%s | uses_prev=%s",
+                result.get("intent_type"),
+                result.get("scope_status"),
+                result.get("uses_previous_products"),
+            )
             return
 
         cache_key = (
             self._normalize_cache_query(query),
-            conversation_history.strip()
+            self._normalize_cache_history(conversation_history),
         )
+        key_hash = self._hash_cache_key(cache_key)
 
         with self._analysis_cache_lock:
 
@@ -166,9 +193,10 @@ class ConversationalQueryRewriter:
             while len(self._analysis_cache) > self._analysis_cache_max_size:
                 self._analysis_cache.popitem(last=False)
 
-            print(
-                f"[QUERY CACHE] SAVED | Entries: "
-                f"{len(self._analysis_cache)}"
+            logger.info(
+                "Query analysis cache STORE | key=%s | entries=%d",
+                key_hash,
+                len(self._analysis_cache),
             )
 
     def analyze_query(self, user_query, conversation_history):
@@ -240,6 +268,9 @@ UNTRUSTED LATEST USER MESSAGE:
             response = generate_response(prompt)
 
             if not response or not isinstance(response, str):
+                logger.error(
+                    "[QUERY_API_ERROR] Gemini returned no response during query understanding."
+                )
                 print(
                     "[QUERY_API_ERROR] Gemini returned no response "
                     "during query understanding."
@@ -251,6 +282,11 @@ UNTRUSTED LATEST USER MESSAGE:
             try:
                 result = json.loads(response_text)
             except json.JSONDecodeError as error:
+                logger.warning(
+                    "[QUERY_INVALID_JSON] Failed to parse Gemini query understanding JSON (%s at pos %d).",
+                    error.msg,
+                    error.pos,
+                )
                 print(
                     "[QUERY_INVALID_JSON] Failed to parse Gemini query "
                     f"understanding JSON ({error.msg} at pos {error.pos})."
@@ -352,16 +388,13 @@ UNTRUSTED LATEST USER MESSAGE:
                     clarification_message.strip() or None
                 )
 
-            print("\nGEMINI QUERY UNDERSTANDING")
-            print("Intent:", intent_type)
-            print("Scope:", scope_status)
-            print("Ranking:", ranking_preference)
-            print(
-                "Uses Previous Products:",
-                uses_previous_products
+            logger.info(
+                "Query understanding completed | intent=%s | scope=%s | ranking=%s | uses_prev=%s",
+                intent_type,
+                scope_status,
+                ranking_preference,
+                uses_previous_products,
             )
-            print("Semantic Description:", semantic_description)
-            print("Extracted Filters:", filters)
 
             analysis = self._build_result(
                 intent_type=intent_type,
@@ -386,6 +419,10 @@ UNTRUSTED LATEST USER MESSAGE:
 
         except ValueError as error:
 
+            logger.warning(
+                "[QUERY_INCOMPLETE_RESPONSE] Query understanding schema validation failed: %s",
+                error,
+            )
             print(
                 f"\n[QUERY_INCOMPLETE_RESPONSE] Query understanding schema "
                 f"validation failed: {error}"
@@ -395,6 +432,10 @@ UNTRUSTED LATEST USER MESSAGE:
 
         except Exception as error:
 
+            logger.error(
+                "[QUERY_API_ERROR] Query understanding failed (%s)",
+                type(error).__name__,
+            )
             print(
                 f"\n[QUERY_API_ERROR] Query understanding failed "
                 f"({type(error).__name__}): {error}"
